@@ -1,0 +1,13 @@
+---
+description: UI design system for Amar Pharmacy desktop app
+alwaysApply: true
+---
+
+- Clean modern pharmacy desktop UI: rounded cards, soft light surfaces, dark pine sidebar, accent highlights, Poppins typography.
+- Poppins everywhere: headings, metrics, tables (use `AppTypography`).
+- Cards: rounded, subtle elevation, generous spacing (use `AppCard`, `AppSpacing`).
+- Active states and key actions use `AppColors.accent` on pine (`#4B5565`) and forest (`#1A1A1A`) surfaces against white (`#FFFFFF`) backgrounds.
+- Data tables stay scannable with clear status badges and icon actions (use `AppDataTable`, `StatusBadge`, `IconActionButton`).
+- Smooth animations via `AppMotion`; light mode only, no dark theme.
+- Never hardcode colors, spacing, strings, or assets; use `AppColors`, `AppSpacing`, `AppStrings`, `AppAssets`.
+- Build reusable widgets in `lib/shared/widgets`; do not build feature pages unless explicitly asked.

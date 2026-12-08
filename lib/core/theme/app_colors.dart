@@ -5,6 +5,7 @@ class AppColors {
 
   static const Color accent = Color(0xFF7240FF);
   static const Color accentSoft = Color(0x1A7240FF);
+  static const Color accentTrack = Color(0xFFEFEAFF);
 
   static const Color pine = Color(0xFF4B5565);
   static const Color pineDark = Color(0xFF3A4350);
@@ -27,7 +28,8 @@ class AppColors {
   static const Color border = Color(0xFFE8EAED);
   static const Color divider = Color(0xFFEEF0F3);
 
+  static const Color shadow = Color(0x14000000);
+
   static const Color sidebarBackground = pine;
   static const Color sidebarActive = accent;
-  static const Color sidebarHover = Color(0x334B5565);
 }

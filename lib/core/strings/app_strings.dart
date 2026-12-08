@@ -30,6 +30,7 @@ class AppStrings {
   static const String search = 'Search';
   static const String retry = 'Retry';
   static const String loading = 'Loading...';
+  static const String preparingWorkspace = 'Preparing your workspace...';
   static const String noData = 'No data found';
   static const String somethingWentWrong = 'Something went wrong';
 }

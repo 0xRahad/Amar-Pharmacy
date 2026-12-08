@@ -9,7 +9,7 @@ class AppRoutes {
   AppRoutes._();
 
   static const String signIn = '/sign-in';
-  static const String home = '/';
+  static const String home = '/home';
 }
 
 CustomTransitionPage<void> _fadeSlidePage({
@@ -44,6 +44,7 @@ CustomTransitionPage<void> _fadeSlidePage({
 
 final GoRouter appRouter = GoRouter(
   initialLocation: AppRoutes.signIn,
+  overridePlatformDefaultLocation: true,
   routes: [
     GoRoute(
       path: AppRoutes.signIn,

@@ -105,11 +105,6 @@ class SignInScreen extends ConsumerWidget {
                           }
                         },
                       ),
-                      const SizedBox(height: AppSpacing.lg),
-                      TextButton(
-                        onPressed: () => context.go(AppRoutes.home),
-                        child: const Text('Continue offline preview'),
-                      ),
                     ],
                   ),
                 ),

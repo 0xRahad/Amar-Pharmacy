@@ -41,7 +41,7 @@ class AppSidebar extends StatelessWidget {
         color: AppColors.sidebarBackground,
         boxShadow: [
           BoxShadow(
-            color: Color(0x22000000),
+            color: AppColors.shadow,
             blurRadius: 24,
             offset: Offset(4, 0),
           ),
