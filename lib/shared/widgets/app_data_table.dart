@@ -1,0 +1,169 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../../core/theme/app_colors.dart';
+import '../../core/theme/app_spacing.dart';
+import '../../core/theme/app_typography.dart';
+import 'app_card.dart';
+import 'icon_action_button.dart';
+import 'status_badge.dart';
+
+class AppTableColumn {
+  const AppTableColumn({
+    required this.label,
+    this.flex = 1,
+  });
+
+  final String label;
+  final int flex;
+}
+
+class AppTableAction {
+  const AppTableAction({
+    required this.icon,
+    required this.tooltip,
+    required this.onPressed,
+  });
+
+  final IconData icon;
+  final String tooltip;
+  final VoidCallback onPressed;
+}
+
+class AppTableRowData {
+  const AppTableRowData({
+    required this.cells,
+    this.status,
+    this.statusTone = StatusBadgeTone.neutral,
+    this.actions = const [],
+  });
+
+  final List<String> cells;
+  final String? status;
+  final StatusBadgeTone statusTone;
+  final List<AppTableAction> actions;
+}
+
+class AppDataTable extends StatelessWidget {
+  const AppDataTable({
+    super.key,
+    required this.columns,
+    required this.rows,
+    this.title,
+    this.trailing,
+  });
+
+  final List<AppTableColumn> columns;
+  final List<AppTableRowData> rows;
+  final String? title;
+  final Widget? trailing;
+
+  @override
+  Widget build(BuildContext context) {
+    return AppCard(
+      padding: EdgeInsets.zero,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (title != null || trailing != null)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.cardPadding,
+                AppSpacing.cardPadding,
+                AppSpacing.cardPadding,
+                AppSpacing.lg,
+              ),
+              child: Row(
+                children: [
+                  if (title != null)
+                    Expanded(
+                      child: Text(
+                        title!,
+                        style: Theme.of(context).textTheme.titleMedium,
+                      ),
+                    ),
+                  ?trailing,
+                ],
+              ),
+            ),
+          Container(
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.cardPadding,
+              vertical: AppSpacing.md,
+            ),
+            color: AppColors.surface,
+            child: Row(
+              children: [
+                ...columns.map(
+                  (column) => Expanded(
+                    flex: column.flex,
+                    child: Text(
+                      column.label.toUpperCase(),
+                      style: AppTypography.tableHeader,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 120),
+              ],
+            ),
+          ),
+          const Divider(height: 1),
+          ...rows.asMap().entries.map((entry) {
+            final index = entry.key;
+            final row = entry.value;
+            return Column(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.cardPadding,
+                    vertical: AppSpacing.md,
+                  ),
+                  child: Row(
+                    children: [
+                      ...List.generate(columns.length, (cellIndex) {
+                        final value = cellIndex < row.cells.length
+                            ? row.cells[cellIndex]
+                            : '';
+                        return Expanded(
+                          flex: columns[cellIndex].flex,
+                          child: Text(
+                            value,
+                            style: AppTypography.tableCell,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        );
+                      }),
+                      SizedBox(
+                        width: 120,
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.end,
+                          children: [
+                            if (row.status != null)
+                              StatusBadge(
+                                label: row.status!,
+                                tone: row.statusTone,
+                              ),
+                            ...row.actions.map(
+                              (action) => Padding(
+                                padding: const EdgeInsets.only(left: 4),
+                                child: IconActionButton(
+                                  icon: action.icon,
+                                  tooltip: action.tooltip,
+                                  onPressed: action.onPressed,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                if (index != rows.length - 1) const Divider(height: 1),
+              ],
+            );
+          }),
+        ],
+      ),
+    );
+  }
+}
