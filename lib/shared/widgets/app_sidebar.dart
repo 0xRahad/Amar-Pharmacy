@@ -76,9 +76,9 @@ class AppSidebar extends StatelessWidget {
                   child: Text(
                     AppConstants.appName,
                     style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                          color: AppColors.textOnDark,
-                          fontWeight: FontWeight.w600,
-                        ),
+                      color: AppColors.textOnDark,
+                      fontWeight: FontWeight.w600,
+                    ),
                     overflow: TextOverflow.ellipsis,
                   ),
                 ),
@@ -159,8 +159,8 @@ class _SidebarTileState extends State<_SidebarTile> {
               color: selected
                   ? AppColors.accent
                   : _hovered
-                      ? Colors.white.withValues(alpha: 0.08)
-                      : Colors.transparent,
+                  ? Colors.white.withValues(alpha: 0.08)
+                  : Colors.transparent,
               borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
             ),
             child: Row(
@@ -177,12 +177,11 @@ class _SidebarTileState extends State<_SidebarTile> {
                   child: Text(
                     widget.item.label,
                     style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                          color: selected || _hovered
-                              ? AppColors.textOnDark
-                              : AppColors.textOnDarkMuted,
-                          fontWeight:
-                              selected ? FontWeight.w600 : FontWeight.w500,
-                        ),
+                      color: selected || _hovered
+                          ? AppColors.textOnDark
+                          : AppColors.textOnDarkMuted,
+                      fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
+                    ),
                   ),
                 ),
               ],

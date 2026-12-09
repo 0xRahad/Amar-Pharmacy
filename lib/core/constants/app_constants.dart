@@ -1,3 +1,5 @@
+import 'dart:ui';
+
 class AppConstants {
   AppConstants._();
 
@@ -8,6 +10,10 @@ class AppConstants {
   static const Duration connectivityCheckInterval = Duration(seconds: 10);
 
   static const String supabaseUrl = String.fromEnvironment('SUPABASE_URL');
-  static const String supabaseAnonKey =
-      String.fromEnvironment('SUPABASE_ANON_KEY');
+  static const String supabaseAnonKey = String.fromEnvironment(
+    'SUPABASE_ANON_KEY',
+  );
+
+  static const Size minWindowSize = Size(1100, 700);
+  static const Size initialWindowSize = Size(1360, 840);
 }

@@ -8,10 +8,7 @@ import 'icon_action_button.dart';
 import 'status_badge.dart';
 
 class AppTableColumn {
-  const AppTableColumn({
-    required this.label,
-    this.flex = 1,
-  });
+  const AppTableColumn({required this.label, this.flex = 1});
 
   final String label;
   final int flex;

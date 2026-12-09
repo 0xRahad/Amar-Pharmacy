@@ -4,9 +4,7 @@ import '../remote/supabase_service.dart';
 
 class AuthRepository {
   Future<bool> signInWithGoogle() {
-    return SupabaseService.client.auth.signInWithOAuth(
-      OAuthProvider.google,
-    );
+    return SupabaseService.client.auth.signInWithOAuth(OAuthProvider.google);
   }
 
   Future<void> signOut() {

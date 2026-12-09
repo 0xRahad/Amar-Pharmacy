@@ -74,10 +74,7 @@ class DesktopShell extends StatelessWidget {
                 Expanded(
                   child: ColoredBox(
                     color: AppColors.surface,
-                    child: FadeSlideIn(
-                      key: ValueKey(selectedId),
-                      child: child,
-                    ),
+                    child: FadeSlideIn(key: ValueKey(selectedId), child: child),
                   ),
                 ),
               ],

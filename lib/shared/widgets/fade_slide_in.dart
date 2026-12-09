@@ -29,21 +29,12 @@ class _FadeSlideInState extends State<FadeSlideIn>
   @override
   void initState() {
     super.initState();
-    _controller = AnimationController(
-      vsync: this,
-      duration: widget.duration,
-    );
-    _opacity = CurvedAnimation(
-      parent: _controller,
-      curve: AppMotion.enter,
-    );
+    _controller = AnimationController(vsync: this, duration: widget.duration);
+    _opacity = CurvedAnimation(parent: _controller, curve: AppMotion.enter);
     _slide = Tween<Offset>(
       begin: widget.offset,
       end: Offset.zero,
-    ).animate(CurvedAnimation(
-      parent: _controller,
-      curve: AppMotion.enter,
-    ));
+    ).animate(CurvedAnimation(parent: _controller, curve: AppMotion.enter));
 
     Future<void>.delayed(widget.delay, () {
       if (mounted) {
@@ -62,10 +53,7 @@ class _FadeSlideInState extends State<FadeSlideIn>
   Widget build(BuildContext context) {
     return FadeTransition(
       opacity: _opacity,
-      child: SlideTransition(
-        position: _slide,
-        child: widget.child,
-      ),
+      child: SlideTransition(position: _slide, child: widget.child),
     );
   }
 }

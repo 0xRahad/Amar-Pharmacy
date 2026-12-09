@@ -35,7 +35,9 @@ class _AppCardState extends State<AppCard> {
         color: AppColors.surfaceElevated,
         borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
         border: Border.all(
-          color: _hovered ? AppColors.accent.withValues(alpha: 0.25) : AppColors.border,
+          color: _hovered
+              ? AppColors.accent.withValues(alpha: 0.25)
+              : AppColors.border,
         ),
         boxShadow: [
           BoxShadow(
@@ -56,10 +58,7 @@ class _AppCardState extends State<AppCard> {
       onEnter: (_) => setState(() => _hovered = true),
       onExit: (_) => setState(() => _hovered = false),
       cursor: SystemMouseCursors.click,
-      child: GestureDetector(
-        onTap: widget.onTap,
-        child: card,
-      ),
+      child: GestureDetector(onTap: widget.onTap, child: card),
     );
   }
 }

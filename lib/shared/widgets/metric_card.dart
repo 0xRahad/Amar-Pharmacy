@@ -43,10 +43,7 @@ class MetricCard extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    label,
-                    style: Theme.of(context).textTheme.labelMedium,
-                  ),
+                  Text(label, style: Theme.of(context).textTheme.labelMedium),
                   const SizedBox(height: AppSpacing.xs),
                   Text(value, style: AppTypography.metric),
                   if (delta != null) ...[
@@ -54,9 +51,9 @@ class MetricCard extends StatelessWidget {
                     Text(
                       delta!,
                       style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                            color: AppColors.success,
-                            fontWeight: FontWeight.w600,
-                          ),
+                        color: AppColors.success,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                   ],
                 ],

@@ -3,41 +3,24 @@ import 'package:material_ui/material_ui.dart';
 
 import '../core/constants/app_constants.dart';
 import '../core/theme/app_theme.dart';
-import '../features/splash/screens/splash_screen.dart';
-import 'router.dart';
+import '../shared/widgets/app_title_bar.dart';
 
-class AmarPharmacyApp extends ConsumerStatefulWidget {
+class AmarPharmacyApp extends ConsumerWidget {
   const AmarPharmacyApp({super.key});
 
   @override
-  ConsumerState<AmarPharmacyApp> createState() => _AmarPharmacyAppState();
-}
-
-class _AmarPharmacyAppState extends ConsumerState<AmarPharmacyApp> {
-  bool _showSplash = true;
-
-  @override
-  Widget build(BuildContext context) {
-    if (_showSplash) {
-      return MaterialApp(
-        title: AppConstants.appName,
-        debugShowCheckedModeBanner: false,
-        theme: AppTheme.light,
-        home: SplashScreen(
-          onComplete: () {
-            if (mounted) {
-              setState(() => _showSplash = false);
-            }
-          },
-        ),
-      );
-    }
-
-    return MaterialApp.router(
+  Widget build(BuildContext context, WidgetRef ref) {
+    return MaterialApp(
       title: AppConstants.appName,
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
-      routerConfig: appRouter,
+      builder: (context, child) => Column(
+        children: [
+          const AppTitleBar(),
+          Expanded(child: child ?? const SizedBox.shrink()),
+        ],
+      ),
+      home: const Scaffold(body: SizedBox.shrink()),
     );
   }
 }
