@@ -1,3 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-final appInitProvider = FutureProvider<void>((ref) async {});
+import '../data/remote/supabase_service.dart';
+
+final appInitProvider = FutureProvider<void>((ref) async {
+  await SupabaseService.init();
+});

@@ -4,8 +4,26 @@ class AppStrings {
   static const String appName = 'Amar Pharmacy';
   static const String appTagline = 'Pharmacy management for Bangladesh';
 
+  static const String appSubtitle = 'Pharmacy Management Software';
+  static const String signIn = 'Sign in';
+  static const String signUp = 'Sign up';
+  static const String createAccount = 'Create account';
+  static const String noAccount = "Don't have an account?";
+  static const String haveAccount = 'Already have an account?';
+  static const String email = 'Email';
+  static const String password = 'Password';
+  static const String showPassword = 'Show password';
+  static const String hidePassword = 'Hide password';
+  static const String emailRequired = 'Enter your email address';
+  static const String emailInvalid = 'Enter a valid email address';
+  static const String passwordRequired = 'Enter your password';
+  static const String passwordTooShort = 'Use at least 6 characters';
+  static const String invalidCredentials = 'Incorrect email or password';
   static const String signInFailed =
-      'Unable to sign in. Check your connection and try again.';
+      'Unable to continue. Check your connection and try again.';
+  static const String signUpSuccess =
+      'Account created. Check your email to confirm, then sign in.';
+  static const String signOut = 'Sign out';
   static const String welcome = 'Welcome';
 
   static const String offline = 'You are offline';

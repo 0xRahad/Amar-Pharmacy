@@ -4,6 +4,8 @@ import 'package:material_ui/material_ui.dart';
 import '../core/constants/app_constants.dart';
 import '../core/theme/app_motion.dart';
 import '../core/theme/app_theme.dart';
+import '../features/auth/providers/auth_provider.dart';
+import '../features/auth/screens/sign_in_screen.dart';
 import '../features/splash/screens/splash_screen.dart';
 import '../shared/widgets/app_title_bar.dart';
 import 'app_initializer.dart';
@@ -35,7 +37,7 @@ class _AmarPharmacyAppState extends ConsumerState<AmarPharmacyApp> {
         switchInCurve: AppMotion.standard,
         switchOutCurve: AppMotion.standard,
         child: _initialized
-            ? const Scaffold(key: ValueKey('root'), body: SizedBox.shrink())
+            ? _authenticated()
             : SplashScreen(
                 key: const ValueKey('splash'),
                 ready: ref.read(appInitProvider.future),
@@ -43,5 +45,16 @@ class _AmarPharmacyAppState extends ConsumerState<AmarPharmacyApp> {
               ),
       ),
     );
+  }
+
+  Widget _authenticated() {
+    final user = ref.watch(authUserProvider);
+    if (user.isLoading) {
+      return const Scaffold(key: ValueKey('loading'), body: SizedBox.shrink());
+    }
+    if (user.value == null) {
+      return const SignInScreen(key: ValueKey('sign-in'));
+    }
+    return const Scaffold(key: ValueKey('root'), body: SizedBox.shrink());
   }
 }
