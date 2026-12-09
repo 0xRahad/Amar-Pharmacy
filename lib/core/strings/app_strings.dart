@@ -32,6 +32,17 @@ class AppStrings {
   static const String batchLabel = 'Batch %s';
   static const String receivable = 'Owed by customers';
   static const String noRecentSales = 'No sales yet';
+  static const String today = 'Today';
+  static const String last7Days = 'Last 7 days';
+  static const String thisMonth = 'This month';
+  static const String profit = 'Profit';
+  static const String invoices = 'Invoices';
+  static const String stockValue = 'Stock value';
+  static const String type = 'Type';
+  static const String expiry = 'Expiry';
+  static const String dues = 'Dues';
+  static const String youReceive = 'To receive';
+  static const String youPay = 'To pay';
   static const String billing = 'Billing';
   static const String cart = 'Cart';
   static const String cartEmpty = 'Search and tap a medicine to add it';

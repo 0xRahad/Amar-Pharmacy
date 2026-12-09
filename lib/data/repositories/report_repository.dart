@@ -2,6 +2,7 @@ import 'package:drift/drift.dart' hide Batch;
 
 import '../../core/constants/app_constants.dart';
 import '../local/app_database.dart';
+import '../models/purchase_models.dart';
 import '../models/report_models.dart';
 
 class ReportRepository {
@@ -105,11 +106,14 @@ class ReportRepository {
     ];
   }
 
-  Future<List<LowStockItem>> lowStock({
-    int threshold = AppConstants.lowStockThreshold,
+  Future<List<StockItem>> lowStock({
+    int? threshold = AppConstants.lowStockThreshold,
     int? limit,
+    bool byName = false,
   }) async {
     final stock = _db.batches.quantity.sum();
+    final value = (_db.batches.quantity * _db.batches.purchasePrice).sum();
+    final limitValue = threshold;
     final query =
         _db.select(_db.medicines).join([
             leftOuterJoin(
@@ -117,47 +121,130 @@ class ReportRepository {
               _db.batches.medicineId.equalsExp(_db.medicines.id),
             ),
           ])
-          ..addColumns([stock])
-          ..groupBy([
-            _db.medicines.id,
-          ], having: stock.isSmallerOrEqualValue(threshold) | stock.isNull())
+          ..addColumns([stock, value])
+          ..groupBy(
+            [_db.medicines.id],
+            having: limitValue == null
+                ? null
+                : stock.isSmallerOrEqualValue(limitValue) | stock.isNull(),
+          )
           ..orderBy([
-            OrderingTerm.asc(stock),
+            if (!byName) OrderingTerm.asc(stock),
             OrderingTerm.asc(_db.medicines.name),
           ]);
     if (limit != null) query.limit(limit);
 
     return [
       for (final row in await query.get())
-        LowStockItem(
+        StockItem(
           medicineName: row.readTable(_db.medicines).name,
           unit: row.readTable(_db.medicines).unit,
           stock: row.read(stock) ?? 0,
+          value: row.read(value) ?? 0,
         ),
     ];
   }
 
-  Future<List<RecentSale>> recentSales({int limit = 5}) async {
+  Future<List<RecentSale>> recentSales({
+    int? limit,
+    DateTime? from,
+    DateTime? to,
+  }) async {
     final query =
         _db.select(_db.sales).join([
-            leftOuterJoin(
-              _db.parties,
-              _db.parties.id.equalsExp(_db.sales.partyId),
-            ),
-          ])
-          ..orderBy([
-            OrderingTerm.desc(_db.sales.soldAt),
-            OrderingTerm.desc(_db.sales.id),
-          ])
-          ..limit(limit);
+          leftOuterJoin(
+            _db.parties,
+            _db.parties.id.equalsExp(_db.sales.partyId),
+          ),
+        ])..orderBy([
+          OrderingTerm.desc(_db.sales.soldAt),
+          OrderingTerm.desc(_db.sales.id),
+        ]);
+    if (limit != null) query.limit(limit);
+    if (from != null && to != null) {
+      query.where(
+        _db.sales.soldAt.isBiggerOrEqualValue(from) &
+            _db.sales.soldAt.isSmallerThanValue(to),
+      );
+    }
 
     return [
       for (final row in await query.get())
         RecentSale(
           invoiceNumber: row.readTable(_db.sales).invoiceNumber,
+          soldAt: row.readTable(_db.sales).soldAt,
           customerName: row.readTableOrNull(_db.parties)?.name,
           total: row.readTable(_db.sales).totalAmount,
           paid: row.readTable(_db.sales).paidAmount,
+        ),
+    ];
+  }
+
+  (DateTime, DateTime) range(ReportPeriod period) {
+    final today = _day(DateTime.now());
+    return switch (period) {
+      ReportPeriod.today => (today, today.add(const Duration(days: 1))),
+      ReportPeriod.week => (
+        today.subtract(const Duration(days: 6)),
+        today.add(const Duration(days: 1)),
+      ),
+      ReportPeriod.month => (
+        DateTime(today.year, today.month),
+        DateTime(today.year, today.month + 1),
+      ),
+      ReportPeriod.year => (DateTime(today.year), DateTime(today.year + 1)),
+    };
+  }
+
+  Future<List<PurchaseSummary>> purchases(DateTime from, DateTime to) async {
+    final query =
+        _db.select(_db.purchases).join([
+            leftOuterJoin(
+              _db.parties,
+              _db.parties.id.equalsExp(_db.purchases.partyId),
+            ),
+          ])
+          ..where(
+            _db.purchases.purchasedAt.isBiggerOrEqualValue(from) &
+                _db.purchases.purchasedAt.isSmallerThanValue(to),
+          )
+          ..orderBy([
+            OrderingTerm.desc(_db.purchases.purchasedAt),
+            OrderingTerm.desc(_db.purchases.id),
+          ]);
+    return [
+      for (final row in await query.get())
+        PurchaseSummary(
+          purchase: row.readTable(_db.purchases),
+          supplierName: row.readTableOrNull(_db.parties)?.name,
+        ),
+    ];
+  }
+
+  Future<ReportSummary> summary(ReportPeriod period) async {
+    final (from, to) = range(period);
+    final sales = await salesTotals(from, to);
+    final purchases = await this.purchases(from, to);
+    return ReportSummary(
+      sales: sales,
+      purchases: purchases.fold(0, (sum, p) => sum + p.purchase.totalAmount),
+      purchaseCount: purchases.length,
+    );
+  }
+
+  Future<List<PartyDue>> dues() async {
+    final parties =
+        await (_db.select(_db.parties)
+              ..where((t) => t.dueAmount.isBiggerThanValue(0))
+              ..orderBy([(t) => OrderingTerm.desc(t.dueAmount)]))
+            .get();
+    return [
+      for (final party in parties)
+        PartyDue(
+          name: party.name,
+          type: party.type,
+          due: party.dueAmount,
+          phone: party.phone,
         ),
     ];
   }
@@ -174,7 +261,7 @@ class ReportRepository {
       monthlySales(today.year),
       expiring(limit: 5),
       lowStock(limit: 5),
-      recentSales(),
+      recentSales(limit: 5),
     ]);
 
     return DashboardData(
@@ -183,7 +270,7 @@ class ReportRepository {
       receivable: results[2] as int,
       monthlySales: results[3] as List<int>,
       expiring: results[4] as List<ExpiringBatch>,
-      lowStock: results[5] as List<LowStockItem>,
+      lowStock: results[5] as List<StockItem>,
       recentSales: results[6] as List<RecentSale>,
     );
   }

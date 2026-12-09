@@ -9,6 +9,7 @@ import '../../../shared/widgets/empty_view.dart';
 import '../../medicines/providers/medicine_provider.dart';
 import '../../medicines/screens/medicines_screen.dart';
 import '../../purchases/screens/purchases_screen.dart';
+import '../../reports/screens/reports_screen.dart';
 import '../../sales/screens/sales_screen.dart';
 import '../providers/dashboard_provider.dart';
 import 'dashboard_view.dart';
@@ -54,7 +55,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       icon: Icons.groups_outlined,
     ),
     SidebarItem(
-      id: 'reports',
+      id: _reportsId,
       label: AppStrings.reports,
       icon: Icons.bar_chart_rounded,
     ),
@@ -89,6 +90,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       _medicinesId => const MedicinesScreen(),
       _purchasesId => const PurchasesScreen(),
       _salesId => const SalesScreen(),
+      _reportsId => const ReportsScreen(),
       _ => const EmptyView(message: AppStrings.comingSoon),
     };
   }

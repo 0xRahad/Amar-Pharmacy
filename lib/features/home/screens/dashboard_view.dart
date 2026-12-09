@@ -99,7 +99,7 @@ class _DashboardViewState extends ConsumerState<DashboardView> {
     );
   }
 
-  AlertListItem _lowStockItem(LowStockItem item) {
+  AlertListItem _lowStockItem(StockItem item) {
     return AlertListItem(
       title: item.medicineName,
       subtitle: item.unit,
