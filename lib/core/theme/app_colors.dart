@@ -7,6 +7,10 @@ class AppColors {
   static const Color accentSoft = Color(0x1A7240FF);
   static const Color accentTrack = Color(0xFFEFEAFF);
 
+  static const Color canvas = Color(0xFFF8FAFC);
+  static const Color emerald = Color(0xFF10B981);
+  static const Color emeraldTrack = Color(0xFFD1FAE5);
+
   static const Color pine = Color(0xFF4B5565);
   static const Color pineDark = Color(0xFF3A4350);
   static const Color forest = Color(0xFF1A1A1A);

@@ -1,4 +1,3 @@
-import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'app_colors.dart';
@@ -6,8 +5,10 @@ import 'app_colors.dart';
 class AppTypography {
   AppTypography._();
 
+  static const String fontFamily = 'Poppins';
+
   static TextTheme get textTheme {
-    final base = GoogleFonts.poppinsTextTheme();
+    final base = Typography.material2021().black.apply(fontFamily: fontFamily);
 
     return base.copyWith(
       displayLarge: base.displayLarge?.copyWith(
@@ -72,7 +73,8 @@ class AppTypography {
     );
   }
 
-  static TextStyle get metric => GoogleFonts.poppins(
+  static TextStyle get metric => const TextStyle(
+    fontFamily: fontFamily,
     fontSize: 28,
     fontWeight: FontWeight.w600,
     color: AppColors.textPrimary,
@@ -80,14 +82,16 @@ class AppTypography {
     height: 1.2,
   );
 
-  static TextStyle get tableHeader => GoogleFonts.poppins(
+  static TextStyle get tableHeader => const TextStyle(
+    fontFamily: fontFamily,
     fontSize: 12,
     fontWeight: FontWeight.w600,
     color: AppColors.textSecondary,
     letterSpacing: 0.3,
   );
 
-  static TextStyle get tableCell => GoogleFonts.poppins(
+  static TextStyle get tableCell => const TextStyle(
+    fontFamily: fontFamily,
     fontSize: 13,
     fontWeight: FontWeight.w400,
     color: AppColors.textPrimary,
