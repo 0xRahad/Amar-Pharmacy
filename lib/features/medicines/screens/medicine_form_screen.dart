@@ -589,14 +589,12 @@ class _MedicineFormScreenState extends ConsumerState<MedicineFormScreen> {
           ),
         ),
         const SizedBox(width: AppSpacing.sm),
-        Padding(
-          padding: const EdgeInsets.only(top: AppSpacing.xs),
-          child: IconActionButton(
-            icon: Icons.delete_outline_rounded,
-            tooltip: AppStrings.removeBatch,
-            color: AppColors.error,
-            onPressed: () => _removeBatch(batch),
-          ),
+        IconActionButton(
+          icon: Icons.delete_outline_rounded,
+          tooltip: AppStrings.removeBatch,
+          color: AppColors.error,
+          size: 48,
+          onPressed: () => _removeBatch(batch),
         ),
       ],
     );

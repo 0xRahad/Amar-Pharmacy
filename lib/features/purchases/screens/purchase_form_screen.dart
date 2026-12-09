@@ -444,6 +444,7 @@ class _PurchaseFormScreenState extends ConsumerState<PurchaseFormScreen> {
               IconActionButton(
                 icon: Icons.person_add_alt_1_outlined,
                 tooltip: AppStrings.addSupplier,
+                size: _fieldHeight,
                 onPressed: () => _addSupplier(suppliers),
               ),
             ],
