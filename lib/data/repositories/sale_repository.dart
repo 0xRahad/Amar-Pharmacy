@@ -67,6 +67,7 @@ class SaleRepository {
           quantity: batches.fold(0, (sum, b) => sum + b.quantity),
           loose: batches.fold(0, (sum, b) => sum + b.looseQuantity),
           salePrice: batches.first.salePrice,
+          expiry: batches.first.expiryDate,
         ),
       );
     }

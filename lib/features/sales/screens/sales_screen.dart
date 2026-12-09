@@ -1,3 +1,4 @@
+import 'package:intl/intl.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart' hide Text;
 
@@ -5,6 +6,8 @@ import '../../../core/constants/medicine_options.dart';
 import '../../../core/strings/app_strings.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
+import '../../../data/repositories/settings_repository.dart';
+import '../../../core/theme/app_typography.dart';
 import '../../../core/utils/money.dart';
 import '../../../core/utils/stock_units.dart';
 import '../../../data/local/app_database.dart';
@@ -47,7 +50,7 @@ class SalesScreen extends ConsumerStatefulWidget {
 }
 
 class _SalesScreenState extends ConsumerState<SalesScreen> {
-  static const double _billingWidth = 420;
+  static const double _billingWidth = 480;
 
   final _search = TextEditingController();
   final _discount = TextEditingController();
@@ -55,6 +58,7 @@ class _SalesScreenState extends ConsumerState<SalesScreen> {
   final List<_CartLine> _cart = [];
 
   String _query = '';
+  int _filter = 0;
   Party? _customer;
   bool _saving = false;
   String? _error;
@@ -225,6 +229,12 @@ class _SalesScreenState extends ConsumerState<SalesScreen> {
             width: _billingWidth,
             child: BillingPanel(
               cart: _cartList(context),
+              summary: tr(AppStrings.cartSummary)
+                  .replaceFirst('%s', '${_cart.length}')
+                  .replaceFirst(
+                    '%s',
+                    '${_cart.fold<int>(0, (sum, l) => sum + l.quantity)}',
+                  ),
               hasItems: _cart.isNotEmpty,
               onClear: _reset,
               customers: customers,
@@ -247,13 +257,32 @@ class _SalesScreenState extends ConsumerState<SalesScreen> {
     );
   }
 
+  List<SellableMedicine> _filtered(List<SellableMedicine> items) {
+    final settings = ref.watch(settingsProvider).value ?? const StoreSettings();
+    final limit = DateTime.now().add(
+      Duration(days: settings.expiryWarningDays),
+    );
+    return switch (_filter) {
+      1 =>
+        items.where((i) => i.quantity <= settings.lowStockThreshold).toList(),
+      2 =>
+        items
+            .where((i) => i.expiry != null && i.expiry!.isBefore(limit))
+            .toList(),
+      _ => items,
+    };
+  }
+
   Widget _catalogPanel(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
     final results = ref.watch(sellableProvider(_query));
 
     return AppCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          Text(AppStrings.medicineInventory, style: textTheme.titleMedium),
+          const SizedBox(height: AppSpacing.md),
           AppSearchField(
             controller: _search,
             hintText: AppStrings.searchMedicine,
@@ -261,19 +290,60 @@ class _SalesScreenState extends ConsumerState<SalesScreen> {
             onChanged: (value) => setState(() => _query = value.trim()),
           ),
           const SizedBox(height: AppSpacing.md),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: AppSegmentedToggle(
+              options: const [
+                AppStrings.filterAll,
+                AppStrings.lowStock,
+                AppStrings.expiringSoon,
+              ],
+              selectedIndex: _filter,
+              onChanged: (index) => setState(() => _filter = index),
+            ),
+          ),
+          const SizedBox(height: AppSpacing.md),
+          _headerRow(const [
+            (AppStrings.medicine, 5),
+            (AppStrings.stock, 3),
+            (AppStrings.expiry, 2),
+            (AppStrings.colPrice, 2),
+          ], trailing: 44),
+          const Divider(height: 1),
           Expanded(
             child: results.when(
               loading: () => const LoadingView(),
               error: (_, _) =>
                   const EmptyView(message: AppStrings.somethingWentWrong),
-              data: (items) => items.isEmpty
-                  ? const EmptyView(message: AppStrings.noStockResults)
-                  : ListView.separated(
-                      itemCount: items.length,
-                      separatorBuilder: (_, _) =>
-                          const SizedBox(height: AppSpacing.sm),
-                      itemBuilder: (_, index) => _resultTile(items[index]),
+              data: (all) {
+                final items = _filtered(all);
+                if (items.isEmpty) {
+                  return const EmptyView(message: AppStrings.noStockResults);
+                }
+                return Column(
+                  children: [
+                    Expanded(
+                      child: ListView.separated(
+                        itemCount: items.length,
+                        separatorBuilder: (_, _) => const Divider(height: 1),
+                        itemBuilder: (_, index) => _resultRow(items[index]),
+                      ),
                     ),
+                    const Divider(height: 1),
+                    Padding(
+                      padding: const EdgeInsets.only(top: AppSpacing.md),
+                      child: Align(
+                        alignment: Alignment.centerLeft,
+                        child: Text(
+                          tr(AppStrings.showingCount)
+                              .replaceFirst('%s', '${items.length}'),
+                          style: textTheme.bodySmall,
+                        ),
+                      ),
+                    ),
+                  ],
+                );
+              },
             ),
           ),
         ],
@@ -281,58 +351,106 @@ class _SalesScreenState extends ConsumerState<SalesScreen> {
     );
   }
 
-  Widget _resultTile(SellableMedicine item) {
+  Widget _headerRow(List<(String, int)> columns, {double trailing = 0}) {
+    return Container(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.md,
+        vertical: AppSpacing.sm,
+      ),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
+      ),
+      child: Row(
+        children: [
+          for (final column in columns)
+            Expanded(
+              flex: column.$2,
+              child: Text(column.$1, style: AppTypography.tableHeader),
+            ),
+          SizedBox(width: trailing),
+        ],
+      ),
+    );
+  }
+
+  Widget _resultRow(SellableMedicine item) {
     final medicine = item.medicine;
     final textTheme = Theme.of(context).textTheme;
+    final settings = ref.watch(settingsProvider).value ?? const StoreSettings();
     final count = _inCart(medicine.id);
+    final low = item.quantity <= settings.lowStockThreshold;
     final subtitle = [
       if (medicine.genericName?.isNotEmpty ?? false) medicine.genericName!,
-      '${tr(AppStrings.stock)}: ${StockUnits.format(unit: medicine.unit, quantity: item.quantity, loose: item.loose, perUnit: medicine.piecesPerUnit)}',
-    ].join('  ·  ');
+      if (medicine.category?.isNotEmpty ?? false) tr(medicine.category!),
+    ].join(' · ');
 
-    return Material(
-      color: count > 0 ? AppColors.accentSoft : AppColors.surface,
-      borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
-      child: InkWell(
-        mouseCursor: SystemMouseCursors.click,
-        borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
-        hoverColor: AppColors.accentSoft,
-        onTap: () => _add(item),
-        child: Container(
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.lg,
-            vertical: AppSpacing.md,
-          ),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
-            border: Border.all(color: AppColors.border),
-          ),
-          child: Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      medicine.name,
-                      style: textTheme.titleSmall,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    const SizedBox(height: 2),
+    return InkWell(
+      mouseCursor: SystemMouseCursors.click,
+      hoverColor: AppColors.accentSoft,
+      onTap: () => _add(item),
+      child: Container(
+        color: count > 0 ? AppColors.accentSoft : null,
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.md,
+          vertical: AppSpacing.md,
+        ),
+        child: Row(
+          children: [
+            Expanded(
+              flex: 5,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    medicine.name,
+                    style: textTheme.titleSmall,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  if (subtitle.isNotEmpty)
                     Text(
                       subtitle,
                       style: textTheme.bodySmall,
                       overflow: TextOverflow.ellipsis,
                     ),
-                  ],
+                ],
+              ),
+            ),
+            Expanded(
+              flex: 3,
+              child: Text(
+                StockUnits.format(
+                  unit: medicine.unit,
+                  quantity: item.quantity,
+                  loose: item.loose,
+                  perUnit: medicine.piecesPerUnit,
+                ),
+                style: textTheme.titleSmall?.copyWith(
+                  color: low ? AppColors.warning : AppColors.pine,
                 ),
               ),
-              const SizedBox(width: AppSpacing.md),
-              Text(Money.format(item.salePrice), style: textTheme.titleSmall),
-              const SizedBox(width: AppSpacing.md),
-              count > 0
+            ),
+            Expanded(
+              flex: 2,
+              child: Text(
+                item.expiry == null
+                    ? '-'
+                    : DateFormat('MM/yy').format(item.expiry!),
+                style: AppTypography.tableCell,
+              ),
+            ),
+            Expanded(
+              flex: 2,
+              child: Text(
+                Money.format(item.salePrice),
+                style: AppTypography.tableCell,
+              ),
+            ),
+            SizedBox(
+              width: 44,
+              child: count > 0
                   ? CircleAvatar(
-                      radius: 14,
+                      radius: 16,
                       backgroundColor: AppColors.lime,
                       child: Text(
                         '$count',
@@ -341,13 +459,22 @@ class _SalesScreenState extends ConsumerState<SalesScreen> {
                         ),
                       ),
                     )
-                  : const Icon(
-                      Icons.add_circle_outline_rounded,
-                      size: 28,
-                      color: AppColors.pine,
+                  : Container(
+                      height: 32,
+                      decoration: BoxDecoration(
+                        color: AppColors.accentSoft,
+                        borderRadius: BorderRadius.circular(
+                          AppSpacing.radiusSm,
+                        ),
+                      ),
+                      child: const Icon(
+                        Icons.add_rounded,
+                        size: 20,
+                        color: AppColors.pine,
+                      ),
                     ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
@@ -357,72 +484,87 @@ class _SalesScreenState extends ConsumerState<SalesScreen> {
     if (_cart.isEmpty) {
       return const EmptyView(message: AppStrings.cartEmpty);
     }
-    return ListView.separated(
-      itemCount: _cart.length,
-      separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.sm),
-      itemBuilder: (_, index) => _cartTile(_cart[index]),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _headerRow(const [
+          (AppStrings.colItem, 4),
+          (AppStrings.colQty, 4),
+          (AppStrings.total, 2),
+        ], trailing: 32),
+        const Divider(height: 1),
+        Expanded(
+          child: ListView.separated(
+            itemCount: _cart.length,
+            separatorBuilder: (_, _) => const Divider(height: 1),
+            itemBuilder: (_, index) => _cartRow(_cart[index]),
+          ),
+        ),
+      ],
     );
   }
 
-  Widget _cartTile(_CartLine line) {
+  Widget _cartRow(_CartLine line) {
     final textTheme = Theme.of(context).textTheme;
     final medicine = line.item.medicine;
 
-    return Container(
+    return Padding(
       key: line.key,
-      padding: const EdgeInsets.all(AppSpacing.md),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
-        border: Border.all(color: AppColors.border),
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.md,
+        vertical: AppSpacing.md,
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+      child: Row(
         children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
+          Expanded(
+            flex: 4,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
                   medicine.name,
                   style: textTheme.titleSmall,
                   overflow: TextOverflow.ellipsis,
                 ),
-              ),
-              Text(Money.format(line.total), style: textTheme.titleSmall),
-              const SizedBox(width: AppSpacing.xs),
-              IconActionButton(
-                icon: Icons.close_rounded,
-                tooltip: AppStrings.delete,
-                color: AppColors.error,
-                size: 32,
-                onPressed: () => _remove(line),
-              ),
-            ],
+                const SizedBox(height: AppSpacing.xs),
+                if (line.item.canSellLoose)
+                  AppSegmentedToggle(
+                    options: const [MedicineOptions.strip, AppStrings.pieces],
+                    selectedIndex: line.loose ? 1 : 0,
+                    onChanged: (index) => setState(() {
+                      line.loose = index == 1;
+                      line.quantity = 1;
+                    }),
+                  )
+                else
+                  Text(
+                    '${Money.format(line.unitPrice)} / ${tr(medicine.unit)}',
+                    style: textTheme.bodySmall,
+                  ),
+              ],
+            ),
           ),
-          const SizedBox(height: AppSpacing.sm),
-          Row(
-            children: [
-              if (line.item.canSellLoose)
-                AppSegmentedToggle(
-                  options: const [MedicineOptions.strip, AppStrings.pieces],
-                  selectedIndex: line.loose ? 1 : 0,
-                  onChanged: (index) => setState(() {
-                    line.loose = index == 1;
-                    line.quantity = 1;
-                  }),
-                )
-              else
-                Text(
-                  '${Money.format(line.unitPrice)} / ${tr(medicine.unit)}',
-                  style: textTheme.bodySmall,
-                ),
-              const Spacer(),
-              QuantityStepper(
+          Expanded(
+            flex: 4,
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: QuantityStepper(
                 value: line.quantity,
                 max: line.available,
                 onChanged: (value) => setState(() => line.quantity = value),
               ),
-            ],
+            ),
+          ),
+          Expanded(
+            flex: 2,
+            child: Text(Money.format(line.total), style: textTheme.titleSmall),
+          ),
+          IconActionButton(
+            icon: Icons.close_rounded,
+            tooltip: AppStrings.delete,
+            color: AppColors.error,
+            size: 32,
+            onPressed: () => _remove(line),
           ),
         ],
       ),

@@ -17,6 +17,7 @@ class BillingPanel extends StatelessWidget {
   const BillingPanel({
     super.key,
     required this.cart,
+    required this.summary,
     required this.hasItems,
     required this.onClear,
     required this.customers,
@@ -35,6 +36,7 @@ class BillingPanel extends StatelessWidget {
   });
 
   final Widget cart;
+  final String summary;
   final bool hasItems;
   final VoidCallback onClear;
   final List<Party> customers;
@@ -67,7 +69,7 @@ class BillingPanel extends StatelessWidget {
             children: [
               Expanded(
                 child: Text(
-                  AppStrings.currentBill,
+                  AppStrings.currentInvoice,
                   style: textTheme.titleMedium,
                 ),
               ),
@@ -104,6 +106,11 @@ class BillingPanel extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.md),
           Expanded(child: cart),
+          if (hasItems)
+            Padding(
+              padding: const EdgeInsets.only(top: AppSpacing.sm),
+              child: Text(summary, style: textTheme.bodySmall),
+            ),
           const Divider(height: AppSpacing.xl),
           Row(
             children: [
@@ -137,12 +144,34 @@ class BillingPanel extends StatelessWidget {
             Money.format(due),
             color: due > 0 ? AppColors.error : null,
           ),
-          const SizedBox(height: AppSpacing.sm),
-          _line(
-            textTheme,
-            AppStrings.grandTotal,
-            Money.format(total),
-            strong: true,
+          const SizedBox(height: AppSpacing.md),
+          Container(
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.lg,
+              vertical: AppSpacing.md,
+            ),
+            decoration: BoxDecoration(
+              color: AppColors.accentSoft,
+              borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
+            ),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    AppStrings.grandTotal,
+                    style: textTheme.titleSmall?.copyWith(
+                      color: AppColors.pine,
+                    ),
+                  ),
+                ),
+                Text(
+                  Money.format(total),
+                  style: textTheme.headlineSmall?.copyWith(
+                    color: AppColors.pine,
+                  ),
+                ),
+              ],
+            ),
           ),
           if (message != null)
             Padding(

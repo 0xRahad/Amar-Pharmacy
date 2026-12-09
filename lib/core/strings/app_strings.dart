@@ -72,9 +72,16 @@ class AppStrings {
       'The backup was made with a different app version';
   static const String syncSetupMissing =
       'Cloud backup is not set up yet. Run supabase/backups.sql in Supabase.';
-  static const String currentBill = 'Current bill';
   static const String clearAll = 'Clear all';
   static const String saleComplete = 'Sale completed';
+  static const String medicineInventory = 'Medicine inventory';
+  static const String currentInvoice = 'Current invoice';
+  static const String filterAll = 'All medicines';
+  static const String colItem = 'Item';
+  static const String colQty = 'Qty';
+  static const String colPrice = 'Price';
+  static const String showingCount = 'Showing %s medicines';
+  static const String cartSummary = '%s items · %s units';
   static const String about = 'About';
   static const String billing = 'Billing';
   static const String cart = 'Cart';

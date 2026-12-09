@@ -7,12 +7,14 @@ class SellableMedicine {
     required this.quantity,
     required this.loose,
     required this.salePrice,
+    this.expiry,
   });
 
   final Medicine medicine;
   final int quantity;
   final int loose;
   final int salePrice;
+  final DateTime? expiry;
 
   int? get perUnit => medicine.piecesPerUnit;
 
