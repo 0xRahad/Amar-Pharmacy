@@ -309,7 +309,6 @@ class _SalesScreenState extends ConsumerState<SalesScreen> {
             (AppStrings.expiry, 2),
             (AppStrings.colPrice, 2),
           ], trailing: 44),
-          const Divider(height: 1),
           Expanded(
             child: results.when(
               loading: () => const LoadingView(),
@@ -503,7 +502,6 @@ class _SalesScreenState extends ConsumerState<SalesScreen> {
           (AppStrings.colQty, 4),
           (AppStrings.total, 2),
         ], trailing: 32),
-        const Divider(height: 1),
         Expanded(
           child: ListView.separated(
             itemCount: _cart.length,
