@@ -4,8 +4,8 @@ class AppStrings {
   static const String appName = 'Amar Pharmacy';
   static const String appTagline = 'Pharmacy management for Bangladesh';
 
-  static const String signInWithGoogle = 'Sign in with Google';
-  static const String signOut = 'Sign out';
+  static const String signInFailed =
+      'Unable to sign in. Check your connection and try again.';
   static const String welcome = 'Welcome';
 
   static const String offline = 'You are offline';

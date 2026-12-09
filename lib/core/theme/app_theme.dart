@@ -64,7 +64,7 @@ class AppTheme {
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
-          borderSide: const BorderSide(color: AppColors.accent, width: 1.5),
+          borderSide: const BorderSide(color: AppColors.forest, width: 1.5),
         ),
         hintStyle: textTheme.bodyMedium,
         labelStyle: textTheme.bodyMedium,

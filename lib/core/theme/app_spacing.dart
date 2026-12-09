@@ -18,6 +18,7 @@ class AppSpacing {
   static const double radiusLg = 16;
   static const double radiusXl = 20;
 
+  static const double buttonHeight = 52;
   static const double titleBarHeight = 40;
   static const double windowButtonSize = 28;
 }

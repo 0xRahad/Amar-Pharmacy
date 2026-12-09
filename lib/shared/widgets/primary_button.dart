@@ -9,11 +9,13 @@ class PrimaryButton extends StatefulWidget {
     super.key,
     required this.label,
     required this.onPressed,
+    this.leading,
     this.isLoading = false,
   });
 
   final String label;
   final VoidCallback? onPressed;
+  final Widget? leading;
   final bool isLoading;
 
   @override
@@ -25,38 +27,55 @@ class _PrimaryButtonState extends State<PrimaryButton> {
 
   @override
   Widget build(BuildContext context) {
+    final enabled = widget.onPressed != null && !widget.isLoading;
+
     return MouseRegion(
+      cursor: enabled ? SystemMouseCursors.click : MouseCursor.defer,
       onEnter: (_) => setState(() => _hovered = true),
       onExit: (_) => setState(() => _hovered = false),
       child: AnimatedScale(
-        scale: _hovered && widget.onPressed != null ? 1.01 : 1,
+        scale: _hovered && enabled ? 1.02 : 1,
         duration: AppMotion.fast,
         curve: AppMotion.emphasized,
         child: SizedBox(
           width: double.infinity,
-          height: 48,
+          height: AppSpacing.buttonHeight,
           child: ElevatedButton(
-            onPressed: widget.isLoading ? null : widget.onPressed,
+            onPressed: enabled ? widget.onPressed : null,
             style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.accent,
-              foregroundColor: Colors.white,
-              disabledBackgroundColor: AppColors.accent.withValues(alpha: 0.5),
-              elevation: _hovered ? 4 : 0,
-              shadowColor: AppColors.accent.withValues(alpha: 0.35),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
-              ),
+              backgroundColor: AppColors.lime,
+              foregroundColor: AppColors.forest,
+              disabledBackgroundColor: AppColors.lime.withValues(alpha: 0.6),
+              disabledForegroundColor: AppColors.forest,
+              elevation: 0,
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
+              shape: const StadiumBorder(),
+              textStyle: Theme.of(context).textTheme.labelLarge,
             ),
-            child: widget.isLoading
-                ? const SizedBox(
-                    height: 20,
-                    width: 20,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2,
-                      color: Colors.white,
+            child: AnimatedSwitcher(
+              duration: AppMotion.fast,
+              child: widget.isLoading
+                  ? const SizedBox(
+                      key: ValueKey('loading'),
+                      width: 20,
+                      height: 20,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: AppColors.forest,
+                      ),
+                    )
+                  : Row(
+                      key: const ValueKey('content'),
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        if (widget.leading != null) ...[
+                          widget.leading!,
+                          const SizedBox(width: AppSpacing.md),
+                        ],
+                        Text(widget.label),
+                      ],
                     ),
-                  )
-                : Text(widget.label),
+            ),
           ),
         ),
       ),
