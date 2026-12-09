@@ -74,10 +74,7 @@ class BillingPanel extends StatelessWidget {
               if (hasItems)
                 TextButton(
                   onPressed: saving ? null : onClear,
-                  style: TextButton.styleFrom(
-                    foregroundColor: AppColors.error,
-                    minimumSize: const Size(0, 36),
-                  ),
+                  style: TextButton.styleFrom(foregroundColor: AppColors.error),
                   child: const Text(AppStrings.clearAll),
                 ),
             ],

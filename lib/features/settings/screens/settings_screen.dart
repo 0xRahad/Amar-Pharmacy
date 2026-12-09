@@ -32,7 +32,7 @@ class SettingsScreen extends ConsumerStatefulWidget {
 class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   static const double _splitWidth = 820;
   static const double _buttonWidth = 160;
-  static const double _actionHeight = 44;
+  static const double _actionHeight = AppSpacing.buttonHeight;
 
   final _formKey = GlobalKey<FormState>();
   late final TextEditingController _lowStock;

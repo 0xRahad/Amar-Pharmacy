@@ -88,6 +88,19 @@ class AppTheme {
           ),
         ),
       ),
+      outlinedButtonTheme: OutlinedButtonThemeData(
+        style: OutlinedButton.styleFrom(
+          enabledMouseCursor: SystemMouseCursors.click,
+          disabledMouseCursor: SystemMouseCursors.basic,
+          foregroundColor: AppColors.forest,
+          minimumSize: const Size(0, AppSpacing.buttonHeight),
+          textStyle: textTheme.labelLarge,
+          side: const BorderSide(color: AppColors.border),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
+          ),
+        ),
+      ),
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
           enabledMouseCursor: SystemMouseCursors.click,
@@ -200,9 +213,11 @@ class AppTheme {
         dividerColor: AppColors.divider,
         cancelButtonStyle: TextButton.styleFrom(
           foregroundColor: AppColors.textSecondary,
+          minimumSize: const Size(0, AppSpacing.buttonHeight),
         ),
         confirmButtonStyle: TextButton.styleFrom(
           foregroundColor: AppColors.forest,
+          minimumSize: const Size(0, AppSpacing.buttonHeight),
         ),
       ),
       dividerTheme: const DividerThemeData(
