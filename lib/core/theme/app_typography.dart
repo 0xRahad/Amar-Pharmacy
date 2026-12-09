@@ -6,9 +6,13 @@ class AppTypography {
   AppTypography._();
 
   static const String fontFamily = 'Poppins';
+  static const List<String> fontFamilyFallback = ['HindSiliguri'];
 
   static TextTheme get textTheme {
-    final base = Typography.material2021().black.apply(fontFamily: fontFamily);
+    final base = Typography.material2021().black.apply(
+      fontFamily: fontFamily,
+      fontFamilyFallback: fontFamilyFallback,
+    );
 
     return base.copyWith(
       displayLarge: base.displayLarge?.copyWith(
@@ -75,6 +79,7 @@ class AppTypography {
 
   static TextStyle get metric => const TextStyle(
     fontFamily: fontFamily,
+    fontFamilyFallback: fontFamilyFallback,
     fontSize: 28,
     fontWeight: FontWeight.w600,
     color: AppColors.textPrimary,
@@ -84,6 +89,7 @@ class AppTypography {
 
   static TextStyle get tableHeader => const TextStyle(
     fontFamily: fontFamily,
+    fontFamilyFallback: fontFamilyFallback,
     fontSize: 12,
     fontWeight: FontWeight.w600,
     color: AppColors.textSecondary,
@@ -92,6 +98,7 @@ class AppTypography {
 
   static TextStyle get tableCell => const TextStyle(
     fontFamily: fontFamily,
+    fontFamilyFallback: fontFamilyFallback,
     fontSize: 13,
     fontWeight: FontWeight.w400,
     color: AppColors.textPrimary,

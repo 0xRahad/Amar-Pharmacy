@@ -32,6 +32,7 @@ class _IconActionButtonState extends State<IconActionButton> {
     return Tooltip(
       message: widget.tooltip,
       child: MouseRegion(
+        cursor: SystemMouseCursors.click,
         onEnter: (_) => setState(() => _hovered = true),
         onExit: (_) => setState(() => _hovered = false),
         child: AnimatedContainer(
@@ -44,9 +45,10 @@ class _IconActionButtonState extends State<IconActionButton> {
             borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
           ),
           child: IconButton(
+            mouseCursor: SystemMouseCursors.click,
             onPressed: widget.onPressed,
             icon: Icon(widget.icon, size: 18),
-            color: _hovered ? AppColors.accent : color,
+            color: _hovered ? AppColors.pine : color,
             padding: EdgeInsets.zero,
             splashRadius: 18,
           ),

@@ -21,7 +21,7 @@ class StatusBadge extends StatelessWidget {
       StatusBadgeTone.warning => AppColors.warning,
       StatusBadgeTone.error => AppColors.error,
       StatusBadgeTone.info => AppColors.info,
-      StatusBadgeTone.accent => AppColors.accent,
+      StatusBadgeTone.accent => AppColors.pine,
       StatusBadgeTone.neutral => AppColors.textSecondary,
     };
   }

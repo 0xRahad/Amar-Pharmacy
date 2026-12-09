@@ -48,7 +48,7 @@ class _PrimaryButtonState extends State<PrimaryButton> {
               disabledBackgroundColor: AppColors.lime.withValues(alpha: 0.6),
               disabledForegroundColor: AppColors.forest,
               elevation: 0,
-              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
               shape: const StadiumBorder(),
               textStyle: Theme.of(context).textTheme.labelLarge,
             ),

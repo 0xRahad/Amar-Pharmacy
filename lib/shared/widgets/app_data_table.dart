@@ -99,7 +99,7 @@ class AppDataTable extends StatelessWidget {
                     ),
                   ),
                 ),
-                const SizedBox(width: 120),
+                const SizedBox(width: 140),
               ],
             ),
           ),
@@ -130,7 +130,7 @@ class AppDataTable extends StatelessWidget {
                         );
                       }),
                       SizedBox(
-                        width: 120,
+                        width: 140,
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.end,
                           children: [

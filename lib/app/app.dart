@@ -3,9 +3,11 @@ import 'package:material_ui/material_ui.dart';
 
 import '../core/constants/app_constants.dart';
 import '../core/theme/app_motion.dart';
+import '../core/theme/app_spacing.dart';
 import '../core/theme/app_theme.dart';
 import '../features/auth/providers/auth_provider.dart';
 import '../features/auth/screens/sign_in_screen.dart';
+import '../features/home/screens/home_screen.dart';
 import '../features/splash/screens/splash_screen.dart';
 import '../shared/widgets/app_title_bar.dart';
 import 'app_initializer.dart';
@@ -22,14 +24,28 @@ class _AmarPharmacyAppState extends ConsumerState<AmarPharmacyApp> {
 
   @override
   Widget build(BuildContext context) {
+    final inShell = _initialized && ref.watch(authUserProvider).value != null;
+
     return MaterialApp(
       title: AppConstants.appName,
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
-      builder: (context, child) => Column(
+      builder: (context, child) => Stack(
         children: [
-          const AppTitleBar(),
-          Expanded(child: child ?? const SizedBox.shrink()),
+          Positioned.fill(
+            child: Padding(
+              padding: EdgeInsets.only(
+                top: inShell ? 0 : AppSpacing.titleBarHeight,
+              ),
+              child: child ?? const SizedBox.shrink(),
+            ),
+          ),
+          Positioned(
+            top: 0,
+            left: inShell ? AppSpacing.sidebarWidth : 0,
+            right: 0,
+            child: const AppTitleBar(),
+          ),
         ],
       ),
       home: AnimatedSwitcher(
@@ -55,6 +71,6 @@ class _AmarPharmacyAppState extends ConsumerState<AmarPharmacyApp> {
     if (user.value == null) {
       return const SignInScreen(key: ValueKey('sign-in'));
     }
-    return const Scaffold(key: ValueKey('root'), body: SizedBox.shrink());
+    return const HomeScreen(key: ValueKey('home'));
   }
 }

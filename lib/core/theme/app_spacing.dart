@@ -12,7 +12,9 @@ class AppSpacing {
   static const double cardPadding = 20;
   static const double pagePadding = 28;
   static const double sectionGap = 24;
-  static const double sidebarWidth = 260;
+  static const double sidebarWidth = 240;
+  static const double radiusPill = 999;
+  static const double topBarHeight = 72;
   static const double radiusSm = 8;
   static const double radiusMd = 12;
   static const double radiusLg = 16;

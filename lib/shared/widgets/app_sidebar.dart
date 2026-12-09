@@ -23,95 +23,85 @@ class AppSidebar extends StatelessWidget {
     required this.items,
     required this.selectedId,
     required this.onSelected,
-    this.footer,
+    this.bottomItems = const [],
   });
 
   final List<SidebarItem> items;
+  final List<SidebarItem> bottomItems;
   final String selectedId;
   final ValueChanged<String> onSelected;
-  final Widget? footer;
 
   @override
   Widget build(BuildContext context) {
-    return AnimatedContainer(
-      duration: AppMotion.normal,
-      curve: AppMotion.standard,
+    return Container(
       width: AppSpacing.sidebarWidth,
-      decoration: const BoxDecoration(
-        color: AppColors.sidebarBackground,
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.shadow,
-            blurRadius: 24,
-            offset: Offset(4, 0),
-          ),
-        ],
+      height: double.infinity,
+      color: AppColors.sidebarBackground,
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.md,
+        AppSpacing.xl,
+        AppSpacing.md,
+        AppSpacing.md,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(
-              AppSpacing.xl,
-              AppSpacing.xxl,
-              AppSpacing.xl,
-              AppSpacing.xl,
+          const _Brand(),
+          const SizedBox(height: AppSpacing.xl),
+          for (final item in items) _tile(item),
+          const Spacer(),
+          for (final item in bottomItems) _tile(item),
+        ],
+      ),
+    );
+  }
+
+  Widget _tile(SidebarItem item) {
+    return _SidebarTile(
+      item: item,
+      selected: item.id == selectedId,
+      onTap: () => onSelected(item.id),
+    );
+  }
+}
+
+class _Brand extends StatelessWidget {
+  const _Brand();
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.sm,
+        AppSpacing.sm,
+        AppSpacing.sm,
+        0,
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 40,
+            height: 40,
+            decoration: BoxDecoration(
+              color: AppColors.lime,
+              borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
             ),
-            child: Row(
-              children: [
-                Container(
-                  width: 40,
-                  height: 40,
-                  decoration: BoxDecoration(
-                    color: AppColors.accent,
-                    borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
-                  ),
-                  child: const Icon(
-                    Icons.local_pharmacy_rounded,
-                    color: Colors.white,
-                  ),
-                ),
-                const SizedBox(width: AppSpacing.md),
-                Expanded(
-                  child: Text(
-                    AppConstants.appName,
-                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                      color: AppColors.textOnDark,
-                      fontWeight: FontWeight.w600,
-                    ),
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-              ],
+            child: const Icon(
+              Icons.local_pharmacy_rounded,
+              color: AppColors.forest,
             ),
           ),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
-            child: Container(
-              height: 1,
-              color: Colors.white.withValues(alpha: 0.08),
-            ),
-          ),
-          const SizedBox(height: AppSpacing.lg),
+          const SizedBox(width: AppSpacing.md),
           Expanded(
-            child: ListView.builder(
-              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
-              itemCount: items.length,
-              itemBuilder: (context, index) {
-                final item = items[index];
-                return _SidebarTile(
-                  item: item,
-                  selected: item.id == selectedId,
-                  onTap: () => onSelected(item.id),
-                );
-              },
+            child: Text(
+              AppConstants.appName,
+              style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                color: AppColors.textOnDark,
+                fontWeight: FontWeight.w600,
+              ),
+              overflow: TextOverflow.ellipsis,
             ),
           ),
-          if (footer != null)
-            Padding(
-              padding: const EdgeInsets.all(AppSpacing.lg),
-              child: footer!,
-            ),
         ],
       ),
     );
@@ -139,6 +129,9 @@ class _SidebarTileState extends State<_SidebarTile> {
   @override
   Widget build(BuildContext context) {
     final selected = widget.selected;
+    final foreground = selected
+        ? AppColors.forest
+        : AppColors.textOnDark.withValues(alpha: _hovered ? 1 : 0.7);
 
     return Padding(
       padding: const EdgeInsets.only(bottom: AppSpacing.xs),
@@ -147,39 +140,32 @@ class _SidebarTileState extends State<_SidebarTile> {
         onExit: (_) => setState(() => _hovered = false),
         cursor: SystemMouseCursors.click,
         child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
           onTap: widget.onTap,
           child: AnimatedContainer(
             duration: AppMotion.fast,
             curve: AppMotion.emphasized,
             padding: const EdgeInsets.symmetric(
               horizontal: AppSpacing.lg,
-              vertical: 12,
+              vertical: AppSpacing.md,
             ),
             decoration: BoxDecoration(
               color: selected
-                  ? AppColors.accent
+                  ? AppColors.sidebarActive
                   : _hovered
-                  ? Colors.white.withValues(alpha: 0.08)
+                  ? Colors.white.withValues(alpha: 0.1)
                   : Colors.transparent,
               borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
             ),
             child: Row(
               children: [
-                Icon(
-                  widget.item.icon,
-                  size: 20,
-                  color: selected || _hovered
-                      ? AppColors.textOnDark
-                      : AppColors.textOnDarkMuted,
-                ),
+                Icon(widget.item.icon, size: 20, color: foreground),
                 const SizedBox(width: AppSpacing.md),
                 Expanded(
                   child: Text(
                     widget.item.label,
                     style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                      color: selected || _hovered
-                          ? AppColors.textOnDark
-                          : AppColors.textOnDarkMuted,
+                      color: foreground,
                       fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
                     ),
                   ),

@@ -56,4 +56,29 @@ class AppStrings {
   static const String maximize = 'Maximize';
   static const String restore = 'Restore';
   static const String close = 'Close';
+  static const String home = 'Home';
+  static const String medicines = 'Medicines';
+  static const String parties = 'Parties';
+  static const String searchMedicine =
+      'Search medicine by name, generic or batch...';
+  static const String newSale = 'New Sale';
+  static const String alerts = 'Alerts';
+  static const String todaysSales = "Today's Sales";
+  static const String todaysProfit = "Today's Profit";
+  static const String totalDue = 'Total Due';
+  static const String sinceYesterday = 'Since yesterday';
+  static const String salesOverview = 'Sales Overview';
+  static const String thisYear = 'This year';
+  static const String expiringSoon = 'Expiring Soon';
+  static const String lowStock = 'Low Stock';
+  static const String recentSales = 'Recent Sales';
+  static const String viewAll = 'View all';
+  static const String invoice = 'Invoice';
+  static const String customer = 'Customer';
+  static const String total = 'Total';
+  static const String paid = 'Paid';
+  static const String due = 'Due';
+  static const String partial = 'Partial';
+  static const String view = 'View';
+  static const String nothingToShow = 'Nothing to show';
 }

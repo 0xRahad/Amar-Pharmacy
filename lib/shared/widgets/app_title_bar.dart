@@ -128,7 +128,7 @@ class _WindowButtonState extends State<_WindowButton> {
         ? AppColors.error
         : AppColors.accentSoft;
     final iconColor = _hovered
-        ? (widget.destructive ? AppColors.textOnDark : AppColors.accent)
+        ? (widget.destructive ? AppColors.textOnDark : AppColors.pine)
         : AppColors.textSecondary;
 
     return Semantics(

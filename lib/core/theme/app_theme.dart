@@ -11,7 +11,7 @@ class AppTheme {
     final textTheme = AppTypography.textTheme;
 
     final colorScheme = ColorScheme.light(
-      primary: AppColors.accent,
+      primary: AppColors.pine,
       onPrimary: Colors.white,
       secondary: AppColors.pine,
       onSecondary: AppColors.textOnDark,
@@ -27,8 +27,8 @@ class AppTheme {
       brightness: Brightness.light,
       colorScheme: colorScheme,
       textTheme: textTheme,
-      scaffoldBackgroundColor: AppColors.background,
-      canvasColor: AppColors.background,
+      scaffoldBackgroundColor: AppColors.canvas,
+      canvasColor: AppColors.canvas,
       dividerColor: AppColors.divider,
       appBarTheme: AppBarTheme(
         centerTitle: false,
@@ -71,15 +71,17 @@ class AppTheme {
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
-          backgroundColor: AppColors.accent,
-          foregroundColor: Colors.white,
+          enabledMouseCursor: SystemMouseCursors.click,
+          disabledMouseCursor: SystemMouseCursors.basic,
+          backgroundColor: AppColors.lime,
+          foregroundColor: AppColors.forest,
           elevation: 0,
           shadowColor: Colors.transparent,
           padding: const EdgeInsets.symmetric(
             horizontal: AppSpacing.xl,
             vertical: 14,
           ),
-          textStyle: textTheme.labelLarge?.copyWith(color: Colors.white),
+          textStyle: textTheme.labelLarge,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
           ),
@@ -87,7 +89,9 @@ class AppTheme {
       ),
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
-          foregroundColor: AppColors.accent,
+          enabledMouseCursor: SystemMouseCursors.click,
+          disabledMouseCursor: SystemMouseCursors.basic,
+          foregroundColor: AppColors.pine,
           textStyle: textTheme.labelLarge,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
@@ -96,6 +100,8 @@ class AppTheme {
       ),
       iconButtonTheme: IconButtonThemeData(
         style: IconButton.styleFrom(
+          enabledMouseCursor: SystemMouseCursors.click,
+          disabledMouseCursor: SystemMouseCursors.basic,
           foregroundColor: AppColors.textSecondary,
           hoverColor: AppColors.accentSoft,
           shape: RoundedRectangleBorder(
