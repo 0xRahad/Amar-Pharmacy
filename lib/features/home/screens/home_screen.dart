@@ -8,6 +8,7 @@ import '../../../shared/widgets/app_top_bar.dart';
 import '../../../shared/widgets/empty_view.dart';
 import '../../medicines/providers/medicine_provider.dart';
 import '../../medicines/screens/medicines_screen.dart';
+import '../../purchases/screens/purchases_screen.dart';
 import '../data/dummy_home_data.dart';
 import 'dashboard_view.dart';
 
@@ -21,6 +22,7 @@ class HomeScreen extends ConsumerStatefulWidget {
 class _HomeScreenState extends ConsumerState<HomeScreen> {
   static const String _homeId = 'home';
   static const String _medicinesId = 'medicines';
+  static const String _purchasesId = 'purchases';
 
   static const List<SidebarItem> _items = [
     SidebarItem(
@@ -39,7 +41,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       icon: Icons.point_of_sale_rounded,
     ),
     SidebarItem(
-      id: 'purchases',
+      id: _purchasesId,
       label: AppStrings.purchases,
       icon: Icons.inventory_2_outlined,
     ),
@@ -81,6 +83,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     return switch (_selected) {
       _homeId => const DashboardView(),
       _medicinesId => const MedicinesScreen(),
+      _purchasesId => const PurchasesScreen(),
       _ => const EmptyView(message: AppStrings.comingSoon),
     };
   }

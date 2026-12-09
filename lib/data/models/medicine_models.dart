@@ -34,7 +34,7 @@ class BatchInput {
 
   final int? id;
   final String batchNumber;
-  final DateTime expiryDate;
+  final DateTime? expiryDate;
   final int purchasePrice;
   final int salePrice;
   final int quantity;

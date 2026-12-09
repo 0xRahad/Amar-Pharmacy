@@ -25,7 +25,7 @@ class Batches extends Table {
   IntColumn get medicineId =>
       integer().references(Medicines, #id, onDelete: KeyAction.cascade)();
   TextColumn get batchNumber => text().withLength(min: 1, max: 100)();
-  DateTimeColumn get expiryDate => dateTime()();
+  DateTimeColumn get expiryDate => dateTime().nullable()();
   IntColumn get purchasePrice => integer()();
   IntColumn get salePrice => integer()();
   IntColumn get quantity => integer().withDefault(const Constant(0))();
@@ -44,6 +44,7 @@ class Parties extends Table {
   TextColumn get phone => text().nullable()();
   TextColumn get address => text().nullable()();
   IntColumn get type => intEnum<PartyType>()();
+  IntColumn get dueAmount => integer().withDefault(const Constant(0))();
   DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
 }
 
@@ -54,6 +55,7 @@ class Purchases extends Table {
   TextColumn get invoiceNumber => text().nullable()();
   DateTimeColumn get purchasedAt => dateTime()();
   IntColumn get totalAmount => integer().withDefault(const Constant(0))();
+  IntColumn get paidAmount => integer().withDefault(const Constant(0))();
   TextColumn get note => text().nullable()();
   DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
 }

@@ -11,12 +11,14 @@ class IconActionButton extends StatefulWidget {
     required this.tooltip,
     required this.onPressed,
     this.color,
+    this.size = 36,
   });
 
   final IconData icon;
   final String tooltip;
   final VoidCallback onPressed;
   final Color? color;
+  final double size;
 
   @override
   State<IconActionButton> createState() => _IconActionButtonState();
@@ -38,8 +40,8 @@ class _IconActionButtonState extends State<IconActionButton> {
         child: AnimatedContainer(
           duration: AppMotion.fast,
           curve: AppMotion.emphasized,
-          width: 36,
-          height: 36,
+          width: widget.size,
+          height: widget.size,
           decoration: BoxDecoration(
             color: _hovered ? AppColors.accentSoft : Colors.transparent,
             borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
@@ -50,7 +52,7 @@ class _IconActionButtonState extends State<IconActionButton> {
             icon: Icon(widget.icon, size: 18),
             color: _hovered ? AppColors.pine : color,
             padding: EdgeInsets.zero,
-            splashRadius: 18,
+            splashRadius: widget.size / 2,
           ),
         ),
       ),

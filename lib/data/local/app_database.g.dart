@@ -619,9 +619,9 @@ class $BatchesTable extends Batches with TableInfo<$BatchesTable, Batch> {
   late final GeneratedColumn<DateTime> expiryDate = GeneratedColumn<DateTime>(
     'expiry_date',
     aliasedName,
-    false,
+    true,
     type: DriftSqlType.dateTime,
-    requiredDuringInsert: true,
+    requiredDuringInsert: false,
   );
   static const VerificationMeta _purchasePriceMeta = const VerificationMeta(
     'purchasePrice',
@@ -719,8 +719,6 @@ class $BatchesTable extends Batches with TableInfo<$BatchesTable, Batch> {
         _expiryDateMeta,
         expiryDate.isAcceptableOrUnknown(data['expiry_date']!, _expiryDateMeta),
       );
-    } else if (isInserting) {
-      context.missing(_expiryDateMeta);
     }
     if (data.containsKey('purchase_price')) {
       context.handle(
@@ -784,7 +782,7 @@ class $BatchesTable extends Batches with TableInfo<$BatchesTable, Batch> {
       expiryDate: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}expiry_date'],
-      )!,
+      ),
       purchasePrice: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}purchase_price'],
@@ -814,7 +812,7 @@ class Batch extends DataClass implements Insertable<Batch> {
   final int id;
   final int medicineId;
   final String batchNumber;
-  final DateTime expiryDate;
+  final DateTime? expiryDate;
   final int purchasePrice;
   final int salePrice;
   final int quantity;
@@ -823,7 +821,7 @@ class Batch extends DataClass implements Insertable<Batch> {
     required this.id,
     required this.medicineId,
     required this.batchNumber,
-    required this.expiryDate,
+    this.expiryDate,
     required this.purchasePrice,
     required this.salePrice,
     required this.quantity,
@@ -835,7 +833,9 @@ class Batch extends DataClass implements Insertable<Batch> {
     map['id'] = Variable<int>(id);
     map['medicine_id'] = Variable<int>(medicineId);
     map['batch_number'] = Variable<String>(batchNumber);
-    map['expiry_date'] = Variable<DateTime>(expiryDate);
+    if (!nullToAbsent || expiryDate != null) {
+      map['expiry_date'] = Variable<DateTime>(expiryDate);
+    }
     map['purchase_price'] = Variable<int>(purchasePrice);
     map['sale_price'] = Variable<int>(salePrice);
     map['quantity'] = Variable<int>(quantity);
@@ -848,7 +848,9 @@ class Batch extends DataClass implements Insertable<Batch> {
       id: Value(id),
       medicineId: Value(medicineId),
       batchNumber: Value(batchNumber),
-      expiryDate: Value(expiryDate),
+      expiryDate: expiryDate == null && nullToAbsent
+          ? const Value.absent()
+          : Value(expiryDate),
       purchasePrice: Value(purchasePrice),
       salePrice: Value(salePrice),
       quantity: Value(quantity),
@@ -865,7 +867,7 @@ class Batch extends DataClass implements Insertable<Batch> {
       id: serializer.fromJson<int>(json['id']),
       medicineId: serializer.fromJson<int>(json['medicineId']),
       batchNumber: serializer.fromJson<String>(json['batchNumber']),
-      expiryDate: serializer.fromJson<DateTime>(json['expiryDate']),
+      expiryDate: serializer.fromJson<DateTime?>(json['expiryDate']),
       purchasePrice: serializer.fromJson<int>(json['purchasePrice']),
       salePrice: serializer.fromJson<int>(json['salePrice']),
       quantity: serializer.fromJson<int>(json['quantity']),
@@ -879,7 +881,7 @@ class Batch extends DataClass implements Insertable<Batch> {
       'id': serializer.toJson<int>(id),
       'medicineId': serializer.toJson<int>(medicineId),
       'batchNumber': serializer.toJson<String>(batchNumber),
-      'expiryDate': serializer.toJson<DateTime>(expiryDate),
+      'expiryDate': serializer.toJson<DateTime?>(expiryDate),
       'purchasePrice': serializer.toJson<int>(purchasePrice),
       'salePrice': serializer.toJson<int>(salePrice),
       'quantity': serializer.toJson<int>(quantity),
@@ -891,7 +893,7 @@ class Batch extends DataClass implements Insertable<Batch> {
     int? id,
     int? medicineId,
     String? batchNumber,
-    DateTime? expiryDate,
+    Value<DateTime?> expiryDate = const Value.absent(),
     int? purchasePrice,
     int? salePrice,
     int? quantity,
@@ -900,7 +902,7 @@ class Batch extends DataClass implements Insertable<Batch> {
     id: id ?? this.id,
     medicineId: medicineId ?? this.medicineId,
     batchNumber: batchNumber ?? this.batchNumber,
-    expiryDate: expiryDate ?? this.expiryDate,
+    expiryDate: expiryDate.present ? expiryDate.value : this.expiryDate,
     purchasePrice: purchasePrice ?? this.purchasePrice,
     salePrice: salePrice ?? this.salePrice,
     quantity: quantity ?? this.quantity,
@@ -973,7 +975,7 @@ class BatchesCompanion extends UpdateCompanion<Batch> {
   final Value<int> id;
   final Value<int> medicineId;
   final Value<String> batchNumber;
-  final Value<DateTime> expiryDate;
+  final Value<DateTime?> expiryDate;
   final Value<int> purchasePrice;
   final Value<int> salePrice;
   final Value<int> quantity;
@@ -992,14 +994,13 @@ class BatchesCompanion extends UpdateCompanion<Batch> {
     this.id = const Value.absent(),
     required int medicineId,
     required String batchNumber,
-    required DateTime expiryDate,
+    this.expiryDate = const Value.absent(),
     required int purchasePrice,
     required int salePrice,
     this.quantity = const Value.absent(),
     this.looseQuantity = const Value.absent(),
   }) : medicineId = Value(medicineId),
        batchNumber = Value(batchNumber),
-       expiryDate = Value(expiryDate),
        purchasePrice = Value(purchasePrice),
        salePrice = Value(salePrice);
   static Insertable<Batch> custom({
@@ -1028,7 +1029,7 @@ class BatchesCompanion extends UpdateCompanion<Batch> {
     Value<int>? id,
     Value<int>? medicineId,
     Value<String>? batchNumber,
-    Value<DateTime>? expiryDate,
+    Value<DateTime?>? expiryDate,
     Value<int>? purchasePrice,
     Value<int>? salePrice,
     Value<int>? quantity,
@@ -1152,6 +1153,18 @@ class $PartiesTable extends Parties with TableInfo<$PartiesTable, Party> {
         type: DriftSqlType.int,
         requiredDuringInsert: true,
       ).withConverter<PartyType>($PartiesTable.$convertertype);
+  static const VerificationMeta _dueAmountMeta = const VerificationMeta(
+    'dueAmount',
+  );
+  @override
+  late final GeneratedColumn<int> dueAmount = GeneratedColumn<int>(
+    'due_amount',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
   static const VerificationMeta _createdAtMeta = const VerificationMeta(
     'createdAt',
   );
@@ -1171,6 +1184,7 @@ class $PartiesTable extends Parties with TableInfo<$PartiesTable, Party> {
     phone,
     address,
     type,
+    dueAmount,
     createdAt,
   ];
   @override
@@ -1206,6 +1220,12 @@ class $PartiesTable extends Parties with TableInfo<$PartiesTable, Party> {
       context.handle(
         _addressMeta,
         address.isAcceptableOrUnknown(data['address']!, _addressMeta),
+      );
+    }
+    if (data.containsKey('due_amount')) {
+      context.handle(
+        _dueAmountMeta,
+        dueAmount.isAcceptableOrUnknown(data['due_amount']!, _dueAmountMeta),
       );
     }
     if (data.containsKey('created_at')) {
@@ -1245,6 +1265,10 @@ class $PartiesTable extends Parties with TableInfo<$PartiesTable, Party> {
           data['${effectivePrefix}type'],
         )!,
       ),
+      dueAmount: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}due_amount'],
+      )!,
       createdAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}created_at'],
@@ -1267,6 +1291,7 @@ class Party extends DataClass implements Insertable<Party> {
   final String? phone;
   final String? address;
   final PartyType type;
+  final int dueAmount;
   final DateTime createdAt;
   const Party({
     required this.id,
@@ -1274,6 +1299,7 @@ class Party extends DataClass implements Insertable<Party> {
     this.phone,
     this.address,
     required this.type,
+    required this.dueAmount,
     required this.createdAt,
   });
   @override
@@ -1290,6 +1316,7 @@ class Party extends DataClass implements Insertable<Party> {
     {
       map['type'] = Variable<int>($PartiesTable.$convertertype.toSql(type));
     }
+    map['due_amount'] = Variable<int>(dueAmount);
     map['created_at'] = Variable<DateTime>(createdAt);
     return map;
   }
@@ -1305,6 +1332,7 @@ class Party extends DataClass implements Insertable<Party> {
           ? const Value.absent()
           : Value(address),
       type: Value(type),
+      dueAmount: Value(dueAmount),
       createdAt: Value(createdAt),
     );
   }
@@ -1322,6 +1350,7 @@ class Party extends DataClass implements Insertable<Party> {
       type: $PartiesTable.$convertertype.fromJson(
         serializer.fromJson<int>(json['type']),
       ),
+      dueAmount: serializer.fromJson<int>(json['dueAmount']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
     );
   }
@@ -1334,6 +1363,7 @@ class Party extends DataClass implements Insertable<Party> {
       'phone': serializer.toJson<String?>(phone),
       'address': serializer.toJson<String?>(address),
       'type': serializer.toJson<int>($PartiesTable.$convertertype.toJson(type)),
+      'dueAmount': serializer.toJson<int>(dueAmount),
       'createdAt': serializer.toJson<DateTime>(createdAt),
     };
   }
@@ -1344,6 +1374,7 @@ class Party extends DataClass implements Insertable<Party> {
     Value<String?> phone = const Value.absent(),
     Value<String?> address = const Value.absent(),
     PartyType? type,
+    int? dueAmount,
     DateTime? createdAt,
   }) => Party(
     id: id ?? this.id,
@@ -1351,6 +1382,7 @@ class Party extends DataClass implements Insertable<Party> {
     phone: phone.present ? phone.value : this.phone,
     address: address.present ? address.value : this.address,
     type: type ?? this.type,
+    dueAmount: dueAmount ?? this.dueAmount,
     createdAt: createdAt ?? this.createdAt,
   );
   Party copyWithCompanion(PartiesCompanion data) {
@@ -1360,6 +1392,7 @@ class Party extends DataClass implements Insertable<Party> {
       phone: data.phone.present ? data.phone.value : this.phone,
       address: data.address.present ? data.address.value : this.address,
       type: data.type.present ? data.type.value : this.type,
+      dueAmount: data.dueAmount.present ? data.dueAmount.value : this.dueAmount,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
     );
   }
@@ -1372,13 +1405,15 @@ class Party extends DataClass implements Insertable<Party> {
           ..write('phone: $phone, ')
           ..write('address: $address, ')
           ..write('type: $type, ')
+          ..write('dueAmount: $dueAmount, ')
           ..write('createdAt: $createdAt')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(id, name, phone, address, type, createdAt);
+  int get hashCode =>
+      Object.hash(id, name, phone, address, type, dueAmount, createdAt);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -1388,6 +1423,7 @@ class Party extends DataClass implements Insertable<Party> {
           other.phone == this.phone &&
           other.address == this.address &&
           other.type == this.type &&
+          other.dueAmount == this.dueAmount &&
           other.createdAt == this.createdAt);
 }
 
@@ -1397,6 +1433,7 @@ class PartiesCompanion extends UpdateCompanion<Party> {
   final Value<String?> phone;
   final Value<String?> address;
   final Value<PartyType> type;
+  final Value<int> dueAmount;
   final Value<DateTime> createdAt;
   const PartiesCompanion({
     this.id = const Value.absent(),
@@ -1404,6 +1441,7 @@ class PartiesCompanion extends UpdateCompanion<Party> {
     this.phone = const Value.absent(),
     this.address = const Value.absent(),
     this.type = const Value.absent(),
+    this.dueAmount = const Value.absent(),
     this.createdAt = const Value.absent(),
   });
   PartiesCompanion.insert({
@@ -1412,6 +1450,7 @@ class PartiesCompanion extends UpdateCompanion<Party> {
     this.phone = const Value.absent(),
     this.address = const Value.absent(),
     required PartyType type,
+    this.dueAmount = const Value.absent(),
     this.createdAt = const Value.absent(),
   }) : name = Value(name),
        type = Value(type);
@@ -1421,6 +1460,7 @@ class PartiesCompanion extends UpdateCompanion<Party> {
     Expression<String>? phone,
     Expression<String>? address,
     Expression<int>? type,
+    Expression<int>? dueAmount,
     Expression<DateTime>? createdAt,
   }) {
     return RawValuesInsertable({
@@ -1429,6 +1469,7 @@ class PartiesCompanion extends UpdateCompanion<Party> {
       if (phone != null) 'phone': phone,
       if (address != null) 'address': address,
       if (type != null) 'type': type,
+      if (dueAmount != null) 'due_amount': dueAmount,
       if (createdAt != null) 'created_at': createdAt,
     });
   }
@@ -1439,6 +1480,7 @@ class PartiesCompanion extends UpdateCompanion<Party> {
     Value<String?>? phone,
     Value<String?>? address,
     Value<PartyType>? type,
+    Value<int>? dueAmount,
     Value<DateTime>? createdAt,
   }) {
     return PartiesCompanion(
@@ -1447,6 +1489,7 @@ class PartiesCompanion extends UpdateCompanion<Party> {
       phone: phone ?? this.phone,
       address: address ?? this.address,
       type: type ?? this.type,
+      dueAmount: dueAmount ?? this.dueAmount,
       createdAt: createdAt ?? this.createdAt,
     );
   }
@@ -1471,6 +1514,9 @@ class PartiesCompanion extends UpdateCompanion<Party> {
         $PartiesTable.$convertertype.toSql(type.value),
       );
     }
+    if (dueAmount.present) {
+      map['due_amount'] = Variable<int>(dueAmount.value);
+    }
     if (createdAt.present) {
       map['created_at'] = Variable<DateTime>(createdAt.value);
     }
@@ -1485,6 +1531,7 @@ class PartiesCompanion extends UpdateCompanion<Party> {
           ..write('phone: $phone, ')
           ..write('address: $address, ')
           ..write('type: $type, ')
+          ..write('dueAmount: $dueAmount, ')
           ..write('createdAt: $createdAt')
           ..write(')'))
         .toString();
@@ -1558,6 +1605,18 @@ class $PurchasesTable extends Purchases
     requiredDuringInsert: false,
     defaultValue: const Constant(0),
   );
+  static const VerificationMeta _paidAmountMeta = const VerificationMeta(
+    'paidAmount',
+  );
+  @override
+  late final GeneratedColumn<int> paidAmount = GeneratedColumn<int>(
+    'paid_amount',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
   static const VerificationMeta _noteMeta = const VerificationMeta('note');
   @override
   late final GeneratedColumn<String> note = GeneratedColumn<String>(
@@ -1586,6 +1645,7 @@ class $PurchasesTable extends Purchases
     invoiceNumber,
     purchasedAt,
     totalAmount,
+    paidAmount,
     note,
     createdAt,
   ];
@@ -1639,6 +1699,12 @@ class $PurchasesTable extends Purchases
         ),
       );
     }
+    if (data.containsKey('paid_amount')) {
+      context.handle(
+        _paidAmountMeta,
+        paidAmount.isAcceptableOrUnknown(data['paid_amount']!, _paidAmountMeta),
+      );
+    }
     if (data.containsKey('note')) {
       context.handle(
         _noteMeta,
@@ -1680,6 +1746,10 @@ class $PurchasesTable extends Purchases
         DriftSqlType.int,
         data['${effectivePrefix}total_amount'],
       )!,
+      paidAmount: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}paid_amount'],
+      )!,
       note: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}note'],
@@ -1703,6 +1773,7 @@ class Purchase extends DataClass implements Insertable<Purchase> {
   final String? invoiceNumber;
   final DateTime purchasedAt;
   final int totalAmount;
+  final int paidAmount;
   final String? note;
   final DateTime createdAt;
   const Purchase({
@@ -1711,6 +1782,7 @@ class Purchase extends DataClass implements Insertable<Purchase> {
     this.invoiceNumber,
     required this.purchasedAt,
     required this.totalAmount,
+    required this.paidAmount,
     this.note,
     required this.createdAt,
   });
@@ -1726,6 +1798,7 @@ class Purchase extends DataClass implements Insertable<Purchase> {
     }
     map['purchased_at'] = Variable<DateTime>(purchasedAt);
     map['total_amount'] = Variable<int>(totalAmount);
+    map['paid_amount'] = Variable<int>(paidAmount);
     if (!nullToAbsent || note != null) {
       map['note'] = Variable<String>(note);
     }
@@ -1744,6 +1817,7 @@ class Purchase extends DataClass implements Insertable<Purchase> {
           : Value(invoiceNumber),
       purchasedAt: Value(purchasedAt),
       totalAmount: Value(totalAmount),
+      paidAmount: Value(paidAmount),
       note: note == null && nullToAbsent ? const Value.absent() : Value(note),
       createdAt: Value(createdAt),
     );
@@ -1760,6 +1834,7 @@ class Purchase extends DataClass implements Insertable<Purchase> {
       invoiceNumber: serializer.fromJson<String?>(json['invoiceNumber']),
       purchasedAt: serializer.fromJson<DateTime>(json['purchasedAt']),
       totalAmount: serializer.fromJson<int>(json['totalAmount']),
+      paidAmount: serializer.fromJson<int>(json['paidAmount']),
       note: serializer.fromJson<String?>(json['note']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
     );
@@ -1773,6 +1848,7 @@ class Purchase extends DataClass implements Insertable<Purchase> {
       'invoiceNumber': serializer.toJson<String?>(invoiceNumber),
       'purchasedAt': serializer.toJson<DateTime>(purchasedAt),
       'totalAmount': serializer.toJson<int>(totalAmount),
+      'paidAmount': serializer.toJson<int>(paidAmount),
       'note': serializer.toJson<String?>(note),
       'createdAt': serializer.toJson<DateTime>(createdAt),
     };
@@ -1784,6 +1860,7 @@ class Purchase extends DataClass implements Insertable<Purchase> {
     Value<String?> invoiceNumber = const Value.absent(),
     DateTime? purchasedAt,
     int? totalAmount,
+    int? paidAmount,
     Value<String?> note = const Value.absent(),
     DateTime? createdAt,
   }) => Purchase(
@@ -1794,6 +1871,7 @@ class Purchase extends DataClass implements Insertable<Purchase> {
         : this.invoiceNumber,
     purchasedAt: purchasedAt ?? this.purchasedAt,
     totalAmount: totalAmount ?? this.totalAmount,
+    paidAmount: paidAmount ?? this.paidAmount,
     note: note.present ? note.value : this.note,
     createdAt: createdAt ?? this.createdAt,
   );
@@ -1810,6 +1888,9 @@ class Purchase extends DataClass implements Insertable<Purchase> {
       totalAmount: data.totalAmount.present
           ? data.totalAmount.value
           : this.totalAmount,
+      paidAmount: data.paidAmount.present
+          ? data.paidAmount.value
+          : this.paidAmount,
       note: data.note.present ? data.note.value : this.note,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
     );
@@ -1823,6 +1904,7 @@ class Purchase extends DataClass implements Insertable<Purchase> {
           ..write('invoiceNumber: $invoiceNumber, ')
           ..write('purchasedAt: $purchasedAt, ')
           ..write('totalAmount: $totalAmount, ')
+          ..write('paidAmount: $paidAmount, ')
           ..write('note: $note, ')
           ..write('createdAt: $createdAt')
           ..write(')'))
@@ -1836,6 +1918,7 @@ class Purchase extends DataClass implements Insertable<Purchase> {
     invoiceNumber,
     purchasedAt,
     totalAmount,
+    paidAmount,
     note,
     createdAt,
   );
@@ -1848,6 +1931,7 @@ class Purchase extends DataClass implements Insertable<Purchase> {
           other.invoiceNumber == this.invoiceNumber &&
           other.purchasedAt == this.purchasedAt &&
           other.totalAmount == this.totalAmount &&
+          other.paidAmount == this.paidAmount &&
           other.note == this.note &&
           other.createdAt == this.createdAt);
 }
@@ -1858,6 +1942,7 @@ class PurchasesCompanion extends UpdateCompanion<Purchase> {
   final Value<String?> invoiceNumber;
   final Value<DateTime> purchasedAt;
   final Value<int> totalAmount;
+  final Value<int> paidAmount;
   final Value<String?> note;
   final Value<DateTime> createdAt;
   const PurchasesCompanion({
@@ -1866,6 +1951,7 @@ class PurchasesCompanion extends UpdateCompanion<Purchase> {
     this.invoiceNumber = const Value.absent(),
     this.purchasedAt = const Value.absent(),
     this.totalAmount = const Value.absent(),
+    this.paidAmount = const Value.absent(),
     this.note = const Value.absent(),
     this.createdAt = const Value.absent(),
   });
@@ -1875,6 +1961,7 @@ class PurchasesCompanion extends UpdateCompanion<Purchase> {
     this.invoiceNumber = const Value.absent(),
     required DateTime purchasedAt,
     this.totalAmount = const Value.absent(),
+    this.paidAmount = const Value.absent(),
     this.note = const Value.absent(),
     this.createdAt = const Value.absent(),
   }) : purchasedAt = Value(purchasedAt);
@@ -1884,6 +1971,7 @@ class PurchasesCompanion extends UpdateCompanion<Purchase> {
     Expression<String>? invoiceNumber,
     Expression<DateTime>? purchasedAt,
     Expression<int>? totalAmount,
+    Expression<int>? paidAmount,
     Expression<String>? note,
     Expression<DateTime>? createdAt,
   }) {
@@ -1893,6 +1981,7 @@ class PurchasesCompanion extends UpdateCompanion<Purchase> {
       if (invoiceNumber != null) 'invoice_number': invoiceNumber,
       if (purchasedAt != null) 'purchased_at': purchasedAt,
       if (totalAmount != null) 'total_amount': totalAmount,
+      if (paidAmount != null) 'paid_amount': paidAmount,
       if (note != null) 'note': note,
       if (createdAt != null) 'created_at': createdAt,
     });
@@ -1904,6 +1993,7 @@ class PurchasesCompanion extends UpdateCompanion<Purchase> {
     Value<String?>? invoiceNumber,
     Value<DateTime>? purchasedAt,
     Value<int>? totalAmount,
+    Value<int>? paidAmount,
     Value<String?>? note,
     Value<DateTime>? createdAt,
   }) {
@@ -1913,6 +2003,7 @@ class PurchasesCompanion extends UpdateCompanion<Purchase> {
       invoiceNumber: invoiceNumber ?? this.invoiceNumber,
       purchasedAt: purchasedAt ?? this.purchasedAt,
       totalAmount: totalAmount ?? this.totalAmount,
+      paidAmount: paidAmount ?? this.paidAmount,
       note: note ?? this.note,
       createdAt: createdAt ?? this.createdAt,
     );
@@ -1936,6 +2027,9 @@ class PurchasesCompanion extends UpdateCompanion<Purchase> {
     if (totalAmount.present) {
       map['total_amount'] = Variable<int>(totalAmount.value);
     }
+    if (paidAmount.present) {
+      map['paid_amount'] = Variable<int>(paidAmount.value);
+    }
     if (note.present) {
       map['note'] = Variable<String>(note.value);
     }
@@ -1953,6 +2047,7 @@ class PurchasesCompanion extends UpdateCompanion<Purchase> {
           ..write('invoiceNumber: $invoiceNumber, ')
           ..write('purchasedAt: $purchasedAt, ')
           ..write('totalAmount: $totalAmount, ')
+          ..write('paidAmount: $paidAmount, ')
           ..write('note: $note, ')
           ..write('createdAt: $createdAt')
           ..write(')'))
@@ -4526,7 +4621,7 @@ typedef $$BatchesTableCreateCompanionBuilder = BatchesCompanion Function({
   Value<int> id,
   required int medicineId,
   required String batchNumber,
-  required DateTime expiryDate,
+  Value<DateTime?> expiryDate,
   required int purchasePrice,
   required int salePrice,
   Value<int> quantity,
@@ -4536,7 +4631,7 @@ typedef $$BatchesTableUpdateCompanionBuilder = BatchesCompanion Function({
   Value<int> id,
   Value<int> medicineId,
   Value<String> batchNumber,
-  Value<DateTime> expiryDate,
+  Value<DateTime?> expiryDate,
   Value<int> purchasePrice,
   Value<int> salePrice,
   Value<int> quantity,
@@ -4934,7 +5029,7 @@ class $$BatchesTableTableManager
                 Value<int> id = const Value.absent(),
                 Value<int> medicineId = const Value.absent(),
                 Value<String> batchNumber = const Value.absent(),
-                Value<DateTime> expiryDate = const Value.absent(),
+                Value<DateTime?> expiryDate = const Value.absent(),
                 Value<int> purchasePrice = const Value.absent(),
                 Value<int> salePrice = const Value.absent(),
                 Value<int> quantity = const Value.absent(),
@@ -4954,7 +5049,7 @@ class $$BatchesTableTableManager
                 Value<int> id = const Value.absent(),
                 required int medicineId,
                 required String batchNumber,
-                required DateTime expiryDate,
+                Value<DateTime?> expiryDate = const Value.absent(),
                 required int purchasePrice,
                 required int salePrice,
                 Value<int> quantity = const Value.absent(),
@@ -5093,6 +5188,7 @@ typedef $$PartiesTableCreateCompanionBuilder = PartiesCompanion Function({
   Value<String?> phone,
   Value<String?> address,
   required PartyType type,
+  Value<int> dueAmount,
   Value<DateTime> createdAt,
 });
 typedef $$PartiesTableUpdateCompanionBuilder = PartiesCompanion Function({
@@ -5101,6 +5197,7 @@ typedef $$PartiesTableUpdateCompanionBuilder = PartiesCompanion Function({
   Value<String?> phone,
   Value<String?> address,
   Value<PartyType> type,
+  Value<int> dueAmount,
   Value<DateTime> createdAt,
 });
 
@@ -5199,6 +5296,11 @@ class $$PartiesTableFilterComposer
         column: $table.type,
         builder: (column) => ColumnWithTypeConverterFilters(column),
       );
+
+  ColumnFilters<int> get dueAmount => $composableBuilder(
+    column: $table.dueAmount,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<DateTime> get createdAt => $composableBuilder(
     column: $table.createdAt,
@@ -5315,6 +5417,11 @@ class $$PartiesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<int> get dueAmount => $composableBuilder(
+    column: $table.dueAmount,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<DateTime> get createdAt => $composableBuilder(
     column: $table.createdAt,
     builder: (column) => ColumnOrderings(column),
@@ -5344,6 +5451,9 @@ class $$PartiesTableAnnotationComposer
 
   GeneratedColumnWithTypeConverter<PartyType, int> get type =>
       $composableBuilder(column: $table.type, builder: (column) => column);
+
+  GeneratedColumn<int> get dueAmount =>
+      $composableBuilder(column: $table.dueAmount, builder: (column) => column);
 
   GeneratedColumn<DateTime> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
@@ -5461,6 +5571,7 @@ class $$PartiesTableTableManager
                 Value<String?> phone = const Value.absent(),
                 Value<String?> address = const Value.absent(),
                 Value<PartyType> type = const Value.absent(),
+                Value<int> dueAmount = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
               }) => PartiesCompanion(
                 id: id,
@@ -5468,6 +5579,7 @@ class $$PartiesTableTableManager
                 phone: phone,
                 address: address,
                 type: type,
+                dueAmount: dueAmount,
                 createdAt: createdAt,
               ),
           createCompanionCallback:
@@ -5477,6 +5589,7 @@ class $$PartiesTableTableManager
                 Value<String?> phone = const Value.absent(),
                 Value<String?> address = const Value.absent(),
                 required PartyType type,
+                Value<int> dueAmount = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
               }) => PartiesCompanion.insert(
                 id: id,
@@ -5484,6 +5597,7 @@ class $$PartiesTableTableManager
                 phone: phone,
                 address: address,
                 type: type,
+                dueAmount: dueAmount,
                 createdAt: createdAt,
               ),
           withReferenceMapper: (p0) => p0
@@ -5598,6 +5712,7 @@ typedef $$PurchasesTableCreateCompanionBuilder = PurchasesCompanion Function({
   Value<String?> invoiceNumber,
   required DateTime purchasedAt,
   Value<int> totalAmount,
+  Value<int> paidAmount,
   Value<String?> note,
   Value<DateTime> createdAt,
 });
@@ -5607,6 +5722,7 @@ typedef $$PurchasesTableUpdateCompanionBuilder = PurchasesCompanion Function({
   Value<String?> invoiceNumber,
   Value<DateTime> purchasedAt,
   Value<int> totalAmount,
+  Value<int> paidAmount,
   Value<String?> note,
   Value<DateTime> createdAt,
 });
@@ -5696,6 +5812,11 @@ class $$PurchasesTableFilterComposer
 
   ColumnFilters<int> get totalAmount => $composableBuilder(
     column: $table.totalAmount,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get paidAmount => $composableBuilder(
+    column: $table.paidAmount,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -5812,6 +5933,11 @@ class $$PurchasesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<int> get paidAmount => $composableBuilder(
+    column: $table.paidAmount,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get note => $composableBuilder(
     column: $table.note,
     builder: (column) => ColumnOrderings(column),
@@ -5870,6 +5996,11 @@ class $$PurchasesTableAnnotationComposer
 
   GeneratedColumn<int> get totalAmount => $composableBuilder(
     column: $table.totalAmount,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get paidAmount => $composableBuilder(
+    column: $table.paidAmount,
     builder: (column) => column,
   );
 
@@ -5990,6 +6121,7 @@ class $$PurchasesTableTableManager
                 Value<String?> invoiceNumber = const Value.absent(),
                 Value<DateTime> purchasedAt = const Value.absent(),
                 Value<int> totalAmount = const Value.absent(),
+                Value<int> paidAmount = const Value.absent(),
                 Value<String?> note = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
               }) => PurchasesCompanion(
@@ -5998,6 +6130,7 @@ class $$PurchasesTableTableManager
                 invoiceNumber: invoiceNumber,
                 purchasedAt: purchasedAt,
                 totalAmount: totalAmount,
+                paidAmount: paidAmount,
                 note: note,
                 createdAt: createdAt,
               ),
@@ -6008,6 +6141,7 @@ class $$PurchasesTableTableManager
                 Value<String?> invoiceNumber = const Value.absent(),
                 required DateTime purchasedAt,
                 Value<int> totalAmount = const Value.absent(),
+                Value<int> paidAmount = const Value.absent(),
                 Value<String?> note = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
               }) => PurchasesCompanion.insert(
@@ -6016,6 +6150,7 @@ class $$PurchasesTableTableManager
                 invoiceNumber: invoiceNumber,
                 purchasedAt: purchasedAt,
                 totalAmount: totalAmount,
+                paidAmount: paidAmount,
                 note: note,
                 createdAt: createdAt,
               ),

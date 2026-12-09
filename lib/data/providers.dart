@@ -2,6 +2,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'local/app_database.dart';
 import 'repositories/medicine_repository.dart';
+import 'repositories/party_repository.dart';
+import 'repositories/purchase_repository.dart';
 
 final databaseProvider = Provider<AppDatabase>((ref) {
   final database = AppDatabase();
@@ -11,4 +13,12 @@ final databaseProvider = Provider<AppDatabase>((ref) {
 
 final medicineRepositoryProvider = Provider<MedicineRepository>(
   (ref) => MedicineRepository(ref.watch(databaseProvider)),
+);
+
+final purchaseRepositoryProvider = Provider<PurchaseRepository>(
+  (ref) => PurchaseRepository(ref.watch(databaseProvider)),
+);
+
+final partyRepositoryProvider = Provider<PartyRepository>(
+  (ref) => PartyRepository(ref.watch(databaseProvider)),
 );

@@ -55,9 +55,15 @@ class _BatchFields {
 }
 
 class MedicineFormScreen extends ConsumerStatefulWidget {
-  const MedicineFormScreen({super.key, required this.onClose, this.existing});
+  const MedicineFormScreen({
+    super.key,
+    required this.onClose,
+    this.onSaved,
+    this.existing,
+  });
 
   final VoidCallback onClose;
+  final ValueChanged<int>? onSaved;
   final MedicineDetail? existing;
 
   @override
@@ -315,8 +321,10 @@ class _MedicineFormScreenState extends ConsumerState<MedicineFormScreen> {
       ],
     );
 
-    await ref.read(medicineRepositoryProvider).save(input);
-    if (mounted) widget.onClose();
+    final id = await ref.read(medicineRepositoryProvider).save(input);
+    if (!mounted) return;
+    widget.onSaved?.call(id);
+    widget.onClose();
   }
 
   @override

@@ -26,6 +26,26 @@ class AppStrings {
 
   static const String sales = 'Sales';
   static const String purchases = 'Purchases';
+  static const String newPurchase = 'New Purchase';
+  static const String noPurchases = 'No purchases yet';
+  static const String supplier = 'Supplier';
+  static const String walkIn = 'Walk-in';
+  static const String addSupplier = 'Add supplier';
+  static const String supplierExists = 'Supplier already exists';
+  static const String phone = 'Phone';
+  static const String date = 'Date';
+  static const String items = 'Items';
+  static const String addItem = 'Add item';
+  static const String newMedicine = 'New medicine';
+  static const String medicine = 'Medicine';
+  static const String markPaid = 'Mark as paid';
+  static const String markPaidMessage =
+      'Mark this purchase as fully paid? Due amount: %s';
+  static const String paidAmount = 'Paid amount';
+  static const String dueAmount = 'Due amount';
+  static const String selectMedicine = 'Select a medicine';
+  static const String itemRequired = 'Add at least one item';
+  static const String paidTooHigh = 'Paid is more than the total';
   static const String reports = 'Reports';
   static const String settings = 'Settings';
 

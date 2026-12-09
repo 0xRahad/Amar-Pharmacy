@@ -129,7 +129,7 @@ class MedicineRepository {
                 BatchesCompanion.insert(
                   medicineId: medicineId,
                   batchNumber: batch.batchNumber,
-                  expiryDate: batch.expiryDate,
+                  expiryDate: Value(batch.expiryDate),
                   purchasePrice: batch.purchasePrice,
                   salePrice: batch.salePrice,
                   quantity: Value(batch.quantity),
@@ -193,6 +193,15 @@ class MedicineRepository {
       if (sequence != null && sequence > highest) highest = sequence;
     }
     return BatchNumber.format(date, highest + 1);
+  }
+
+  Future<List<Medicine>> search(String query) {
+    final pattern = '%${query.trim()}%';
+    return (_db.select(_db.medicines)
+          ..where((t) => t.name.like(pattern) | t.genericName.like(pattern))
+          ..orderBy([(t) => OrderingTerm.asc(t.name)])
+          ..limit(8))
+        .get();
   }
 
   Future<void> delete(int id) async {

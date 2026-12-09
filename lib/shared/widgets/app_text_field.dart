@@ -20,6 +20,8 @@ class AppTextField extends StatefulWidget {
     this.readOnly = false,
     this.onTap,
     this.inputFormatters,
+    this.focusNode,
+    this.onChanged,
   });
 
   final TextEditingController controller;
@@ -35,6 +37,8 @@ class AppTextField extends StatefulWidget {
   final bool readOnly;
   final VoidCallback? onTap;
   final List<TextInputFormatter>? inputFormatters;
+  final FocusNode? focusNode;
+  final ValueChanged<String>? onChanged;
 
   @override
   State<AppTextField> createState() => _AppTextFieldState();
@@ -47,6 +51,8 @@ class _AppTextFieldState extends State<AppTextField> {
   Widget build(BuildContext context) {
     return TextFormField(
       controller: widget.controller,
+      focusNode: widget.focusNode,
+      onChanged: widget.onChanged,
       enabled: widget.enabled,
       readOnly: widget.readOnly,
       onTap: widget.onTap,
