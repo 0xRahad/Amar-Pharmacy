@@ -1,7 +1,14 @@
+import 'package:intl/intl.dart';
+
+import '../constants/app_constants.dart';
+
 class Money {
   Money._();
 
   static const int _minorUnits = 100;
+
+  static final NumberFormat _display = NumberFormat.decimalPattern('en_IN')
+    ..maximumFractionDigits = 2;
 
   static int? parse(String input) {
     final value = double.tryParse(input.trim());
@@ -10,4 +17,7 @@ class Money {
   }
 
   static String edit(int minor) => (minor / _minorUnits).toStringAsFixed(2);
+
+  static String format(int minor) =>
+      '${AppConstants.currency} ${_display.format(minor / _minorUnits)}';
 }

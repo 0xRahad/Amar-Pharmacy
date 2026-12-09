@@ -10,7 +10,7 @@ import '../../medicines/providers/medicine_provider.dart';
 import '../../medicines/screens/medicines_screen.dart';
 import '../../purchases/screens/purchases_screen.dart';
 import '../../sales/screens/sales_screen.dart';
-import '../data/dummy_home_data.dart';
+import '../providers/dashboard_provider.dart';
 import 'dashboard_view.dart';
 
 class HomeScreen extends ConsumerStatefulWidget {
@@ -25,6 +25,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   static const String _medicinesId = 'medicines';
   static const String _purchasesId = 'purchases';
   static const String _salesId = 'sales';
+  static const String _reportsId = 'reports';
 
   static const List<SidebarItem> _items = [
     SidebarItem(
@@ -71,6 +72,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
   void _select(String id) {
     ref.read(medicineSearchProvider.notifier).update('');
+    if (id == _homeId) ref.invalidate(dashboardProvider);
     setState(() => _selected = id);
   }
 
@@ -83,7 +85,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
   Widget _page() {
     return switch (_selected) {
-      _homeId => const DashboardView(),
+      _homeId => DashboardView(onViewAll: () => _select(_reportsId)),
       _medicinesId => const MedicinesScreen(),
       _purchasesId => const PurchasesScreen(),
       _salesId => const SalesScreen(),
@@ -105,8 +107,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           : AppTopBar(
               hintText: AppStrings.searchMedicine,
               newSaleLabel: AppStrings.newSale,
-              alertCount:
-                  DummyHomeData.expiring.length + DummyHomeData.lowStock.length,
+              alertCount: ref.watch(dashboardProvider).value?.alertCount ?? 0,
               onSearchChanged: _onSearch,
               onNewSale: () => _select(_salesId),
               onAlerts: () {},

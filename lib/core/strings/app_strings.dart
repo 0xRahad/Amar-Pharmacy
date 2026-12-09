@@ -26,6 +26,12 @@ class AppStrings {
 
   static const String sales = 'Sales';
   static const String purchases = 'Purchases';
+  static const String expired = 'Expired';
+  static const String daysLeft = '%s days';
+  static const String unitsLeft = '%s left';
+  static const String batchLabel = 'Batch %s';
+  static const String receivable = 'Owed by customers';
+  static const String noRecentSales = 'No sales yet';
   static const String billing = 'Billing';
   static const String cart = 'Cart';
   static const String cartEmpty = 'Search and tap a medicine to add it';

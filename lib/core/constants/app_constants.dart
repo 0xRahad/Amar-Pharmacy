@@ -5,7 +5,10 @@ class AppConstants {
 
   static const String appName = 'Amar Pharmacy';
 
+  static const String currency = '৳';
+
   static const int lowStockThreshold = 20;
+  static const int expiryWarningDays = 90;
 
   static const String supabaseUrl = String.fromEnvironment(
     'SUPABASE_URL',

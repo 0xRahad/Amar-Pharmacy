@@ -4,6 +4,7 @@ import 'local/app_database.dart';
 import 'repositories/medicine_repository.dart';
 import 'repositories/party_repository.dart';
 import 'repositories/purchase_repository.dart';
+import 'repositories/report_repository.dart';
 import 'repositories/sale_repository.dart';
 
 final databaseProvider = Provider<AppDatabase>((ref) {
@@ -26,4 +27,8 @@ final partyRepositoryProvider = Provider<PartyRepository>(
 
 final saleRepositoryProvider = Provider<SaleRepository>(
   (ref) => SaleRepository(ref.watch(databaseProvider)),
+);
+
+final reportRepositoryProvider = Provider<ReportRepository>(
+  (ref) => ReportRepository(ref.watch(databaseProvider)),
 );
