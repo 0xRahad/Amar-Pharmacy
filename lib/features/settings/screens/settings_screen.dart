@@ -32,6 +32,7 @@ class SettingsScreen extends ConsumerStatefulWidget {
 class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   static const double _splitWidth = 820;
   static const double _buttonWidth = 160;
+  static const double _actionHeight = 44;
 
   final _formKey = GlobalKey<FormState>();
   late final TextEditingController _lowStock;
@@ -292,6 +293,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             children: [
               SizedBox(
                 width: _buttonWidth,
+                height: _actionHeight,
                 child: PrimaryButton(
                   label: AppStrings.syncNow,
                   isLoading: _syncing,
@@ -299,14 +301,17 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 ),
               ),
               const SizedBox(width: AppSpacing.md),
-              OutlinedButton.icon(
-                onPressed: _syncing ? null : _restore,
-                icon: const Icon(Icons.cloud_download_outlined, size: 18),
-                label: const Text(AppStrings.restoreCloud),
-                style: OutlinedButton.styleFrom(
-                  minimumSize: const Size(0, AppSpacing.buttonHeight),
-                  side: const BorderSide(color: AppColors.border),
-                  enabledMouseCursor: SystemMouseCursors.click,
+              SizedBox(
+                height: _actionHeight,
+                child: OutlinedButton.icon(
+                  onPressed: _syncing ? null : _restore,
+                  icon: const Icon(Icons.cloud_download_outlined, size: 18),
+                  label: const Text(AppStrings.restoreCloud),
+                  style: OutlinedButton.styleFrom(
+                    minimumSize: const Size(0, _actionHeight),
+                    side: const BorderSide(color: AppColors.border),
+                    enabledMouseCursor: SystemMouseCursors.click,
+                  ),
                 ),
               ),
             ],
