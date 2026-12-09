@@ -385,96 +385,107 @@ class _SalesScreenState extends ConsumerState<SalesScreen> {
       if (medicine.category?.isNotEmpty ?? false) tr(medicine.category!),
     ].join(' · ');
 
-    return InkWell(
-      mouseCursor: SystemMouseCursors.click,
-      hoverColor: AppColors.accentSoft,
-      onTap: () => _add(item),
-      child: Container(
-        color: count > 0 ? AppColors.accentSoft : null,
-        padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.md,
-          vertical: AppSpacing.md,
-        ),
-        child: Row(
-          children: [
-            Expanded(
-              flex: 5,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    medicine.name,
-                    style: textTheme.titleSmall,
-                    overflow: TextOverflow.ellipsis,
+    final radius = BorderRadius.circular(AppSpacing.radiusSm);
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 2),
+      child: Material(
+        color: count > 0 ? AppColors.accentSoft : Colors.transparent,
+        borderRadius: radius,
+        child: InkWell(
+          mouseCursor: count > 0
+              ? SystemMouseCursors.basic
+              : SystemMouseCursors.click,
+          hoverColor: AppColors.accentSoft,
+          borderRadius: radius,
+          onTap: count > 0 ? null : () => _add(item),
+          child: Container(
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.md,
+              vertical: AppSpacing.md,
+            ),
+            child: Row(
+              children: [
+                Expanded(
+                  flex: 5,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        medicine.name,
+                        style: textTheme.titleSmall,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      if (subtitle.isNotEmpty)
+                        Text(
+                          subtitle,
+                          style: textTheme.bodySmall,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                    ],
                   ),
-                  if (subtitle.isNotEmpty)
-                    Text(
-                      subtitle,
-                      style: textTheme.bodySmall,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                ],
-              ),
-            ),
-            Expanded(
-              flex: 3,
-              child: Text(
-                StockUnits.format(
-                  unit: medicine.unit,
-                  quantity: item.quantity,
-                  loose: item.loose,
-                  perUnit: medicine.piecesPerUnit,
                 ),
-                style: textTheme.titleSmall?.copyWith(
-                  color: low ? AppColors.warning : AppColors.pine,
-                ),
-              ),
-            ),
-            Expanded(
-              flex: 2,
-              child: Text(
-                item.expiry == null
-                    ? '-'
-                    : DateFormat('MM/yy').format(item.expiry!),
-                style: AppTypography.tableCell,
-              ),
-            ),
-            Expanded(
-              flex: 2,
-              child: Text(
-                Money.format(item.salePrice),
-                style: AppTypography.tableCell,
-              ),
-            ),
-            SizedBox(
-              width: 44,
-              child: count > 0
-                  ? CircleAvatar(
-                      radius: 16,
-                      backgroundColor: AppColors.lime,
-                      child: Text(
-                        '$count',
-                        style: textTheme.labelMedium?.copyWith(
-                          color: AppColors.forest,
-                        ),
-                      ),
-                    )
-                  : Container(
-                      height: 32,
-                      decoration: BoxDecoration(
-                        color: AppColors.accentSoft,
-                        borderRadius: BorderRadius.circular(
-                          AppSpacing.radiusSm,
-                        ),
-                      ),
-                      child: const Icon(
-                        Icons.add_rounded,
-                        size: 20,
-                        color: AppColors.pine,
-                      ),
+                Expanded(
+                  flex: 3,
+                  child: Text(
+                    StockUnits.format(
+                      unit: medicine.unit,
+                      quantity: item.quantity,
+                      loose: item.loose,
+                      perUnit: medicine.piecesPerUnit,
                     ),
+                    style: textTheme.titleSmall?.copyWith(
+                      color: low ? AppColors.warning : AppColors.pine,
+                    ),
+                  ),
+                ),
+                Expanded(
+                  flex: 2,
+                  child: Text(
+                    item.expiry == null
+                        ? '-'
+                        : DateFormat('MM/yy').format(item.expiry!),
+                    style: AppTypography.tableCell,
+                  ),
+                ),
+                Expanded(
+                  flex: 2,
+                  child: Text(
+                    Money.format(item.salePrice),
+                    style: AppTypography.tableCell,
+                  ),
+                ),
+                SizedBox(
+                  width: 44,
+                  child: count > 0
+                      ? CircleAvatar(
+                          radius: 16,
+                          backgroundColor: AppColors.lime,
+                          child: Text(
+                            '$count',
+                            style: textTheme.labelMedium?.copyWith(
+                              color: AppColors.forest,
+                            ),
+                          ),
+                        )
+                      : Container(
+                          height: 32,
+                          decoration: BoxDecoration(
+                            color: AppColors.accentSoft,
+                            borderRadius: BorderRadius.circular(
+                              AppSpacing.radiusSm,
+                            ),
+                          ),
+                          child: const Icon(
+                            Icons.add_rounded,
+                            size: 20,
+                            color: AppColors.pine,
+                          ),
+                        ),
+                ),
+              ],
             ),
-          ],
+          ),
         ),
       ),
     );
