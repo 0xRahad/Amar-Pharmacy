@@ -10,3 +10,5 @@ create policy "own backup" on pharmacy_backups
   for all
   using (auth.uid() = user_id)
   with check (auth.uid() = user_id);
+
+grant select, insert, update, delete on pharmacy_backups to authenticated;
