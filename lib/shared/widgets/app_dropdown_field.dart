@@ -10,7 +10,6 @@ class AppDropdownField extends StatelessWidget {
     required this.items,
     required this.onChanged,
     this.value,
-    this.validator,
     this.icon,
   });
 
@@ -18,33 +17,61 @@ class AppDropdownField extends StatelessWidget {
   final List<String> items;
   final String? value;
   final ValueChanged<String?> onChanged;
-  final FormFieldValidator<String>? validator;
   final IconData? icon;
 
   @override
   Widget build(BuildContext context) {
-    return DropdownButtonFormField<String>(
-      initialValue: value,
-      isExpanded: true,
-      validator: validator,
-      onChanged: onChanged,
+    final shape = RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
-      dropdownColor: AppColors.surfaceElevated,
-      icon: const Icon(
+      side: const BorderSide(color: AppColors.border),
+    );
+
+    return DropdownMenu<String>(
+      expandedInsets: EdgeInsets.zero,
+      initialSelection: value,
+      label: Text(label),
+      requestFocusOnTap: false,
+      onSelected: onChanged,
+      leadingIcon: icon == null
+          ? null
+          : Icon(icon, size: 20, color: AppColors.textSecondary),
+      trailingIcon: const Icon(
         Icons.keyboard_arrow_down_rounded,
         color: AppColors.textSecondary,
       ),
-      style: Theme.of(context).textTheme.bodyMedium
-          ?.copyWith(color: AppColors.textPrimary),
-      decoration: InputDecoration(
-        labelText: label,
-        prefixIcon: icon == null
-            ? null
-            : Icon(icon, size: 20, color: AppColors.textSecondary),
+      selectedTrailingIcon: const Icon(
+        Icons.keyboard_arrow_up_rounded,
+        color: AppColors.textSecondary,
       ),
-      items: [
+      textStyle: Theme.of(context).textTheme.bodyMedium
+          ?.copyWith(color: AppColors.textPrimary),
+      menuStyle: MenuStyle(
+        backgroundColor: const WidgetStatePropertyAll(AppColors.background),
+        surfaceTintColor: const WidgetStatePropertyAll(Colors.transparent),
+        shadowColor: const WidgetStatePropertyAll(AppColors.border),
+        elevation: const WidgetStatePropertyAll(2),
+        shape: WidgetStatePropertyAll(shape),
+        padding: const WidgetStatePropertyAll(
+          EdgeInsets.symmetric(vertical: AppSpacing.xs),
+        ),
+      ),
+      dropdownMenuEntries: [
         for (final item in items)
-          DropdownMenuItem<String>(value: item, child: Text(item)),
+          DropdownMenuEntry<String>(
+            value: item,
+            label: item,
+            style: ButtonStyle(
+              mouseCursor: const WidgetStatePropertyAll(
+                SystemMouseCursors.click,
+              ),
+              foregroundColor: const WidgetStatePropertyAll(
+                AppColors.textPrimary,
+              ),
+              overlayColor: WidgetStatePropertyAll(
+                AppColors.accentSoft.withValues(alpha: 0.6),
+              ),
+            ),
+          ),
       ],
     );
   }

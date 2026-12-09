@@ -13,6 +13,7 @@ import '../../../data/providers.dart';
 import '../../../shared/widgets/app_card.dart';
 import '../../../shared/widgets/app_dropdown_field.dart';
 import '../../../shared/widgets/app_text_field.dart';
+import '../../../shared/widgets/app_date_picker.dart';
 import '../../../shared/widgets/confirm_dialog.dart';
 import '../../../shared/widgets/icon_action_button.dart';
 import '../../../shared/widgets/primary_button.dart';
@@ -177,12 +178,7 @@ class _MedicineFormScreenState extends ConsumerState<MedicineFormScreen> {
   }
 
   Future<void> _pickDate(_BatchFields batch) async {
-    final picked = await showDatePicker(
-      context: context,
-      initialDate: batch.expiry ?? DateTime.now(),
-      firstDate: DateTime(2000),
-      lastDate: DateTime(2100),
-    );
+    final picked = await showAppDatePicker(context, initialDate: batch.expiry);
     if (picked == null) return;
     setState(() {
       batch.expiry = picked;
@@ -404,7 +400,6 @@ class _MedicineFormScreenState extends ConsumerState<MedicineFormScreen> {
                                   label: AppStrings.soldAs,
                                   items: MedicineOptions.soldAs,
                                   value: _unit,
-                                  validator: _required,
                                   onChanged: (value) =>
                                       setState(() => _unit = value),
                                 ),
