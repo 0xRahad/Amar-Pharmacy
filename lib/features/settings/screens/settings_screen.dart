@@ -1,4 +1,5 @@
 import 'package:flutter/services.dart';
+import 'package:supabase_flutter/supabase_flutter.dart' show PostgrestException;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart' hide Text;
 
@@ -29,7 +30,7 @@ class SettingsScreen extends ConsumerStatefulWidget {
 }
 
 class _SettingsScreenState extends ConsumerState<SettingsScreen> {
-  static const double _maxWidth = 640;
+  static const double _splitWidth = 820;
   static const double _buttonWidth = 160;
 
   final _formKey = GlobalKey<FormState>();
@@ -115,6 +116,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     String? error;
     try {
       error = await task();
+    } on PostgrestException catch (e) {
+      error = e.code == '42P01' || e.code == 'PGRST205'
+          ? AppStrings.syncSetupMissing
+          : e.message;
     } catch (_) {
       error = AppStrings.syncFailed;
     }
@@ -178,187 +183,195 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     final digits = [FilteringTextInputFormatter.digitsOnly];
     final languages = AppLanguage.values;
 
-    return Align(
-      alignment: Alignment.topLeft,
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: _maxWidth),
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.only(bottom: AppSpacing.xl),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(AppStrings.settings, style: textTheme.headlineSmall),
-              gap,
-              AppCard(
-                child: Form(
-                  key: _formKey,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Text(AppStrings.general, style: textTheme.titleMedium),
-                      gap,
-                      Row(
-                        children: [
-                          Expanded(
-                            child: Text(
-                              AppStrings.language,
-                              style: textTheme.bodyMedium,
-                            ),
-                          ),
-                          AppSegmentedToggle(
-                            options: [for (final l in languages) l.label],
-                            selectedIndex: languages.indexOf(settings.language),
-                            onChanged: (index) => ref
-                                .read(settingsRepositoryProvider)
-                                .setLanguage(languages[index]),
-                          ),
-                        ],
-                      ),
-                      gap,
-                      AppTextField(
-                        controller: _currency,
-                        label: AppStrings.currencySymbol,
-                        validator: _required,
-                        enabled: !_saving,
-                      ),
-                      gap,
-                      AppTextField(
-                        controller: _tablets,
-                        label: AppStrings.defaultTabletsPerStrip,
-                        keyboardType: TextInputType.number,
-                        inputFormatters: digits,
-                        validator: _positive,
-                        enabled: !_saving,
-                      ),
-                      gap,
-                      Text(
-                        AppStrings.stockAlerts,
-                        style: textTheme.titleMedium,
-                      ),
-                      gap,
-                      AppTextField(
-                        controller: _lowStock,
-                        label: AppStrings.lowStockLevel,
-                        keyboardType: TextInputType.number,
-                        inputFormatters: digits,
-                        validator: _positive,
-                        enabled: !_saving,
-                      ),
-                      gap,
-                      AppTextField(
-                        controller: _expiryDays,
-                        label: AppStrings.expiryWarningDays,
-                        keyboardType: TextInputType.number,
-                        inputFormatters: digits,
-                        validator: _positive,
-                        enabled: !_saving,
-                      ),
-                      gap,
-                      Row(
-                        children: [
-                          Expanded(
-                            child: Text(
-                              _saved ? AppStrings.saved : '',
-                              style: textTheme.bodySmall?.copyWith(
-                                color: AppColors.success,
-                              ),
-                            ),
-                          ),
-                          SizedBox(
-                            width: _buttonWidth,
-                            child: PrimaryButton(
-                              label: AppStrings.save,
-                              isLoading: _saving,
-                              onPressed: _save,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
+    final general = AppCard(
+      child: Form(
+        key: _formKey,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(AppStrings.general, style: textTheme.titleMedium),
+            gap,
+            Row(
+              children: [
+                Expanded(
+                  child: Text(AppStrings.language, style: textTheme.bodyMedium),
+                ),
+                AppSegmentedToggle(
+                  options: [for (final l in languages) l.label],
+                  selectedIndex: languages.indexOf(settings.language),
+                  onChanged: (index) => ref
+                      .read(settingsRepositoryProvider)
+                      .setLanguage(languages[index]),
+                ),
+              ],
+            ),
+            gap,
+            AppTextField(
+              controller: _currency,
+              label: AppStrings.currencySymbol,
+              validator: _required,
+              enabled: !_saving,
+            ),
+            gap,
+            AppTextField(
+              controller: _tablets,
+              label: AppStrings.defaultTabletsPerStrip,
+              keyboardType: TextInputType.number,
+              inputFormatters: digits,
+              validator: _positive,
+              enabled: !_saving,
+            ),
+            gap,
+            Text(AppStrings.stockAlerts, style: textTheme.titleMedium),
+            gap,
+            AppTextField(
+              controller: _lowStock,
+              label: AppStrings.lowStockLevel,
+              keyboardType: TextInputType.number,
+              inputFormatters: digits,
+              validator: _positive,
+              enabled: !_saving,
+            ),
+            gap,
+            AppTextField(
+              controller: _expiryDays,
+              label: AppStrings.expiryWarningDays,
+              keyboardType: TextInputType.number,
+              inputFormatters: digits,
+              validator: _positive,
+              enabled: !_saving,
+            ),
+            gap,
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    _saved ? AppStrings.saved : '',
+                    style: textTheme.bodySmall?.copyWith(
+                      color: AppColors.success,
+                    ),
                   ),
                 ),
+                SizedBox(
+                  width: _buttonWidth,
+                  child: PrimaryButton(
+                    label: AppStrings.save,
+                    isLoading: _saving,
+                    onPressed: _save,
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+    final cloud = AppCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(AppStrings.cloudSync, style: textTheme.titleMedium),
+          const SizedBox(height: AppSpacing.xs),
+          Text(AppStrings.syncHint, style: textTheme.bodySmall),
+          gap,
+          Text(
+            '${tr(AppStrings.lastSynced)}: ${_lastSynced(settings.lastSyncedAt)}',
+            style: textTheme.bodyMedium,
+          ),
+          if (_syncMessage != null) ...[
+            const SizedBox(height: AppSpacing.xs),
+            Text(
+              _syncMessage!,
+              style: textTheme.bodySmall?.copyWith(
+                color: _syncOk ? AppColors.success : AppColors.error,
               ),
-              gap,
-              AppCard(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Text(AppStrings.cloudSync, style: textTheme.titleMedium),
-                    const SizedBox(height: AppSpacing.xs),
-                    Text(AppStrings.syncHint, style: textTheme.bodySmall),
-                    gap,
-                    Text(
-                      '${tr(AppStrings.lastSynced)}: ${_lastSynced(settings.lastSyncedAt)}',
-                      style: textTheme.bodyMedium,
-                    ),
-                    if (_syncMessage != null) ...[
-                      const SizedBox(height: AppSpacing.xs),
-                      Text(
-                        _syncMessage!,
-                        style: textTheme.bodySmall?.copyWith(
-                          color: _syncOk ? AppColors.success : AppColors.error,
-                        ),
-                      ),
-                    ],
-                    gap,
-                    Row(
-                      children: [
-                        SizedBox(
-                          width: _buttonWidth,
-                          child: PrimaryButton(
-                            label: AppStrings.syncNow,
-                            isLoading: _syncing,
-                            onPressed: _sync,
-                          ),
-                        ),
-                        const SizedBox(width: AppSpacing.md),
-                        OutlinedButton.icon(
-                          onPressed: _syncing ? null : _restore,
-                          icon: const Icon(
-                            Icons.cloud_download_outlined,
-                            size: 18,
-                          ),
-                          label: const Text(AppStrings.restoreCloud),
-                          style: OutlinedButton.styleFrom(
-                            side: const BorderSide(color: AppColors.border),
-                            enabledMouseCursor: SystemMouseCursors.click,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
+            ),
+          ],
+          gap,
+          Row(
+            children: [
+              SizedBox(
+                width: _buttonWidth,
+                child: PrimaryButton(
+                  label: AppStrings.syncNow,
+                  isLoading: _syncing,
+                  onPressed: _sync,
                 ),
               ),
-              gap,
-              AppCard(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Text(AppStrings.account, style: textTheme.titleMedium),
-                    gap,
-                    Text(AppStrings.signedInAs, style: textTheme.bodySmall),
-                    const SizedBox(height: AppSpacing.xs),
-                    Text(email, style: textTheme.titleSmall),
-                    gap,
-                    Align(
-                      alignment: Alignment.centerLeft,
-                      child: OutlinedButton.icon(
-                        onPressed: _signOut,
-                        icon: const Icon(Icons.logout_rounded, size: 18),
-                        label: const Text(AppStrings.signOut),
-                        style: OutlinedButton.styleFrom(
-                          foregroundColor: AppColors.error,
-                          side: const BorderSide(color: AppColors.border),
-                          enabledMouseCursor: SystemMouseCursors.click,
-                        ),
-                      ),
-                    ),
-                  ],
+              const SizedBox(width: AppSpacing.md),
+              OutlinedButton.icon(
+                onPressed: _syncing ? null : _restore,
+                icon: const Icon(Icons.cloud_download_outlined, size: 18),
+                label: const Text(AppStrings.restoreCloud),
+                style: OutlinedButton.styleFrom(
+                  minimumSize: const Size(0, AppSpacing.buttonHeight),
+                  side: const BorderSide(color: AppColors.border),
+                  enabledMouseCursor: SystemMouseCursors.click,
                 ),
               ),
             ],
           ),
-        ),
+        ],
+      ),
+    );
+    final account = AppCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(AppStrings.account, style: textTheme.titleMedium),
+          gap,
+          Text(AppStrings.signedInAs, style: textTheme.bodySmall),
+          const SizedBox(height: AppSpacing.xs),
+          Text(email, style: textTheme.titleSmall),
+          gap,
+          Align(
+            alignment: Alignment.centerLeft,
+            child: OutlinedButton.icon(
+              onPressed: _signOut,
+              icon: const Icon(Icons.logout_rounded, size: 18),
+              label: const Text(AppStrings.signOut),
+              style: OutlinedButton.styleFrom(
+                foregroundColor: AppColors.error,
+                side: const BorderSide(color: AppColors.border),
+                enabledMouseCursor: SystemMouseCursors.click,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+
+    return SingleChildScrollView(
+      padding: const EdgeInsets.only(bottom: AppSpacing.xl),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(AppStrings.settings, style: textTheme.headlineSmall),
+          gap,
+          LayoutBuilder(
+            builder: (context, constraints) {
+              if (constraints.maxWidth < _splitWidth) {
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [general, gap, cloud, gap, account],
+                );
+              }
+              return Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(child: general),
+                  const SizedBox(width: AppSpacing.lg),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [cloud, gap, account],
+                    ),
+                  ),
+                ],
+              );
+            },
+          ),
+        ],
       ),
     );
   }

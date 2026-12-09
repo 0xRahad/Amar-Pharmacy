@@ -104,6 +104,7 @@ const Map<String, String> bnStrings = {
   AppStrings.restoreDone: 'ক্লাউড ব্যাকআপ থেকে ফিরিয়ে আনা হয়েছে',
   AppStrings.noBackup: 'কোনো ক্লাউড ব্যাকআপ পাওয়া যায়নি',
   AppStrings.backupVersionMismatch: 'ব্যাকআপটি অন্য সংস্করণের অ্যাপ দিয়ে তৈরি',
+  AppStrings.syncSetupMissing: 'ক্লাউড ব্যাকআপ এখনও সেট আপ করা হয়নি। Supabase-এ supabase/backups.sql চালান।',
   AppStrings.about: 'সম্পর্কে',
   AppStrings.save: 'সংরক্ষণ',
   AppStrings.cancel: 'বাতিল',

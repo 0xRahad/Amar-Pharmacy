@@ -70,6 +70,8 @@ class AppStrings {
   static const String noBackup = 'No cloud backup found';
   static const String backupVersionMismatch =
       'The backup was made with a different app version';
+  static const String syncSetupMissing =
+      'Cloud backup is not set up yet. Run supabase/backups.sql in Supabase.';
   static const String about = 'About';
   static const String billing = 'Billing';
   static const String cart = 'Cart';
