@@ -42,69 +42,74 @@ class _NotificationsDrawer extends ConsumerWidget {
 
     return Align(
       alignment: Alignment.centerRight,
-      child: Material(
-        color: AppColors.canvas,
-        child: SizedBox(
-          width: _width,
-          height: double.infinity,
-          child: Padding(
-            padding: const EdgeInsets.all(AppSpacing.lg),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        AppStrings.notifications,
-                        style: textTheme.titleLarge,
-                      ),
-                    ),
-                    IconActionButton(
-                      icon: Icons.close_rounded,
-                      tooltip: AppStrings.close,
-                      onPressed: () => Navigator.of(context).pop(),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: AppSpacing.lg),
-                Expanded(
-                  child: ref
-                      .watch(dashboardProvider)
-                      .when(
-                        loading: () => const LoadingView(),
-                        error: (_, _) => const EmptyView(
-                          message: AppStrings.somethingWentWrong,
+      child: Padding(
+        padding: const EdgeInsets.only(top: AppSpacing.titleBarHeight),
+        child: Material(
+          color: AppColors.canvas,
+          child: SizedBox(
+            width: _width,
+            height: double.infinity,
+            child: Padding(
+              padding: const EdgeInsets.all(AppSpacing.lg),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          AppStrings.notifications,
+                          style: textTheme.titleLarge,
                         ),
-                        data: (data) => data.alertCount == 0
-                            ? const EmptyView(message: AppStrings.nothingToShow)
-                            : ListView(
-                                children: [
-                                  if (data.expiring.isNotEmpty)
-                                    AlertList(
-                                      title: AppStrings.expiringSoon,
-                                      icon: Icons.hourglass_bottom_rounded,
-                                      items: data.expiring
-                                          .map(AlertItems.expiring)
-                                          .toList(),
-                                    ),
-                                  if (data.expiring.isNotEmpty &&
-                                      data.lowStock.isNotEmpty)
-                                    const SizedBox(height: AppSpacing.lg),
-                                  if (data.lowStock.isNotEmpty)
-                                    AlertList(
-                                      title: AppStrings.lowStock,
-                                      icon: Icons.inventory_outlined,
-                                      iconColor: AppColors.error,
-                                      items: data.lowStock
-                                          .map(AlertItems.lowStock)
-                                          .toList(),
-                                    ),
-                                ],
-                              ),
                       ),
-                ),
-              ],
+                      IconActionButton(
+                        icon: Icons.close_rounded,
+                        tooltip: AppStrings.close,
+                        onPressed: () => Navigator.of(context).pop(),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: AppSpacing.lg),
+                  Expanded(
+                    child: ref
+                        .watch(dashboardProvider)
+                        .when(
+                          loading: () => const LoadingView(),
+                          error: (_, _) => const EmptyView(
+                            message: AppStrings.somethingWentWrong,
+                          ),
+                          data: (data) => data.alertCount == 0
+                              ? const EmptyView(
+                                  message: AppStrings.nothingToShow,
+                                )
+                              : ListView(
+                                  children: [
+                                    if (data.expiring.isNotEmpty)
+                                      AlertList(
+                                        title: AppStrings.expiringSoon,
+                                        icon: Icons.hourglass_bottom_rounded,
+                                        items: data.expiring
+                                            .map(AlertItems.expiring)
+                                            .toList(),
+                                      ),
+                                    if (data.expiring.isNotEmpty &&
+                                        data.lowStock.isNotEmpty)
+                                      const SizedBox(height: AppSpacing.lg),
+                                    if (data.lowStock.isNotEmpty)
+                                      AlertList(
+                                        title: AppStrings.lowStock,
+                                        icon: Icons.inventory_outlined,
+                                        iconColor: AppColors.error,
+                                        items: data.lowStock
+                                            .map(AlertItems.lowStock)
+                                            .toList(),
+                                      ),
+                                  ],
+                                ),
+                        ),
+                  ),
+                ],
+              ),
             ),
           ),
         ),
