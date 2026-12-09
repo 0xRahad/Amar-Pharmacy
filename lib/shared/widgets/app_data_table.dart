@@ -19,8 +19,10 @@ class AppTableAction {
     required this.icon,
     required this.tooltip,
     required this.onPressed,
+    this.color,
   });
 
+  final Color? color;
   final IconData icon;
   final String tooltip;
   final VoidCallback onPressed;
@@ -47,12 +49,14 @@ class AppDataTable extends StatelessWidget {
     required this.rows,
     this.title,
     this.trailing,
+    this.actionsWidth = 140,
   });
 
   final List<AppTableColumn> columns;
   final List<AppTableRowData> rows;
   final String? title;
   final Widget? trailing;
+  final double actionsWidth;
 
   @override
   Widget build(BuildContext context) {
@@ -99,7 +103,7 @@ class AppDataTable extends StatelessWidget {
                     ),
                   ),
                 ),
-                const SizedBox(width: 140),
+                SizedBox(width: actionsWidth),
               ],
             ),
           ),
@@ -130,7 +134,7 @@ class AppDataTable extends StatelessWidget {
                         );
                       }),
                       SizedBox(
-                        width: 140,
+                        width: actionsWidth,
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.end,
                           children: [
@@ -146,6 +150,7 @@ class AppDataTable extends StatelessWidget {
                                   icon: action.icon,
                                   tooltip: action.tooltip,
                                   onPressed: action.onPressed,
+                                  color: action.color,
                                 ),
                               ),
                             ),

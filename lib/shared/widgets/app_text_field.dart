@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/strings/app_strings.dart';
@@ -16,6 +17,9 @@ class AppTextField extends StatefulWidget {
     this.onSubmitted,
     this.autofillHints,
     this.enabled = true,
+    this.readOnly = false,
+    this.onTap,
+    this.inputFormatters,
   });
 
   final TextEditingController controller;
@@ -28,6 +32,9 @@ class AppTextField extends StatefulWidget {
   final ValueChanged<String>? onSubmitted;
   final Iterable<String>? autofillHints;
   final bool enabled;
+  final bool readOnly;
+  final VoidCallback? onTap;
+  final List<TextInputFormatter>? inputFormatters;
 
   @override
   State<AppTextField> createState() => _AppTextFieldState();
@@ -41,6 +48,10 @@ class _AppTextFieldState extends State<AppTextField> {
     return TextFormField(
       controller: widget.controller,
       enabled: widget.enabled,
+      readOnly: widget.readOnly,
+      onTap: widget.onTap,
+      inputFormatters: widget.inputFormatters,
+      mouseCursor: widget.readOnly ? SystemMouseCursors.click : null,
       obscureText: _hidden,
       keyboardType: widget.keyboardType,
       textInputAction: widget.textInputAction,

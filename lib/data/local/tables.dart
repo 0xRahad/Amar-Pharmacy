@@ -1,0 +1,107 @@
+import 'package:drift/drift.dart';
+
+enum PartyType { customer, supplier }
+
+enum PaymentDirection { received, paid }
+
+@DataClassName('Medicine')
+@TableIndex(name: 'medicines_name_idx', columns: {#name})
+class Medicines extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get name => text().withLength(min: 1, max: 200)();
+  TextColumn get genericName => text().nullable()();
+  TextColumn get company => text().nullable()();
+  TextColumn get category => text().nullable()();
+  TextColumn get unit => text()();
+  IntColumn get piecesPerUnit => integer().nullable()();
+  DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
+  DateTimeColumn get updatedAt => dateTime().withDefault(currentDateAndTime)();
+}
+
+@DataClassName('Batch')
+@TableIndex(name: 'batches_expiry_idx', columns: {#expiryDate})
+class Batches extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get medicineId =>
+      integer().references(Medicines, #id, onDelete: KeyAction.cascade)();
+  TextColumn get batchNumber => text().withLength(min: 1, max: 100)();
+  DateTimeColumn get expiryDate => dateTime()();
+  IntColumn get purchasePrice => integer()();
+  IntColumn get salePrice => integer()();
+  IntColumn get quantity => integer().withDefault(const Constant(0))();
+  IntColumn get looseQuantity => integer().withDefault(const Constant(0))();
+
+  @override
+  List<Set<Column>> get uniqueKeys => [
+    {medicineId, batchNumber},
+  ];
+}
+
+@DataClassName('Party')
+class Parties extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get name => text().withLength(min: 1, max: 200)();
+  TextColumn get phone => text().nullable()();
+  TextColumn get address => text().nullable()();
+  IntColumn get type => intEnum<PartyType>()();
+  DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
+}
+
+@DataClassName('Purchase')
+class Purchases extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get partyId => integer().nullable().references(Parties, #id)();
+  TextColumn get invoiceNumber => text().nullable()();
+  DateTimeColumn get purchasedAt => dateTime()();
+  IntColumn get totalAmount => integer().withDefault(const Constant(0))();
+  TextColumn get note => text().nullable()();
+  DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
+}
+
+@DataClassName('PurchaseItem')
+class PurchaseItems extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get purchaseId =>
+      integer().references(Purchases, #id, onDelete: KeyAction.cascade)();
+  IntColumn get medicineId => integer().references(Medicines, #id)();
+  IntColumn get batchId => integer().nullable().references(Batches, #id)();
+  IntColumn get quantity => integer()();
+  IntColumn get purchasePrice => integer()();
+}
+
+@DataClassName('Sale')
+class Sales extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get partyId => integer().nullable().references(Parties, #id)();
+  TextColumn get invoiceNumber => text().unique()();
+  DateTimeColumn get soldAt => dateTime()();
+  IntColumn get subtotal => integer().withDefault(const Constant(0))();
+  IntColumn get discount => integer().withDefault(const Constant(0))();
+  IntColumn get totalAmount => integer().withDefault(const Constant(0))();
+  TextColumn get note => text().nullable()();
+  DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
+}
+
+@DataClassName('SaleItem')
+class SaleItems extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get saleId =>
+      integer().references(Sales, #id, onDelete: KeyAction.cascade)();
+  IntColumn get medicineId => integer().references(Medicines, #id)();
+  IntColumn get batchId => integer().references(Batches, #id)();
+  IntColumn get quantity => integer()();
+  IntColumn get salePrice => integer()();
+}
+
+@DataClassName('Payment')
+class Payments extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get partyId => integer().references(Parties, #id)();
+  IntColumn get saleId => integer().nullable().references(Sales, #id)();
+  IntColumn get purchaseId => integer().nullable().references(Purchases, #id)();
+  IntColumn get direction => intEnum<PaymentDirection>()();
+  IntColumn get amount => integer()();
+  TextColumn get method => text().withDefault(const Constant('cash'))();
+  DateTimeColumn get paidAt => dateTime()();
+  TextColumn get note => text().nullable()();
+}

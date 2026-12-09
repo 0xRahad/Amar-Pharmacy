@@ -7,12 +7,12 @@ class DesktopShell extends StatelessWidget {
   const DesktopShell({
     super.key,
     required this.sidebar,
-    required this.topBar,
+    this.topBar,
     required this.child,
   });
 
   final Widget sidebar;
-  final Widget topBar;
+  final Widget? topBar;
   final Widget child;
 
   @override
@@ -32,8 +32,10 @@ class DesktopShell extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  topBar,
-                  const SizedBox(height: AppSpacing.lg),
+                  if (topBar != null) ...[
+                    topBar!,
+                    const SizedBox(height: AppSpacing.lg),
+                  ],
                   Expanded(child: child),
                 ],
               ),

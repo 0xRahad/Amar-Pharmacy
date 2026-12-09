@@ -4,6 +4,7 @@ import '../../core/strings/app_strings.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_motion.dart';
 import '../../core/theme/app_spacing.dart';
+import 'app_search_field.dart';
 import 'primary_button.dart';
 
 class AppTopBar extends StatelessWidget {
@@ -42,7 +43,10 @@ class AppTopBar extends StatelessWidget {
       child: Row(
         children: [
           Expanded(
-            child: _SearchField(hintText: hintText, onChanged: onSearchChanged),
+            child: AppSearchField(
+              hintText: hintText,
+              onChanged: onSearchChanged,
+            ),
           ),
           const SizedBox(width: AppSpacing.lg),
           _AlertBell(count: alertCount, onPressed: onAlerts),
@@ -56,49 +60,6 @@ class AppTopBar extends StatelessWidget {
             ),
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _SearchField extends StatelessWidget {
-  const _SearchField({required this.hintText, this.onChanged});
-
-  final String hintText;
-  final ValueChanged<String>? onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    final border = OutlineInputBorder(
-      borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
-      borderSide: BorderSide.none,
-    );
-
-    return TextField(
-      onChanged: onChanged,
-      cursorColor: AppColors.forest,
-      style: Theme.of(context).textTheme.bodyMedium
-          ?.copyWith(color: AppColors.textPrimary),
-      decoration: InputDecoration(
-        hintText: hintText,
-        hintStyle: Theme.of(context).textTheme.bodyMedium
-            ?.copyWith(color: AppColors.textSecondary),
-        filled: true,
-        fillColor: AppColors.canvas,
-        prefixIcon: const Icon(
-          Icons.search_rounded,
-          size: 22,
-          color: AppColors.textSecondary,
-        ),
-        contentPadding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.lg,
-          vertical: AppSpacing.md,
-        ),
-        border: border,
-        enabledBorder: border,
-        focusedBorder: border.copyWith(
-          borderSide: const BorderSide(color: AppColors.forest, width: 1.2),
-        ),
       ),
     );
   }

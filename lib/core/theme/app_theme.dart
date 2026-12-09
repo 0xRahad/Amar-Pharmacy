@@ -133,6 +133,76 @@ class AppTheme {
         horizontalMargin: AppSpacing.lg,
         columnSpacing: AppSpacing.xl,
       ),
+      dialogTheme: DialogThemeData(
+        backgroundColor: AppColors.surfaceElevated,
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
+        ),
+        titleTextStyle: textTheme.titleLarge,
+        contentTextStyle: textTheme.bodyMedium,
+      ),
+      datePickerTheme: DatePickerThemeData(
+        backgroundColor: AppColors.surfaceElevated,
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
+        ),
+        headerBackgroundColor: AppColors.forest,
+        headerForegroundColor: AppColors.textOnDark,
+        headerHeadlineStyle: textTheme.headlineSmall?.copyWith(
+          color: AppColors.textOnDark,
+        ),
+        headerHelpStyle: textTheme.labelMedium?.copyWith(
+          color: AppColors.textOnDarkMuted,
+        ),
+        weekdayStyle: textTheme.labelMedium?.copyWith(
+          color: AppColors.textSecondary,
+        ),
+        dayStyle: textTheme.bodyMedium,
+        yearStyle: textTheme.bodyMedium,
+        dayShape: WidgetStateProperty.all(const CircleBorder()),
+        dayForegroundColor: WidgetStateProperty.resolveWith(
+          (states) => states.contains(WidgetState.selected)
+              ? AppColors.forest
+              : states.contains(WidgetState.disabled)
+              ? AppColors.textSecondary.withValues(alpha: 0.4)
+              : AppColors.textPrimary,
+        ),
+        dayBackgroundColor: WidgetStateProperty.resolveWith(
+          (states) => states.contains(WidgetState.selected)
+              ? AppColors.lime
+              : Colors.transparent,
+        ),
+        dayOverlayColor: WidgetStateProperty.all(AppColors.accentSoft),
+        todayForegroundColor: WidgetStateProperty.all(AppColors.forest),
+        todayBackgroundColor: WidgetStateProperty.resolveWith(
+          (states) => states.contains(WidgetState.selected)
+              ? AppColors.lime
+              : Colors.transparent,
+        ),
+        todayBorder: const BorderSide(color: AppColors.pine),
+        yearForegroundColor: WidgetStateProperty.resolveWith(
+          (states) => states.contains(WidgetState.selected)
+              ? AppColors.forest
+              : AppColors.textPrimary,
+        ),
+        yearBackgroundColor: WidgetStateProperty.resolveWith(
+          (states) => states.contains(WidgetState.selected)
+              ? AppColors.lime
+              : Colors.transparent,
+        ),
+        yearShape: WidgetStateProperty.all(const StadiumBorder()),
+        dividerColor: AppColors.divider,
+        cancelButtonStyle: TextButton.styleFrom(
+          foregroundColor: AppColors.textSecondary,
+        ),
+        confirmButtonStyle: TextButton.styleFrom(
+          foregroundColor: AppColors.forest,
+        ),
+      ),
       dividerTheme: const DividerThemeData(
         color: AppColors.divider,
         thickness: 1,

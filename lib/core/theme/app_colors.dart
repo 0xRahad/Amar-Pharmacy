@@ -33,8 +33,6 @@ class AppColors {
   static const Color border = Color(0xFFE8EAED);
   static const Color divider = Color(0xFFEEF0F3);
 
-  static const Color shadow = Color(0x14000000);
-
   static const Color sidebarBackground = forest;
   static const Color sidebarActive = lime;
 }

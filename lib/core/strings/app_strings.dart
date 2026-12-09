@@ -2,7 +2,6 @@ class AppStrings {
   AppStrings._();
 
   static const String appName = 'Amar Pharmacy';
-  static const String appTagline = 'Pharmacy management for Bangladesh';
 
   static const String appSubtitle = 'Pharmacy Management Software';
   static const String signIn = 'Sign in';
@@ -24,20 +23,9 @@ class AppStrings {
   static const String signUpSuccess =
       'Account created. Check your email to confirm, then sign in.';
   static const String signOut = 'Sign out';
-  static const String welcome = 'Welcome';
 
-  static const String offline = 'You are offline';
-  static const String online = 'Connected';
-  static const String syncing = 'Syncing...';
-  static const String syncComplete = 'Sync complete';
-  static const String syncFailed = 'Sync failed';
-
-  static const String dashboard = 'Dashboard';
-  static const String inventory = 'Inventory';
   static const String sales = 'Sales';
   static const String purchases = 'Purchases';
-  static const String customers = 'Customers';
-  static const String suppliers = 'Suppliers';
   static const String reports = 'Reports';
   static const String settings = 'Settings';
 
@@ -45,8 +33,6 @@ class AppStrings {
   static const String cancel = 'Cancel';
   static const String delete = 'Delete';
   static const String edit = 'Edit';
-  static const String search = 'Search';
-  static const String retry = 'Retry';
   static const String loading = 'Loading...';
   static const String preparingWorkspace = 'Preparing your workspace...';
   static const String noData = 'No data found';
@@ -81,4 +67,41 @@ class AppStrings {
   static const String partial = 'Partial';
   static const String view = 'View';
   static const String nothingToShow = 'Nothing to show';
+  static const String addMedicine = 'Add Medicine';
+  static const String editMedicine = 'Edit Medicine';
+  static const String deleteMedicine = 'Delete medicine';
+  static const String deleteMedicineMessage =
+      'This permanently deletes the medicine and all of its batches.';
+  static const String name = 'Name';
+  static const String genericName = 'Generic name';
+  static const String company = 'Company';
+  static const String category = 'Category';
+  static const String soldAs = 'Sold as';
+  static const String tabletsPerStrip = 'Tablets per strip';
+  static const String piecesPerBox = 'Pieces per box (optional)';
+  static const String tablets = 'tablets';
+  static const String batches = 'Batches';
+  static const String addBatch = 'Add batch';
+  static const String removeBatch = 'Remove batch';
+  static const String batchNumber = 'Batch no.';
+  static const String expiryDate = 'Expiry date';
+  static const String purchasePrice = 'Purchase price';
+  static const String salePrice = 'Sale price';
+  static const String quantity = 'Quantity';
+  static const String stock = 'Stock';
+  static const String nearestExpiry = 'Nearest expiry';
+  static const String inStock = 'In stock';
+  static const String outOfStock = 'Out of stock';
+  static const String fieldRequired = 'This field is required';
+  static const String invalidNumber = 'Enter a valid number';
+  static const String duplicateBatch = 'Batch numbers must be unique';
+  static const String saveFailed = 'Could not save. Please try again.';
+  static const String comingSoon = 'Coming soon';
+  static const String noMedicines =
+      'No medicines found. Add your first medicine.';
+  static const String back = 'Back';
+  static const String mergeBatchTitle = 'Batch already exists';
+  static const String mergeBatchMessage =
+      'Batch %s already exists for this medicine. Add the quantity (%s) to the existing batch?';
+  static const String addQuantity = 'Add quantity';
 }

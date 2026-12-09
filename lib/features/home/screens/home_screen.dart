@@ -1,37 +1,35 @@
-import 'package:intl/intl.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/strings/app_strings.dart';
-import '../../../core/theme/app_colors.dart';
-import '../../../core/theme/app_spacing.dart';
 import '../../../shared/layouts/desktop_shell.dart';
-import '../../../shared/widgets/alert_list.dart';
-import '../../../shared/widgets/app_data_table.dart';
 import '../../../shared/widgets/app_sidebar.dart';
 import '../../../shared/widgets/app_top_bar.dart';
-import '../../../shared/widgets/sales_chart.dart';
-import '../../../shared/widgets/stat_card.dart';
+import '../../../shared/widgets/empty_view.dart';
+import '../../medicines/providers/medicine_provider.dart';
+import '../../medicines/screens/medicines_screen.dart';
 import '../data/dummy_home_data.dart';
+import 'dashboard_view.dart';
 
-class HomeScreen extends StatefulWidget {
+class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
 
   @override
-  State<HomeScreen> createState() => _HomeScreenState();
+  ConsumerState<HomeScreen> createState() => _HomeScreenState();
 }
 
-class _HomeScreenState extends State<HomeScreen> {
-  static const double _chartHeight = 380;
-  static const Duration _stagger = Duration(milliseconds: 80);
+class _HomeScreenState extends ConsumerState<HomeScreen> {
+  static const String _homeId = 'home';
+  static const String _medicinesId = 'medicines';
 
   static const List<SidebarItem> _items = [
     SidebarItem(
-      id: 'home',
+      id: _homeId,
       label: AppStrings.home,
       icon: Icons.grid_view_rounded,
     ),
     SidebarItem(
-      id: 'medicines',
+      id: _medicinesId,
       label: AppStrings.medicines,
       icon: Icons.medication_outlined,
     ),
@@ -65,15 +63,26 @@ class _HomeScreenState extends State<HomeScreen> {
     ),
   ];
 
-  static final NumberFormat _money = NumberFormat.decimalPattern();
+  String _selected = _homeId;
 
-  final ScrollController _scroll = ScrollController();
-  String _selected = 'home';
+  void _select(String id) {
+    ref.read(medicineSearchProvider.notifier).update('');
+    setState(() => _selected = id);
+  }
 
-  @override
-  void dispose() {
-    _scroll.dispose();
-    super.dispose();
+  void _onSearch(String query) {
+    ref.read(medicineSearchProvider.notifier).update(query);
+    if (query.trim().isNotEmpty && _selected != _medicinesId) {
+      setState(() => _selected = _medicinesId);
+    }
+  }
+
+  Widget _page() {
+    return switch (_selected) {
+      _homeId => const DashboardView(),
+      _medicinesId => const MedicinesScreen(),
+      _ => const EmptyView(message: AppStrings.comingSoon),
+    };
   }
 
   @override
@@ -83,142 +92,20 @@ class _HomeScreenState extends State<HomeScreen> {
         items: _items,
         bottomItems: _bottomItems,
         selectedId: _selected,
-        onSelected: (id) => setState(() => _selected = id),
+        onSelected: _select,
       ),
-      topBar: AppTopBar(
-        hintText: AppStrings.searchMedicine,
-        newSaleLabel: AppStrings.newSale,
-        alertCount:
-            DummyHomeData.expiring.length + DummyHomeData.lowStock.length,
-        onNewSale: () {},
-        onAlerts: () {},
-      ),
-      child: Scrollbar(
-        controller: _scroll,
-        thumbVisibility: true,
-        child: SingleChildScrollView(
-          controller: _scroll,
-          padding: const EdgeInsets.only(
-            right: AppSpacing.sm,
-            bottom: AppSpacing.xl,
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              _stats(),
-              const SizedBox(height: AppSpacing.lg),
-              _chartRow(),
-              const SizedBox(height: AppSpacing.lg),
-              _tableRow(),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _stats() {
-    return Row(
-      children: [
-        const Expanded(
-          child: StatCard(
-            label: AppStrings.todaysSales,
-            value: DummyHomeData.todaysSales,
-            icon: Icons.payments_outlined,
-            caption: AppStrings.sinceYesterday,
-            trend: DummyHomeData.salesTrend,
-            highlighted: true,
-          ),
-        ),
-        const SizedBox(width: AppSpacing.lg),
-        const Expanded(
-          child: StatCard(
-            label: AppStrings.todaysProfit,
-            value: DummyHomeData.todaysProfit,
-            icon: Icons.savings_outlined,
-            caption: AppStrings.sinceYesterday,
-            trend: DummyHomeData.profitTrend,
-            delay: _stagger,
-          ),
-        ),
-        const SizedBox(width: AppSpacing.lg),
-        Expanded(
-          child: StatCard(
-            label: AppStrings.totalDue,
-            value: DummyHomeData.totalDue,
-            icon: Icons.account_balance_wallet_outlined,
-            caption: AppStrings.sinceYesterday,
-            trend: DummyHomeData.dueTrend,
-            trendPositive: false,
-            showTrendIcon: false,
-            delay: _stagger * 2,
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _chartRow() {
-    return SizedBox(
-      height: _chartHeight,
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Expanded(
-            flex: 3,
-            child: SalesChart(
-              title: AppStrings.salesOverview,
-              periodLabel: AppStrings.thisYear,
-              bars: DummyHomeData.monthlySales,
-              valueFormatter: (value) =>
-                  '${DummyHomeData.currency} ${_money.format(value)}',
+      topBar: _selected != _homeId
+          ? null
+          : AppTopBar(
+              hintText: AppStrings.searchMedicine,
+              newSaleLabel: AppStrings.newSale,
+              alertCount:
+                  DummyHomeData.expiring.length + DummyHomeData.lowStock.length,
+              onSearchChanged: _onSearch,
+              onNewSale: () {},
+              onAlerts: () {},
             ),
-          ),
-          const SizedBox(width: AppSpacing.lg),
-          const Expanded(
-            flex: 2,
-            child: AlertList(
-              title: AppStrings.expiringSoon,
-              icon: Icons.hourglass_bottom_rounded,
-              items: DummyHomeData.expiring,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _tableRow() {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Expanded(
-          flex: 3,
-          child: AppDataTable(
-            title: AppStrings.recentSales,
-            trailing: TextButton(
-              onPressed: () {},
-              child: const Text(AppStrings.viewAll),
-            ),
-            columns: const [
-              AppTableColumn(label: AppStrings.invoice),
-              AppTableColumn(label: AppStrings.customer, flex: 2),
-              AppTableColumn(label: AppStrings.total),
-            ],
-            rows: DummyHomeData.recentSales(() {}),
-          ),
-        ),
-        const SizedBox(width: AppSpacing.lg),
-        const Expanded(
-          flex: 2,
-          child: AlertList(
-            title: AppStrings.lowStock,
-            icon: Icons.inventory_outlined,
-            iconColor: AppColors.error,
-            items: DummyHomeData.lowStock,
-          ),
-        ),
-      ],
+      child: _page(),
     );
   }
 }
