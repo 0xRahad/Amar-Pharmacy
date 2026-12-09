@@ -37,11 +37,11 @@ class SyncRepository {
         (data[key] as List).cast<Map<String, dynamic>>();
 
     await _db.transaction(() async {
+      await _db.delete(_db.payments).go();
       await _db.delete(_db.saleItems).go();
       await _db.delete(_db.sales).go();
       await _db.delete(_db.purchaseItems).go();
       await _db.delete(_db.purchases).go();
-      await _db.delete(_db.payments).go();
       await _db.delete(_db.batches).go();
       await _db.delete(_db.medicines).go();
       await _db.delete(_db.parties).go();
@@ -87,6 +87,16 @@ class SyncRepository {
       'payload': await snapshot(),
       'updated_at': DateTime.now().toUtc().toIso8601String(),
     });
+  }
+
+  Future<bool> remoteExists() async {
+    final user = SupabaseService.currentUser!;
+    final row = await SupabaseService.client
+        .from(_table)
+        .select('user_id')
+        .eq('user_id', user.id)
+        .maybeSingle();
+    return row != null;
   }
 
   Future<RestoreResult> restore() async {

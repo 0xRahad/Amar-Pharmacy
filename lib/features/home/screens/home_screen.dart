@@ -11,6 +11,7 @@ import '../../purchases/screens/purchases_screen.dart';
 import '../../reports/screens/reports_screen.dart';
 import '../../sales/screens/sales_screen.dart';
 import '../../settings/screens/settings_screen.dart';
+import '../../../data/providers.dart';
 import '../providers/dashboard_provider.dart';
 import '../widgets/notifications_drawer.dart';
 import 'dashboard_view.dart';
@@ -97,6 +98,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     _remembered = _selected;
+    ref.watch(autoSyncProvider);
     return DesktopShell(
       sidebar: AppSidebar(
         items: _items,

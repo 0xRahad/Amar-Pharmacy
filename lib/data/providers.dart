@@ -10,6 +10,7 @@ import 'repositories/report_repository.dart';
 import 'repositories/sale_repository.dart';
 import 'repositories/settings_repository.dart';
 import 'repositories/sync_repository.dart';
+import 'sync/auto_sync.dart';
 
 final databaseProvider = Provider<AppDatabase>((ref) {
   final database = AppDatabase();
@@ -56,3 +57,13 @@ final settingsProvider = StreamProvider<StoreSettings>(
 final languageProvider = Provider<AppLanguage>(
   (ref) => ref.watch(settingsProvider).value?.language ?? Translator.language,
 );
+
+final autoSyncProvider = Provider.autoDispose<AutoSync>((ref) {
+  final service = AutoSync(
+    ref.watch(databaseProvider),
+    ref.watch(syncRepositoryProvider),
+    ref.watch(settingsRepositoryProvider),
+  )..start();
+  ref.onDispose(service.dispose);
+  return service;
+});

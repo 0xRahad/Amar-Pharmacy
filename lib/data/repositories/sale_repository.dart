@@ -18,30 +18,38 @@ class SaleRepository {
     return DateTime(now.year, now.month, now.day);
   }
 
-  Future<List<Batch>> _fefoBatches(int medicineId) async {
+  Future<Map<int, List<Batch>>> _fefoBatchMap(Iterable<int> medicineIds) async {
     final today = _today();
     final batches =
         await (_db.select(_db.batches)..where(
               (t) =>
-                  t.medicineId.equals(medicineId) &
+                  t.medicineId.isIn(medicineIds) &
                   (t.quantity.isBiggerThanValue(0) |
                       t.looseQuantity.isBiggerThanValue(0)),
             ))
             .get();
-    final usable = batches
-        .where((b) => b.expiryDate == null || !b.expiryDate!.isBefore(today))
-        .toList();
-    usable.sort((a, b) {
-      final left = a.expiryDate;
-      final right = b.expiryDate;
-      if (left == null && right == null) return a.id.compareTo(b.id);
-      if (left == null) return 1;
-      if (right == null) return -1;
-      final byDate = left.compareTo(right);
-      return byDate != 0 ? byDate : a.id.compareTo(b.id);
-    });
-    return usable;
+    final grouped = <int, List<Batch>>{};
+    for (final batch in batches) {
+      final expiry = batch.expiryDate;
+      if (expiry != null && expiry.isBefore(today)) continue;
+      grouped.putIfAbsent(batch.medicineId, () => []).add(batch);
+    }
+    for (final list in grouped.values) {
+      list.sort((a, b) {
+        final left = a.expiryDate;
+        final right = b.expiryDate;
+        if (left == null && right == null) return a.id.compareTo(b.id);
+        if (left == null) return 1;
+        if (right == null) return -1;
+        final byDate = left.compareTo(right);
+        return byDate != 0 ? byDate : a.id.compareTo(b.id);
+      });
+    }
+    return grouped;
   }
+
+  Future<List<Batch>> _fefoBatches(int medicineId) async =>
+      (await _fefoBatchMap([medicineId]))[medicineId] ?? const [];
 
   Future<List<SellableMedicine>> searchSellable(String query) async {
     final pattern = '%${query.trim()}%';
@@ -57,10 +65,11 @@ class SaleRepository {
               ..limit(30))
             .get();
 
+    final byMedicine = await _fefoBatchMap(medicines.map((m) => m.id));
     final results = <SellableMedicine>[];
     for (final medicine in medicines) {
-      final batches = await _fefoBatches(medicine.id);
-      if (batches.isEmpty) continue;
+      final batches = byMedicine[medicine.id];
+      if (batches == null || batches.isEmpty) continue;
       results.add(
         SellableMedicine(
           medicine: medicine,

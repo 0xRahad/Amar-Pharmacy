@@ -7,11 +7,8 @@ class AppSpacing {
   static const double lg = 16;
   static const double xl = 24;
   static const double xxl = 32;
-  static const double xxxl = 48;
 
   static const double cardPadding = 20;
-  static const double pagePadding = 28;
-  static const double sectionGap = 24;
   static const double sidebarWidth = 240;
   static const double radiusPill = 999;
   static const double topBarHeight = 72;

@@ -4319,6 +4319,26 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     'batches_expiry_idx',
     'CREATE INDEX batches_expiry_idx ON batches (expiry_date)',
   );
+  late final Index batchesMedicineIdx = Index(
+    'batches_medicine_idx',
+    'CREATE INDEX batches_medicine_idx ON batches (medicine_id)',
+  );
+  late final Index purchasesDateIdx = Index(
+    'purchases_date_idx',
+    'CREATE INDEX purchases_date_idx ON purchases (purchased_at)',
+  );
+  late final Index purchaseItemsPurchaseIdx = Index(
+    'purchase_items_purchase_idx',
+    'CREATE INDEX purchase_items_purchase_idx ON purchase_items (purchase_id)',
+  );
+  late final Index salesDateIdx = Index(
+    'sales_date_idx',
+    'CREATE INDEX sales_date_idx ON sales (sold_at)',
+  );
+  late final Index saleItemsSaleIdx = Index(
+    'sale_items_sale_idx',
+    'CREATE INDEX sale_items_sale_idx ON sale_items (sale_id)',
+  );
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -4335,6 +4355,11 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     appSettings,
     medicinesNameIdx,
     batchesExpiryIdx,
+    batchesMedicineIdx,
+    purchasesDateIdx,
+    purchaseItemsPurchaseIdx,
+    salesDateIdx,
+    saleItemsSaleIdx,
   ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([

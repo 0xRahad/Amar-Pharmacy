@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:intl/intl.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart' hide Text;
@@ -57,6 +59,7 @@ class _SalesScreenState extends ConsumerState<SalesScreen> {
   final _paid = TextEditingController();
   final List<_CartLine> _cart = [];
 
+  Timer? _debounce;
   String _query = '';
   int _filter = 0;
   Party? _customer;
@@ -73,6 +76,7 @@ class _SalesScreenState extends ConsumerState<SalesScreen> {
 
   @override
   void dispose() {
+    _debounce?.cancel();
     _search.dispose();
     _discount.dispose();
     _paid.dispose();
@@ -287,7 +291,13 @@ class _SalesScreenState extends ConsumerState<SalesScreen> {
             controller: _search,
             hintText: AppStrings.searchMedicine,
             bordered: true,
-            onChanged: (value) => setState(() => _query = value.trim()),
+            onChanged: (value) {
+              _debounce?.cancel();
+              _debounce = Timer(
+                const Duration(milliseconds: 250),
+                () => setState(() => _query = value.trim()),
+              );
+            },
           ),
           const SizedBox(height: AppSpacing.md),
           Align(

@@ -20,6 +20,7 @@ class Medicines extends Table {
 
 @DataClassName('Batch')
 @TableIndex(name: 'batches_expiry_idx', columns: {#expiryDate})
+@TableIndex(name: 'batches_medicine_idx', columns: {#medicineId})
 class Batches extends Table {
   IntColumn get id => integer().autoIncrement()();
   IntColumn get medicineId =>
@@ -58,6 +59,7 @@ class Parties extends Table {
 }
 
 @DataClassName('Purchase')
+@TableIndex(name: 'purchases_date_idx', columns: {#purchasedAt})
 class Purchases extends Table {
   IntColumn get id => integer().autoIncrement()();
   IntColumn get partyId => integer().nullable().references(Parties, #id)();
@@ -70,6 +72,7 @@ class Purchases extends Table {
 }
 
 @DataClassName('PurchaseItem')
+@TableIndex(name: 'purchase_items_purchase_idx', columns: {#purchaseId})
 class PurchaseItems extends Table {
   IntColumn get id => integer().autoIncrement()();
   IntColumn get purchaseId =>
@@ -81,6 +84,7 @@ class PurchaseItems extends Table {
 }
 
 @DataClassName('Sale')
+@TableIndex(name: 'sales_date_idx', columns: {#soldAt})
 class Sales extends Table {
   IntColumn get id => integer().autoIncrement()();
   IntColumn get partyId => integer().nullable().references(Parties, #id)();
@@ -95,6 +99,7 @@ class Sales extends Table {
 }
 
 @DataClassName('SaleItem')
+@TableIndex(name: 'sale_items_sale_idx', columns: {#saleId})
 class SaleItems extends Table {
   IntColumn get id => integer().autoIncrement()();
   IntColumn get saleId =>

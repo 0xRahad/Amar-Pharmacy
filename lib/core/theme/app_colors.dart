@@ -10,7 +10,6 @@ class AppColors {
 
   static const Color forest = Color(0xFF0A362C);
   static const Color pine = Color(0xFF1B4D42);
-  static const Color pineDark = Color(0xFF143A32);
 
   static const Color emerald = Color(0xFF10B981);
   static const Color emeraldTrack = Color(0xFFD1FAE5);
