@@ -124,7 +124,6 @@ class AppStrings {
   static const String close = 'Close';
   static const String home = 'Home';
   static const String medicines = 'Medicines';
-  static const String parties = 'Parties';
   static const String searchMedicine =
       'Search medicine by name, generic or batch...';
   static const String newSale = 'New Sale';
@@ -176,7 +175,6 @@ class AppStrings {
   static const String invalidNumber = 'Enter a valid number';
   static const String duplicateBatch = 'Batch numbers must be unique';
   static const String saveFailed = 'Could not save. Please try again.';
-  static const String comingSoon = 'Coming soon';
   static const String noMedicines =
       'No medicines found. Add your first medicine.';
   static const String back = 'Back';

@@ -5,7 +5,6 @@ import '../../../core/strings/app_strings.dart';
 import '../../../shared/layouts/desktop_shell.dart';
 import '../../../shared/widgets/app_sidebar.dart';
 import '../../../shared/widgets/app_top_bar.dart';
-import '../../../shared/widgets/empty_view.dart';
 import '../../medicines/providers/medicine_provider.dart';
 import '../../medicines/screens/medicines_screen.dart';
 import '../../purchases/screens/purchases_screen.dart';
@@ -52,11 +51,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       icon: Icons.inventory_2_outlined,
     ),
     SidebarItem(
-      id: 'parties',
-      label: AppStrings.parties,
-      icon: Icons.groups_outlined,
-    ),
-    SidebarItem(
       id: _reportsId,
       label: AppStrings.reports,
       icon: Icons.bar_chart_rounded,
@@ -95,8 +89,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       _purchasesId => const PurchasesScreen(),
       _salesId => const SalesScreen(),
       _reportsId => const ReportsScreen(),
-      _settingsId => const SettingsScreen(),
-      _ => const EmptyView(message: AppStrings.comingSoon),
+      _ => const SettingsScreen(),
     };
   }
 

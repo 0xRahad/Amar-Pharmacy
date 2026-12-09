@@ -12,6 +12,9 @@ import '../../../shared/widgets/fade_slide_in.dart';
 import '../../../shared/widgets/primary_button.dart';
 import '../providers/auth_provider.dart';
 import '../../../shared/widgets/app_text.dart';
+import '../../../core/localization/translator.dart';
+import '../../../data/providers.dart';
+import '../../../shared/widgets/app_segmented_toggle.dart';
 
 class SignInScreen extends ConsumerStatefulWidget {
   const SignInScreen({super.key});
@@ -119,130 +122,150 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
 
     return Scaffold(
       backgroundColor: AppColors.canvas,
-      body: Align(
-        alignment: const Alignment(0, -0.35),
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(AppSpacing.xl),
-          child: FadeSlideIn(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                ClipRect(
-                  child: Align(
-                    alignment: Alignment.center,
-                    heightFactor: _logoVisibleHeight,
-                    child: Image.asset(
-                      AppAssets.logo,
-                      width: _logoSize,
-                      height: _logoSize,
-                      filterQuality: FilterQuality.medium,
-                    ),
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.sm),
-                Text(
-                  AppStrings.appSubtitle,
-                  style: textTheme.titleMedium?.copyWith(
-                    color: AppColors.textSecondary,
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.xxl),
-                SizedBox(
-                  width: _formWidth,
-                  child: AutofillGroup(
-                    child: Form(
-                      key: _formKey,
-                      child: Column(
-                        children: [
-                          AppTextField(
-                            controller: _email,
-                            label: AppStrings.email,
-                            icon: Icons.mail_outline_rounded,
-                            keyboardType: TextInputType.emailAddress,
-                            textInputAction: TextInputAction.next,
-                            autofillHints: const [AutofillHints.email],
-                            validator: _validateEmail,
-                            enabled: !_loading,
-                          ),
-                          const SizedBox(height: AppSpacing.lg),
-                          AppTextField(
-                            controller: _password,
-                            label: AppStrings.password,
-                            icon: Icons.lock_outline_rounded,
-                            obscure: true,
-                            textInputAction: TextInputAction.done,
-                            autofillHints: [
-                              _signUpMode
-                                  ? AutofillHints.newPassword
-                                  : AutofillHints.password,
-                            ],
-                            validator: _validatePassword,
-                            onSubmitted: (_) => _submit(),
-                            enabled: !_loading,
-                          ),
-                          AnimatedSize(
-                            duration: AppMotion.fast,
-                            curve: AppMotion.emphasized,
-                            child: _message == null
-                                ? const SizedBox(width: double.infinity)
-                                : Padding(
-                                    padding: const EdgeInsets.only(
-                                      top: AppSpacing.md,
-                                    ),
-                                    child: Text(
-                                      _message!,
-                                      textAlign: TextAlign.center,
-                                      style: textTheme.bodySmall?.copyWith(
-                                        color: _isError
-                                            ? AppColors.error
-                                            : AppColors.success,
-                                      ),
-                                    ),
-                                  ),
-                          ),
-                          const SizedBox(height: AppSpacing.xl),
-                          PrimaryButton(
-                            label: _signUpMode
-                                ? AppStrings.createAccount
-                                : AppStrings.signIn,
-                            isLoading: _loading,
-                            onPressed: _submit,
-                          ),
-                          const SizedBox(height: AppSpacing.lg),
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Text(
-                                _signUpMode
-                                    ? AppStrings.haveAccount
-                                    : AppStrings.noAccount,
-                                style: textTheme.bodySmall?.copyWith(
-                                  color: AppColors.textSecondary,
-                                ),
-                              ),
-                              TextButton(
-                                onPressed: _loading ? null : _toggleMode,
-                                style: TextButton.styleFrom(
-                                  foregroundColor: AppColors.forest,
-                                  textStyle: textTheme.labelLarge,
-                                ),
-                                child: Text(
-                                  _signUpMode
-                                      ? AppStrings.signIn
-                                      : AppStrings.signUp,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ],
+      body: Stack(
+        children: [
+          Align(
+            alignment: const Alignment(0, -0.35),
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.all(AppSpacing.xl),
+              child: FadeSlideIn(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    ClipRect(
+                      child: Align(
+                        alignment: Alignment.center,
+                        heightFactor: _logoVisibleHeight,
+                        child: Image.asset(
+                          AppAssets.logo,
+                          width: _logoSize,
+                          height: _logoSize,
+                          filterQuality: FilterQuality.medium,
+                        ),
                       ),
                     ),
-                  ),
+                    const SizedBox(height: AppSpacing.sm),
+                    Text(
+                      AppStrings.appSubtitle,
+                      style: textTheme.titleMedium?.copyWith(
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.xxl),
+                    SizedBox(
+                      width: _formWidth,
+                      child: AutofillGroup(
+                        child: Form(
+                          key: _formKey,
+                          child: Column(
+                            children: [
+                              AppTextField(
+                                controller: _email,
+                                label: AppStrings.email,
+                                icon: Icons.mail_outline_rounded,
+                                keyboardType: TextInputType.emailAddress,
+                                textInputAction: TextInputAction.next,
+                                autofillHints: const [AutofillHints.email],
+                                validator: _validateEmail,
+                                enabled: !_loading,
+                              ),
+                              const SizedBox(height: AppSpacing.lg),
+                              AppTextField(
+                                controller: _password,
+                                label: AppStrings.password,
+                                icon: Icons.lock_outline_rounded,
+                                obscure: true,
+                                textInputAction: TextInputAction.done,
+                                autofillHints: [
+                                  _signUpMode
+                                      ? AutofillHints.newPassword
+                                      : AutofillHints.password,
+                                ],
+                                validator: _validatePassword,
+                                onSubmitted: (_) => _submit(),
+                                enabled: !_loading,
+                              ),
+                              AnimatedSize(
+                                duration: AppMotion.fast,
+                                curve: AppMotion.emphasized,
+                                child: _message == null
+                                    ? const SizedBox(width: double.infinity)
+                                    : Padding(
+                                        padding: const EdgeInsets.only(
+                                          top: AppSpacing.md,
+                                        ),
+                                        child: Text(
+                                          _message!,
+                                          textAlign: TextAlign.center,
+                                          style: textTheme.bodySmall?.copyWith(
+                                            color: _isError
+                                                ? AppColors.error
+                                                : AppColors.success,
+                                          ),
+                                        ),
+                                      ),
+                              ),
+                              const SizedBox(height: AppSpacing.xl),
+                              PrimaryButton(
+                                label: _signUpMode
+                                    ? AppStrings.createAccount
+                                    : AppStrings.signIn,
+                                isLoading: _loading,
+                                onPressed: _submit,
+                              ),
+                              const SizedBox(height: AppSpacing.lg),
+                              Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Text(
+                                    _signUpMode
+                                        ? AppStrings.haveAccount
+                                        : AppStrings.noAccount,
+                                    style: textTheme.bodySmall?.copyWith(
+                                      color: AppColors.textSecondary,
+                                    ),
+                                  ),
+                                  TextButton(
+                                    onPressed: _loading ? null : _toggleMode,
+                                    style: TextButton.styleFrom(
+                                      foregroundColor: AppColors.forest,
+                                      textStyle: textTheme.labelLarge,
+                                    ),
+                                    child: Text(
+                                      _signUpMode
+                                          ? AppStrings.signIn
+                                          : AppStrings.signUp,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
-              ],
+              ),
             ),
           ),
-        ),
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: AppSpacing.xl,
+            child: Center(
+              child: AppSegmentedToggle(
+                options: [for (final l in AppLanguage.values) l.label],
+                selectedIndex: AppLanguage.values.indexOf(
+                  ref.watch(languageProvider),
+                ),
+                onChanged: (index) => ref
+                    .read(settingsRepositoryProvider)
+                    .setLanguage(AppLanguage.values[index]),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
