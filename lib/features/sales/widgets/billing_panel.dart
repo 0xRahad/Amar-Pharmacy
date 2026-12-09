@@ -16,6 +16,9 @@ import '../../../shared/widgets/app_text.dart';
 class BillingPanel extends StatelessWidget {
   const BillingPanel({
     super.key,
+    required this.cart,
+    required this.hasItems,
+    required this.onClear,
     required this.customers,
     required this.customer,
     required this.onCustomerChanged,
@@ -27,9 +30,13 @@ class BillingPanel extends StatelessWidget {
     required this.due,
     required this.onSave,
     this.error,
+    this.success,
     this.saving = false,
   });
 
+  final Widget cart;
+  final bool hasItems;
+  final VoidCallback onClear;
   final List<Party> customers;
   final Party? customer;
   final ValueChanged<Party?> onCustomerChanged;
@@ -41,6 +48,7 @@ class BillingPanel extends StatelessWidget {
   final int due;
   final VoidCallback onSave;
   final String? error;
+  final String? success;
   final bool saving;
 
   @override
@@ -49,28 +57,32 @@ class BillingPanel extends StatelessWidget {
     final decimal = [FilteringTextInputFormatter.allow(RegExp(r'[0-9.]'))];
     const money = TextInputType.numberWithOptions(decimal: true);
     final names = [AppStrings.walkIn, ...customers.map((c) => c.name)];
-
-    Widget line(String label, String value, {bool strong = false}) => Row(
-      children: [
-        Expanded(
-          child: Text(
-            label,
-            style: strong ? textTheme.titleSmall : textTheme.bodyMedium,
-          ),
-        ),
-        Text(
-          value,
-          style: strong ? textTheme.titleMedium : textTheme.bodyMedium,
-        ),
-      ],
-    );
+    final message = error ?? success;
 
     return AppCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(AppStrings.billing, style: textTheme.titleMedium),
-          const SizedBox(height: AppSpacing.lg),
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  AppStrings.currentBill,
+                  style: textTheme.titleMedium,
+                ),
+              ),
+              if (hasItems)
+                TextButton(
+                  onPressed: saving ? null : onClear,
+                  style: TextButton.styleFrom(
+                    foregroundColor: AppColors.error,
+                    minimumSize: const Size(0, 36),
+                  ),
+                  child: const Text(AppStrings.clearAll),
+                ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.md),
           Row(
             children: [
               Expanded(
@@ -93,37 +105,59 @@ class BillingPanel extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: AppSpacing.xl),
-          line(AppStrings.subtotal, Money.edit(subtotal)),
           const SizedBox(height: AppSpacing.md),
-          AppTextField(
-            controller: discount,
-            label: AppStrings.discount,
-            keyboardType: money,
-            inputFormatters: decimal,
-            enabled: !saving,
-          ),
-          const SizedBox(height: AppSpacing.lg),
-          line(AppStrings.grandTotal, Money.edit(total), strong: true),
-          const SizedBox(height: AppSpacing.lg),
-          AppTextField(
-            controller: paid,
-            label: AppStrings.paidAmount,
-            keyboardType: money,
-            inputFormatters: decimal,
-            enabled: !saving,
+          Expanded(child: cart),
+          const Divider(height: AppSpacing.xl),
+          Row(
+            children: [
+              Expanded(
+                child: AppTextField(
+                  controller: discount,
+                  label: AppStrings.discount,
+                  keyboardType: money,
+                  inputFormatters: decimal,
+                  enabled: !saving,
+                ),
+              ),
+              const SizedBox(width: AppSpacing.md),
+              Expanded(
+                child: AppTextField(
+                  controller: paid,
+                  label: AppStrings.paidAmount,
+                  keyboardType: money,
+                  inputFormatters: decimal,
+                  enabled: !saving,
+                ),
+              ),
+            ],
           ),
           const SizedBox(height: AppSpacing.md),
-          line(AppStrings.dueAmount, Money.edit(due), strong: true),
-          const Spacer(),
-          if (error != null)
+          _line(textTheme, AppStrings.subtotal, Money.format(subtotal)),
+          const SizedBox(height: AppSpacing.xs),
+          _line(
+            textTheme,
+            AppStrings.dueAmount,
+            Money.format(due),
+            color: due > 0 ? AppColors.error : null,
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          _line(
+            textTheme,
+            AppStrings.grandTotal,
+            Money.format(total),
+            strong: true,
+          ),
+          if (message != null)
             Padding(
-              padding: const EdgeInsets.only(bottom: AppSpacing.md),
+              padding: const EdgeInsets.only(top: AppSpacing.sm),
               child: Text(
-                error!,
-                style: textTheme.bodySmall?.copyWith(color: AppColors.error),
+                message,
+                style: textTheme.bodySmall?.copyWith(
+                  color: error != null ? AppColors.error : AppColors.success,
+                ),
               ),
             ),
+          const SizedBox(height: AppSpacing.md),
           PrimaryButton(
             label: AppStrings.completeSale,
             isLoading: saving,
@@ -134,4 +168,27 @@ class BillingPanel extends StatelessWidget {
       ),
     );
   }
+
+  Widget _line(
+    TextTheme textTheme,
+    String label,
+    String value, {
+    bool strong = false,
+    Color? color,
+  }) => Row(
+    children: [
+      Expanded(
+        child: Text(
+          label,
+          style: strong ? textTheme.titleSmall : textTheme.bodyMedium,
+        ),
+      ),
+      Text(
+        value,
+        style: (strong ? textTheme.titleLarge : textTheme.bodyMedium)?.copyWith(
+          color: color,
+        ),
+      ),
+    ],
+  );
 }
