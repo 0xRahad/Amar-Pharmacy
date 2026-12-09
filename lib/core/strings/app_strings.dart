@@ -43,6 +43,13 @@ class AppStrings {
   static const String dues = 'Dues';
   static const String youReceive = 'To receive';
   static const String youPay = 'To pay';
+  static const String stockAlerts = 'Stock alerts';
+  static const String lowStockLevel = 'Low stock level (units)';
+  static const String expiryWarningDays = 'Expiry warning (days)';
+  static const String account = 'Account';
+  static const String signedInAs = 'Signed in as';
+  static const String signOutMessage = 'Sign out of this device?';
+  static const String saved = 'Saved';
   static const String billing = 'Billing';
   static const String cart = 'Cart';
   static const String cartEmpty = 'Search and tap a medicine to add it';

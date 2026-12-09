@@ -11,6 +11,7 @@ import '../../medicines/screens/medicines_screen.dart';
 import '../../purchases/screens/purchases_screen.dart';
 import '../../reports/screens/reports_screen.dart';
 import '../../sales/screens/sales_screen.dart';
+import '../../settings/screens/settings_screen.dart';
 import '../providers/dashboard_provider.dart';
 import 'dashboard_view.dart';
 
@@ -27,6 +28,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   static const String _purchasesId = 'purchases';
   static const String _salesId = 'sales';
   static const String _reportsId = 'reports';
+  static const String _settingsId = 'settings';
 
   static const List<SidebarItem> _items = [
     SidebarItem(
@@ -63,7 +65,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
   static const List<SidebarItem> _bottomItems = [
     SidebarItem(
-      id: 'settings',
+      id: _settingsId,
       label: AppStrings.settings,
       icon: Icons.settings_outlined,
     ),
@@ -91,6 +93,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       _purchasesId => const PurchasesScreen(),
       _salesId => const SalesScreen(),
       _reportsId => const ReportsScreen(),
+      _settingsId => const SettingsScreen(),
       _ => const EmptyView(message: AppStrings.comingSoon),
     };
   }

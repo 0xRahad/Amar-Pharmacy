@@ -37,6 +37,15 @@ class Batches extends Table {
   ];
 }
 
+@DataClassName('SettingEntry')
+class AppSettings extends Table {
+  TextColumn get key => text()();
+  TextColumn get value => text()();
+
+  @override
+  Set<Column> get primaryKey => {key};
+}
+
 @DataClassName('Party')
 class Parties extends Table {
   IntColumn get id => integer().autoIncrement()();

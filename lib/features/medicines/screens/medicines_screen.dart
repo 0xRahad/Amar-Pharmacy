@@ -1,7 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../core/constants/app_constants.dart';
+import '../../../data/repositories/settings_repository.dart';
 import '../../../core/strings/app_strings.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_motion.dart';
@@ -78,7 +78,10 @@ class _MedicinesScreenState extends ConsumerState<MedicinesScreen> {
     if (stock <= 0) {
       return (label: AppStrings.outOfStock, tone: StatusBadgeTone.error);
     }
-    if (stock <= AppConstants.lowStockThreshold) {
+    final threshold =
+        ref.watch(settingsProvider).value?.lowStockThreshold ??
+        const StoreSettings().lowStockThreshold;
+    if (stock <= threshold) {
       return (label: AppStrings.lowStock, tone: StatusBadgeTone.warning);
     }
     return (label: AppStrings.inStock, tone: StatusBadgeTone.success);

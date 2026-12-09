@@ -1,13 +1,14 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../core/constants/app_constants.dart';
 import '../../../core/strings/app_strings.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/utils/app_format.dart';
 import '../../../core/utils/money.dart';
 import '../../../data/local/app_database.dart';
 import '../../../data/models/report_models.dart';
+import '../../../data/providers.dart';
+import '../../../data/repositories/settings_repository.dart';
 import '../../../shared/widgets/app_data_table.dart';
 import '../../../shared/widgets/app_segmented_toggle.dart';
 import '../../../shared/widgets/empty_view.dart';
@@ -157,6 +158,10 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
     );
   }
 
+  int get _lowStock =>
+      ref.watch(settingsProvider).value?.lowStockThreshold ??
+      const StoreSettings().lowStockThreshold;
+
   Widget _report() {
     return switch (_tab) {
       0 => _async(
@@ -219,7 +224,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
         row: (StockItem item) {
           final (label, tone) = item.stock <= 0
               ? (AppStrings.outOfStock, StatusBadgeTone.error)
-              : item.stock <= AppConstants.lowStockThreshold
+              : item.stock <= _lowStock
               ? (AppStrings.lowStock, StatusBadgeTone.warning)
               : (AppStrings.inStock, StatusBadgeTone.success);
           return AppTableRowData(

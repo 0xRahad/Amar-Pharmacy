@@ -17,6 +17,7 @@ part 'app_database.g.dart';
     Sales,
     SaleItems,
     Payments,
+    AppSettings,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -24,7 +25,7 @@ class AppDatabase extends _$AppDatabase {
     : super(executor ?? driftDatabase(name: 'amar_pharmacy'));
 
   @override
-  int get schemaVersion => 4;
+  int get schemaVersion => 5;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -55,6 +56,9 @@ class AppDatabase extends _$AppDatabase {
       if (from < 4) {
         await migrator.addColumn(sales, sales.paidAmount);
         await migrator.addColumn(saleItems, saleItems.isLoose);
+      }
+      if (from < 5) {
+        await migrator.createTable(appSettings);
       }
     },
     beforeOpen: (details) async {

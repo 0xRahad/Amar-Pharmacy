@@ -24,9 +24,8 @@ final reportPurchasesProvider = FutureProvider.autoDispose
     });
 
 final reportStockProvider = FutureProvider.autoDispose<List<StockItem>>(
-  (ref) => ref
-      .watch(reportRepositoryProvider)
-      .lowStock(threshold: null, byName: true),
+  (ref) =>
+      ref.watch(reportRepositoryProvider).lowStock(all: true, byName: true),
 );
 
 final reportExpiryProvider = FutureProvider.autoDispose<List<ExpiringBatch>>(

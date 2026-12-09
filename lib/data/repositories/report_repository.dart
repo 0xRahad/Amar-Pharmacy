@@ -1,14 +1,15 @@
 import 'package:drift/drift.dart' hide Batch;
 
-import '../../core/constants/app_constants.dart';
 import '../local/app_database.dart';
 import '../models/purchase_models.dart';
 import '../models/report_models.dart';
+import 'settings_repository.dart';
 
 class ReportRepository {
-  ReportRepository(this._db);
+  ReportRepository(this._db) : _settings = SettingsRepository(_db);
 
   final AppDatabase _db;
+  final SettingsRepository _settings;
 
   DateTime _day(DateTime date) => DateTime(date.year, date.month, date.day);
 
@@ -74,10 +75,8 @@ class ReportRepository {
     return row.read(total) ?? 0;
   }
 
-  Future<List<ExpiringBatch>> expiring({
-    int days = AppConstants.expiryWarningDays,
-    int? limit,
-  }) async {
+  Future<List<ExpiringBatch>> expiring({int? limit}) async {
+    final days = (await _settings.load()).expiryWarningDays;
     final until = _day(DateTime.now()).add(Duration(days: days));
     final query =
         _db.select(_db.batches).join([
@@ -107,13 +106,13 @@ class ReportRepository {
   }
 
   Future<List<StockItem>> lowStock({
-    int? threshold = AppConstants.lowStockThreshold,
+    bool all = false,
     int? limit,
     bool byName = false,
   }) async {
+    final threshold = (await _settings.load()).lowStockThreshold;
     final stock = _db.batches.quantity.sum();
     final value = (_db.batches.quantity * _db.batches.purchasePrice).sum();
-    final limitValue = threshold;
     final query =
         _db.select(_db.medicines).join([
             leftOuterJoin(
@@ -124,9 +123,9 @@ class ReportRepository {
           ..addColumns([stock, value])
           ..groupBy(
             [_db.medicines.id],
-            having: limitValue == null
+            having: all
                 ? null
-                : stock.isSmallerOrEqualValue(limitValue) | stock.isNull(),
+                : stock.isSmallerOrEqualValue(threshold) | stock.isNull(),
           )
           ..orderBy([
             if (!byName) OrderingTerm.asc(stock),
