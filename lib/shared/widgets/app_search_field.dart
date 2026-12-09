@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_spacing.dart';
+import '../../core/localization/translator.dart';
 
 class AppSearchField extends StatelessWidget {
   const AppSearchField({
@@ -34,7 +35,7 @@ class AppSearchField extends StatelessWidget {
       cursorColor: AppColors.forest,
       style: textTheme.bodyMedium?.copyWith(color: AppColors.textPrimary),
       decoration: InputDecoration(
-        hintText: hintText,
+        hintText: tr(hintText),
         hintStyle: textTheme.bodyMedium?.copyWith(
           color: AppColors.textSecondary,
         ),

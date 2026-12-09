@@ -1,6 +1,6 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide Text;
 
 import '../../../core/constants/medicine_options.dart';
 import '../../../core/strings/app_strings.dart';
@@ -21,6 +21,8 @@ import '../../../shared/widgets/icon_action_button.dart';
 import '../../../shared/widgets/loading_view.dart';
 import '../providers/sale_provider.dart';
 import '../widgets/billing_panel.dart';
+import '../../../shared/widgets/app_text.dart';
+import '../../../core/localization/translator.dart';
 
 class _CartLine {
   _CartLine(this.item, VoidCallback onChanged)
@@ -137,7 +139,7 @@ class _SalesScreenState extends ConsumerState<SalesScreen> {
     final number = int.tryParse(value?.trim() ?? '');
     if (number == null || number <= 0) return AppStrings.invalidNumber;
     if (number > line.available) {
-      return AppStrings.maxStock.replaceFirst('%s', '${line.available}');
+      return tr(AppStrings.maxStock).replaceFirst('%s', '${line.available}');
     }
     return null;
   }
@@ -195,7 +197,8 @@ class _SalesScreenState extends ConsumerState<SalesScreen> {
       if (mounted) {
         setState(() {
           _saving = false;
-          _error = AppStrings.notEnoughStock.replaceFirst('%s', e.medicineName);
+          _error = tr(AppStrings.notEnoughStock)
+              .replaceFirst('%s', e.medicineName);
         });
       }
     } catch (_) {
@@ -332,7 +335,7 @@ class _SalesScreenState extends ConsumerState<SalesScreen> {
                     overflow: TextOverflow.ellipsis,
                   ),
                   Text(
-                    '${AppStrings.stock}: ${StockUnits.format(unit: medicine.unit, quantity: item.quantity, loose: item.loose, perUnit: medicine.piecesPerUnit)}',
+                    '${tr(AppStrings.stock)}: ${StockUnits.format(unit: medicine.unit, quantity: item.quantity, loose: item.loose, perUnit: medicine.piecesPerUnit)}',
                     style: textTheme.bodySmall,
                   ),
                 ],

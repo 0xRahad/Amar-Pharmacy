@@ -1,5 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide Text;
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/constants/app_assets.dart';
@@ -11,6 +11,7 @@ import '../../../shared/widgets/app_text_field.dart';
 import '../../../shared/widgets/fade_slide_in.dart';
 import '../../../shared/widgets/primary_button.dart';
 import '../providers/auth_provider.dart';
+import '../../../shared/widgets/app_text.dart';
 
 class SignInScreen extends ConsumerStatefulWidget {
   const SignInScreen({super.key});

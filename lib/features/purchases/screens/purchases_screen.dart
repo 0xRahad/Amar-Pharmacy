@@ -1,5 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide Text;
 
 import '../../../core/strings/app_strings.dart';
 import '../../../core/theme/app_motion.dart';
@@ -16,6 +16,8 @@ import '../../../shared/widgets/primary_button.dart';
 import '../../../shared/widgets/status_badge.dart';
 import '../providers/purchase_provider.dart';
 import 'purchase_form_screen.dart';
+import '../../../shared/widgets/app_text.dart';
+import '../../../core/localization/translator.dart';
 
 class PurchasesScreen extends ConsumerStatefulWidget {
   const PurchasesScreen({super.key});
@@ -43,10 +45,8 @@ class _PurchasesScreenState extends ConsumerState<PurchasesScreen> {
     final confirmed = await showConfirmDialog(
       context,
       title: AppStrings.markPaid,
-      message: AppStrings.markPaidMessage.replaceFirst(
-        '%s',
-        Money.edit(summary.due),
-      ),
+      message: tr(AppStrings.markPaidMessage)
+          .replaceFirst('%s', Money.edit(summary.due)),
       confirmLabel: AppStrings.markPaid,
       danger: false,
     );

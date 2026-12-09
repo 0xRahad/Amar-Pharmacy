@@ -1,6 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide Text;
 
 import '../../../core/strings/app_strings.dart';
 import '../../../core/theme/app_colors.dart';
@@ -15,6 +15,8 @@ import '../../../shared/widgets/sales_chart.dart';
 import '../../../shared/widgets/stat_card.dart';
 import '../../../shared/widgets/status_badge.dart';
 import '../providers/dashboard_provider.dart';
+import '../../../shared/widgets/app_text.dart';
+import '../../../core/localization/translator.dart';
 
 class DashboardView extends ConsumerStatefulWidget {
   const DashboardView({super.key, required this.onViewAll});
@@ -87,10 +89,10 @@ class _DashboardViewState extends ConsumerState<DashboardView> {
     return AlertListItem(
       title: batch.medicineName,
       subtitle:
-          '${AppStrings.batchLabel.replaceFirst('%s', batch.batchNumber)} · ${batch.quantity} ${batch.unit}',
+          '${tr(AppStrings.batchLabel).replaceFirst('%s', batch.batchNumber)} · ${batch.quantity} ${tr(batch.unit)}',
       badge: expired
           ? AppStrings.expired
-          : AppStrings.daysLeft.replaceFirst('%s', '${days + 1}'),
+          : tr(AppStrings.daysLeft).replaceFirst('%s', '${days + 1}'),
       tone: expired || days <= _soonDays
           ? StatusBadgeTone.error
           : days <= _warningDays
@@ -102,8 +104,8 @@ class _DashboardViewState extends ConsumerState<DashboardView> {
   AlertListItem _lowStockItem(StockItem item) {
     return AlertListItem(
       title: item.medicineName,
-      subtitle: item.unit,
-      badge: AppStrings.unitsLeft.replaceFirst('%s', '${item.stock}'),
+      subtitle: tr(item.unit),
+      badge: tr(AppStrings.unitsLeft).replaceFirst('%s', '${item.stock}'),
       tone: item.stock <= 0 ? StatusBadgeTone.error : StatusBadgeTone.warning,
     );
   }

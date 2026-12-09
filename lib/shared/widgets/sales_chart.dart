@@ -1,12 +1,13 @@
 import 'dart:math' as math;
 
 import 'package:intl/intl.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide Text;
 
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_motion.dart';
 import '../../core/theme/app_spacing.dart';
 import 'app_card.dart';
+import 'app_text.dart';
 
 class ChartBarData {
   const ChartBarData({required this.label, required this.value});

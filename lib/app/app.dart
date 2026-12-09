@@ -5,6 +5,7 @@ import '../core/constants/app_constants.dart';
 import '../core/theme/app_motion.dart';
 import '../core/theme/app_spacing.dart';
 import '../core/theme/app_theme.dart';
+import '../data/providers.dart';
 import '../features/auth/providers/auth_provider.dart';
 import '../features/auth/screens/sign_in_screen.dart';
 import '../features/home/screens/home_screen.dart';
@@ -24,6 +25,7 @@ class _AmarPharmacyAppState extends ConsumerState<AmarPharmacyApp> {
 
   @override
   Widget build(BuildContext context) {
+    final language = ref.watch(languageProvider);
     final inShell = _initialized && ref.watch(authUserProvider).value != null;
 
     return MaterialApp(
@@ -44,7 +46,7 @@ class _AmarPharmacyAppState extends ConsumerState<AmarPharmacyApp> {
             top: 0,
             left: inShell ? AppSpacing.sidebarWidth : 0,
             right: 0,
-            child: const AppTitleBar(),
+            child: AppTitleBar(key: ValueKey(language)),
           ),
         ],
       ),
@@ -69,8 +71,10 @@ class _AmarPharmacyAppState extends ConsumerState<AmarPharmacyApp> {
       return const Scaffold(key: ValueKey('loading'), body: SizedBox.shrink());
     }
     if (user.value == null) {
-      return const SignInScreen(key: ValueKey('sign-in'));
+      return SignInScreen(
+        key: ValueKey('sign-in-${ref.read(languageProvider).code}'),
+      );
     }
-    return const HomeScreen(key: ValueKey('home'));
+    return HomeScreen(key: ValueKey('home-${ref.read(languageProvider).code}'));
   }
 }

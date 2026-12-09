@@ -1,4 +1,4 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide Text;
 
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_spacing.dart';
@@ -6,6 +6,8 @@ import '../../core/theme/app_typography.dart';
 import 'app_card.dart';
 import 'icon_action_button.dart';
 import 'status_badge.dart';
+import 'app_text.dart';
+import '../../core/localization/translator.dart';
 
 class AppTableColumn {
   const AppTableColumn({required this.label, this.flex = 1});
@@ -98,7 +100,7 @@ class AppDataTable extends StatelessWidget {
                   (column) => Expanded(
                     flex: column.flex,
                     child: Text(
-                      column.label.toUpperCase(),
+                      tr(column.label).toUpperCase(),
                       style: AppTypography.tableHeader,
                     ),
                   ),

@@ -1,6 +1,6 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide Text;
 
 import '../../../core/constants/medicine_options.dart';
 import '../../../core/strings/app_strings.dart';
@@ -17,6 +17,8 @@ import '../../../shared/widgets/app_date_picker.dart';
 import '../../../shared/widgets/confirm_dialog.dart';
 import '../../../shared/widgets/icon_action_button.dart';
 import '../../../shared/widgets/primary_button.dart';
+import '../../../shared/widgets/app_text.dart';
+import '../../../core/localization/translator.dart';
 
 class _BatchFields {
   _BatchFields({
@@ -100,7 +102,7 @@ class _MedicineFormScreenState extends ConsumerState<MedicineFormScreen> {
     _tabletsPerStrip = TextEditingController(
       text: medicine?.unit == MedicineOptions.strip && perUnit != null
           ? '$perUnit'
-          : '${MedicineOptions.defaultTabletsPerStrip}',
+          : '${ref.read(settingsProvider).value?.defaultTabletsPerStrip ?? MedicineOptions.defaultTabletsPerStrip}',
     );
     _piecesPerBox = TextEditingController(
       text: medicine?.unit == MedicineOptions.box && perUnit != null
@@ -236,7 +238,7 @@ class _MedicineFormScreenState extends ConsumerState<MedicineFormScreen> {
       final merge = await showConfirmDialog(
         context,
         title: AppStrings.mergeBatchTitle,
-        message: AppStrings.mergeBatchMessage
+        message: tr(AppStrings.mergeBatchMessage)
             .replaceFirst('%s', existing.number.text.trim())
             .replaceFirst('%s', '$added'),
         confirmLabel: AppStrings.addQuantity,
@@ -579,7 +581,7 @@ class _MedicineFormScreenState extends ConsumerState<MedicineFormScreen> {
             controller: batch.quantity,
             label: _unit == null
                 ? AppStrings.quantity
-                : '${AppStrings.quantity} ($_unit)',
+                : '${tr(AppStrings.quantity)} (${tr(_unit!)})',
             keyboardType: TextInputType.number,
             inputFormatters: [FilteringTextInputFormatter.digitsOnly],
             validator: _nonNegativeInt,

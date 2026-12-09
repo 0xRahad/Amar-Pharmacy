@@ -1,7 +1,9 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide Text;
 
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_spacing.dart';
+import 'app_text.dart';
+import '../../core/localization/translator.dart';
 
 class AppDropdownField extends StatelessWidget {
   const AppDropdownField({
@@ -59,7 +61,7 @@ class AppDropdownField extends StatelessWidget {
         for (final item in items)
           DropdownMenuEntry<String>(
             value: item,
-            label: item,
+            label: tr(item),
             style: ButtonStyle(
               mouseCursor: const WidgetStatePropertyAll(
                 SystemMouseCursors.click,

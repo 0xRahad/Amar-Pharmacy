@@ -1,7 +1,8 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide Text;
 
 import '../../core/strings/app_strings.dart';
 import '../../core/theme/app_colors.dart';
+import 'app_text.dart';
 
 Future<bool> showConfirmDialog(
   BuildContext context, {

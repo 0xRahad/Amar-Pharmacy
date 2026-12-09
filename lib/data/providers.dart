@@ -1,5 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../core/localization/translator.dart';
+import '../core/utils/money.dart';
 import 'local/app_database.dart';
 import 'repositories/medicine_repository.dart';
 import 'repositories/party_repository.dart';
@@ -7,6 +9,7 @@ import 'repositories/purchase_repository.dart';
 import 'repositories/report_repository.dart';
 import 'repositories/sale_repository.dart';
 import 'repositories/settings_repository.dart';
+import 'repositories/sync_repository.dart';
 
 final databaseProvider = Provider<AppDatabase>((ref) {
   final database = AppDatabase();
@@ -38,6 +41,18 @@ final settingsRepositoryProvider = Provider<SettingsRepository>(
   (ref) => SettingsRepository(ref.watch(databaseProvider)),
 );
 
+final syncRepositoryProvider = Provider<SyncRepository>(
+  (ref) => SyncRepository(ref.watch(databaseProvider)),
+);
+
 final settingsProvider = StreamProvider<StoreSettings>(
-  (ref) => ref.watch(settingsRepositoryProvider).watch(),
+  (ref) => ref.watch(settingsRepositoryProvider).watch().map((settings) {
+    Translator.language = settings.language;
+    Money.symbol = settings.currencySymbol;
+    return settings;
+  }),
+);
+
+final languageProvider = Provider<AppLanguage>(
+  (ref) => ref.watch(settingsProvider).value?.language ?? Translator.language,
 );

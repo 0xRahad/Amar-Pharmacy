@@ -1,5 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide Text;
 
 import '../../../data/repositories/settings_repository.dart';
 import '../../../core/strings/app_strings.dart';
@@ -20,6 +20,8 @@ import '../../../shared/widgets/primary_button.dart';
 import '../../../shared/widgets/status_badge.dart';
 import '../providers/medicine_provider.dart';
 import 'medicine_form_screen.dart';
+import '../../../shared/widgets/app_text.dart';
+import '../../../core/localization/translator.dart';
 
 class MedicinesScreen extends ConsumerStatefulWidget {
   const MedicinesScreen({super.key});
@@ -67,7 +69,7 @@ class _MedicinesScreenState extends ConsumerState<MedicinesScreen> {
     final confirmed = await showConfirmDialog(
       context,
       title: AppStrings.deleteMedicine,
-      message: '${medicine.name}\n${AppStrings.deleteMedicineMessage}',
+      message: '${medicine.name}\n${tr(AppStrings.deleteMedicineMessage)}',
       confirmLabel: AppStrings.delete,
     );
     if (!confirmed) return;

@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/strings/app_strings.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/localization/translator.dart';
 
 class AppTextField extends StatefulWidget {
   const AppTextField({
@@ -68,15 +69,15 @@ class _AppTextFieldState extends State<AppTextField> {
       style: Theme.of(context).textTheme.bodyMedium
           ?.copyWith(color: AppColors.textPrimary),
       decoration: InputDecoration(
-        labelText: widget.label,
+        labelText: tr(widget.label),
         prefixIcon: widget.icon == null
             ? null
             : Icon(widget.icon, size: 20, color: AppColors.textSecondary),
         suffixIcon: widget.obscure
             ? IconButton(
-                tooltip: _hidden
-                    ? AppStrings.showPassword
-                    : AppStrings.hidePassword,
+                tooltip: tr(
+                  _hidden ? AppStrings.showPassword : AppStrings.hidePassword,
+                ),
                 onPressed: () => setState(() => _hidden = !_hidden),
                 icon: Icon(
                   _hidden

@@ -7,6 +7,8 @@ class Money {
 
   static const int _minorUnits = 100;
 
+  static String symbol = AppConstants.currency;
+
   static final NumberFormat _display = NumberFormat.decimalPattern('en_IN')
     ..maximumFractionDigits = 2;
 
@@ -19,5 +21,5 @@ class Money {
   static String edit(int minor) => (minor / _minorUnits).toStringAsFixed(2);
 
   static String format(int minor) =>
-      '${AppConstants.currency} ${_display.format(minor / _minorUnits)}';
+      '$symbol ${_display.format(minor / _minorUnits)}';
 }

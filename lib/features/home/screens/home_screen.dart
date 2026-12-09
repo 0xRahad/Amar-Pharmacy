@@ -2,7 +2,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/strings/app_strings.dart';
-import '../../../core/theme/app_motion.dart';
 import '../../../shared/layouts/desktop_shell.dart';
 import '../../../shared/widgets/app_sidebar.dart';
 import '../../../shared/widgets/app_top_bar.dart';
@@ -72,7 +71,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     ),
   ];
 
-  String _selected = _homeId;
+  static String _remembered = _homeId;
+
+  String _selected = _remembered;
 
   void _select(String id) {
     ref.read(medicineSearchProvider.notifier).update('');
@@ -101,6 +102,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
+    _remembered = _selected;
     return DesktopShell(
       sidebar: AppSidebar(
         items: _items,
@@ -118,24 +120,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               onNewSale: () => _select(_salesId),
               onAlerts: () {},
             ),
-      child: AnimatedSwitcher(
-        duration: AppMotion.normal,
-        switchInCurve: AppMotion.enter,
-        switchOutCurve: AppMotion.standard,
-        layoutBuilder: (current, previous) =>
-            Stack(fit: StackFit.expand, children: [...previous, ?current]),
-        transitionBuilder: (child, animation) => FadeTransition(
-          opacity: animation,
-          child: SlideTransition(
-            position: Tween<Offset>(
-              begin: const Offset(0, 0.02),
-              end: Offset.zero,
-            ).animate(animation),
-            child: child,
-          ),
-        ),
-        child: KeyedSubtree(key: ValueKey(_selected), child: _page()),
-      ),
+      child: KeyedSubtree(key: ValueKey(_selected), child: _page()),
     );
   }
 }

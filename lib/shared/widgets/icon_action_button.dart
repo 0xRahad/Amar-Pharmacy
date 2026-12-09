@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_motion.dart';
 import '../../core/theme/app_spacing.dart';
+import '../../core/localization/translator.dart';
 
 class IconActionButton extends StatefulWidget {
   const IconActionButton({
@@ -32,7 +33,7 @@ class _IconActionButtonState extends State<IconActionButton> {
     final color = widget.color ?? AppColors.textSecondary;
 
     return Tooltip(
-      message: widget.tooltip,
+      message: tr(widget.tooltip),
       child: MouseRegion(
         cursor: SystemMouseCursors.click,
         onEnter: (_) => setState(() => _hovered = true),

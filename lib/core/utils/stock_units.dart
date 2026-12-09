@@ -1,5 +1,6 @@
 import '../constants/medicine_options.dart';
 import '../strings/app_strings.dart';
+import '../localization/translator.dart';
 
 typedef StockAmount = ({int quantity, int loose});
 
@@ -41,12 +42,12 @@ class StockUnits {
     int? perUnit,
   }) {
     if (unit != MedicineOptions.strip || perUnit == null || perUnit < 1) {
-      return '$quantity $unit';
+      return '$quantity ${tr(unit)}';
     }
     final stock = normalize(quantity: quantity, loose: loose, perUnit: perUnit);
-    final base = '${stock.quantity} $unit';
+    final base = '${stock.quantity} ${tr(unit)}';
     return stock.loose == 0
         ? base
-        : '$base + ${stock.loose} ${AppStrings.tablets}';
+        : '$base + ${stock.loose} ${tr(AppStrings.tablets)}';
   }
 }

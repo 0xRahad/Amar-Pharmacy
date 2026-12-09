@@ -1,5 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide Text;
 
 import '../../../core/strings/app_strings.dart';
 import '../../../core/theme/app_spacing.dart';
@@ -16,6 +16,8 @@ import '../../../shared/widgets/loading_view.dart';
 import '../../../shared/widgets/stat_card.dart';
 import '../../../shared/widgets/status_badge.dart';
 import '../providers/report_provider.dart';
+import '../../../shared/widgets/app_text.dart';
+import '../../../core/localization/translator.dart';
 
 class ReportsScreen extends ConsumerStatefulWidget {
   const ReportsScreen({super.key});
@@ -230,7 +232,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
           return AppTableRowData(
             cells: [
               item.medicineName,
-              '${item.stock} ${item.unit}',
+              '${item.stock} ${tr(item.unit)}',
               Money.format(item.value),
             ],
             status: label,
@@ -252,7 +254,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
             cells: [
               batch.medicineName,
               batch.batchNumber,
-              '${batch.quantity} ${batch.unit}',
+              '${batch.quantity} ${tr(batch.unit)}',
               AppFormat.date.format(batch.expiryDate),
             ],
             status: expired ? AppStrings.expired : AppStrings.expiringSoon,

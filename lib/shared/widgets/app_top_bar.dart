@@ -1,4 +1,4 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide Text;
 
 import '../../core/strings/app_strings.dart';
 import '../../core/theme/app_colors.dart';
@@ -6,6 +6,7 @@ import '../../core/theme/app_motion.dart';
 import '../../core/theme/app_spacing.dart';
 import 'app_search_field.dart';
 import 'primary_button.dart';
+import 'app_text.dart';
 
 class AppTopBar extends StatelessWidget {
   const AppTopBar({

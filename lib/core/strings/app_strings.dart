@@ -50,6 +50,27 @@ class AppStrings {
   static const String signedInAs = 'Signed in as';
   static const String signOutMessage = 'Sign out of this device?';
   static const String saved = 'Saved';
+  static const String language = 'Language';
+  static const String general = 'General';
+  static const String currencySymbol = 'Currency symbol';
+  static const String defaultTabletsPerStrip = 'Default tablets per strip';
+  static const String cloudSync = 'Cloud sync';
+  static const String syncHint =
+      'Back up your pharmacy data to your account and restore it on another device.';
+  static const String syncNow = 'Sync now';
+  static const String syncComplete = 'Synced successfully';
+  static const String syncFailed =
+      'Sync failed. Check your connection and try again.';
+  static const String lastSynced = 'Last synced';
+  static const String neverSynced = 'Never';
+  static const String restoreCloud = 'Restore from cloud';
+  static const String restoreMessage =
+      'This replaces all data on this device with your cloud backup. Continue?';
+  static const String restoreDone = 'Restored from cloud backup';
+  static const String noBackup = 'No cloud backup found';
+  static const String backupVersionMismatch =
+      'The backup was made with a different app version';
+  static const String about = 'About';
   static const String billing = 'Billing';
   static const String cart = 'Cart';
   static const String cartEmpty = 'Search and tap a medicine to add it';

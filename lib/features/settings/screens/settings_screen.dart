@@ -1,17 +1,25 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide Text;
 
 import '../../../core/strings/app_strings.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../data/providers.dart';
 import '../../../data/repositories/settings_repository.dart';
+import '../../../core/localization/translator.dart';
 import '../../../shared/widgets/app_card.dart';
+import '../../../shared/widgets/app_segmented_toggle.dart';
 import '../../../shared/widgets/app_text_field.dart';
 import '../../../shared/widgets/confirm_dialog.dart';
 import '../../../shared/widgets/primary_button.dart';
 import '../../auth/providers/auth_provider.dart';
+import '../../home/providers/dashboard_provider.dart';
+import '../../../data/repositories/sync_repository.dart';
+
+import 'package:intl/intl.dart';
+
+import '../../../shared/widgets/app_text.dart';
 
 class SettingsScreen extends ConsumerStatefulWidget {
   const SettingsScreen({super.key});
@@ -27,9 +35,14 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   final _formKey = GlobalKey<FormState>();
   late final TextEditingController _lowStock;
   late final TextEditingController _expiryDays;
+  late final TextEditingController _tablets;
+  late final TextEditingController _currency;
 
   bool _saving = false;
   bool _saved = false;
+  bool _syncing = false;
+  String? _syncMessage;
+  bool _syncOk = true;
 
   @override
   void initState() {
@@ -37,10 +50,16 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     const defaults = StoreSettings();
     _lowStock = TextEditingController(text: '${defaults.lowStockThreshold}');
     _expiryDays = TextEditingController(text: '${defaults.expiryWarningDays}');
+    _tablets = TextEditingController(
+      text: '${defaults.defaultTabletsPerStrip}',
+    );
+    _currency = TextEditingController(text: defaults.currencySymbol);
     ref.read(settingsRepositoryProvider).load().then((settings) {
       if (!mounted) return;
       _lowStock.text = '${settings.lowStockThreshold}';
       _expiryDays.text = '${settings.expiryWarningDays}';
+      _tablets.text = '${settings.defaultTabletsPerStrip}';
+      _currency.text = settings.currencySymbol;
     });
   }
 
@@ -48,6 +67,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   void dispose() {
     _lowStock.dispose();
     _expiryDays.dispose();
+    _tablets.dispose();
+    _currency.dispose();
     super.dispose();
   }
 
@@ -56,26 +77,81 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     return number == null || number <= 0 ? AppStrings.invalidNumber : null;
   }
 
+  String? _required(String? value) =>
+      (value?.trim().isEmpty ?? true) ? AppStrings.fieldRequired : null;
+
   Future<void> _save() async {
     if (_saving || !_formKey.currentState!.validate()) return;
     setState(() {
       _saving = true;
       _saved = false;
     });
+    final current = await ref.read(settingsRepositoryProvider).load();
     await ref
         .read(settingsRepositoryProvider)
         .save(
-          StoreSettings(
+          current.copyWith(
             lowStockThreshold: int.parse(_lowStock.text.trim()),
             expiryWarningDays: int.parse(_expiryDays.text.trim()),
+            defaultTabletsPerStrip: int.parse(_tablets.text.trim()),
+            currencySymbol: _currency.text.trim(),
           ),
         );
+    ref.invalidate(dashboardProvider);
     if (mounted) {
       setState(() {
         _saving = false;
         _saved = true;
       });
     }
+  }
+
+  Future<void> _runSync(Future<String?> Function() task, String success) async {
+    if (_syncing) return;
+    setState(() {
+      _syncing = true;
+      _syncMessage = null;
+    });
+    String? error;
+    try {
+      error = await task();
+    } catch (_) {
+      error = AppStrings.syncFailed;
+    }
+    if (!mounted) return;
+    setState(() {
+      _syncing = false;
+      _syncOk = error == null;
+      _syncMessage = error ?? success;
+    });
+  }
+
+  Future<void> _sync() => _runSync(() async {
+    await ref.read(syncRepositoryProvider).upload();
+    await ref.read(settingsRepositoryProvider).markSynced(DateTime.now());
+    return null;
+  }, AppStrings.syncComplete);
+
+  Future<void> _restore() async {
+    final confirmed = await showConfirmDialog(
+      context,
+      title: AppStrings.restoreCloud,
+      message: AppStrings.restoreMessage,
+      confirmLabel: AppStrings.restoreCloud,
+    );
+    if (!confirmed) return;
+    await _runSync(() async {
+      final result = await ref.read(syncRepositoryProvider).restore();
+      switch (result) {
+        case RestoreResult.noBackup:
+          return AppStrings.noBackup;
+        case RestoreResult.versionMismatch:
+          return AppStrings.backupVersionMismatch;
+        case RestoreResult.restored:
+          ref.invalidate(dashboardProvider);
+          return null;
+      }
+    }, AppStrings.restoreDone);
   }
 
   Future<void> _signOut() async {
@@ -89,12 +165,18 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     await ref.read(authRepositoryProvider).signOut();
   }
 
+  String _lastSynced(DateTime? time) => time == null
+      ? tr(AppStrings.neverSynced)
+      : DateFormat('dd MMM yyyy, hh:mm a').format(time);
+
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
     final email = ref.watch(authUserProvider).value?.email ?? '';
+    final settings = ref.watch(settingsProvider).value ?? const StoreSettings();
     const gap = SizedBox(height: AppSpacing.lg);
     final digits = [FilteringTextInputFormatter.digitsOnly];
+    final languages = AppLanguage.values;
 
     return Align(
       alignment: Alignment.topLeft,
@@ -113,6 +195,42 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
+                      Text(AppStrings.general, style: textTheme.titleMedium),
+                      gap,
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              AppStrings.language,
+                              style: textTheme.bodyMedium,
+                            ),
+                          ),
+                          AppSegmentedToggle(
+                            options: [for (final l in languages) l.label],
+                            selectedIndex: languages.indexOf(settings.language),
+                            onChanged: (index) => ref
+                                .read(settingsRepositoryProvider)
+                                .setLanguage(languages[index]),
+                          ),
+                        ],
+                      ),
+                      gap,
+                      AppTextField(
+                        controller: _currency,
+                        label: AppStrings.currencySymbol,
+                        validator: _required,
+                        enabled: !_saving,
+                      ),
+                      gap,
+                      AppTextField(
+                        controller: _tablets,
+                        label: AppStrings.defaultTabletsPerStrip,
+                        keyboardType: TextInputType.number,
+                        inputFormatters: digits,
+                        validator: _positive,
+                        enabled: !_saving,
+                      ),
+                      gap,
                       Text(
                         AppStrings.stockAlerts,
                         style: textTheme.titleMedium,
@@ -158,6 +276,57 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       ),
                     ],
                   ),
+                ),
+              ),
+              gap,
+              AppCard(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Text(AppStrings.cloudSync, style: textTheme.titleMedium),
+                    const SizedBox(height: AppSpacing.xs),
+                    Text(AppStrings.syncHint, style: textTheme.bodySmall),
+                    gap,
+                    Text(
+                      '${tr(AppStrings.lastSynced)}: ${_lastSynced(settings.lastSyncedAt)}',
+                      style: textTheme.bodyMedium,
+                    ),
+                    if (_syncMessage != null) ...[
+                      const SizedBox(height: AppSpacing.xs),
+                      Text(
+                        _syncMessage!,
+                        style: textTheme.bodySmall?.copyWith(
+                          color: _syncOk ? AppColors.success : AppColors.error,
+                        ),
+                      ),
+                    ],
+                    gap,
+                    Row(
+                      children: [
+                        SizedBox(
+                          width: _buttonWidth,
+                          child: PrimaryButton(
+                            label: AppStrings.syncNow,
+                            isLoading: _syncing,
+                            onPressed: _sync,
+                          ),
+                        ),
+                        const SizedBox(width: AppSpacing.md),
+                        OutlinedButton.icon(
+                          onPressed: _syncing ? null : _restore,
+                          icon: const Icon(
+                            Icons.cloud_download_outlined,
+                            size: 18,
+                          ),
+                          label: const Text(AppStrings.restoreCloud),
+                          style: OutlinedButton.styleFrom(
+                            side: const BorderSide(color: AppColors.border),
+                            enabledMouseCursor: SystemMouseCursors.click,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
                 ),
               ),
               gap,

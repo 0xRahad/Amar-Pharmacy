@@ -1,6 +1,6 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide Text;
 
 import '../../../core/strings/app_strings.dart';
 import '../../../core/theme/app_colors.dart';
@@ -20,6 +20,8 @@ import '../../../shared/widgets/icon_action_button.dart';
 import '../../../shared/widgets/primary_button.dart';
 import '../../medicines/screens/medicine_form_screen.dart';
 import '../providers/purchase_provider.dart';
+import '../../../shared/widgets/app_text.dart';
+import '../../../core/localization/translator.dart';
 
 class _ItemFields {
   _ItemFields(VoidCallback onChanged)
@@ -566,7 +568,7 @@ class _PurchaseFormScreenState extends ConsumerState<PurchaseFormScreen> {
               Expanded(
                 flex: 4,
                 child: Text(
-                  '${AppStrings.total}: ${Money.edit(item.lineTotal)}',
+                  '${tr(AppStrings.total)}: ${Money.edit(item.lineTotal)}',
                   textAlign: TextAlign.end,
                   style: Theme.of(context).textTheme.titleSmall,
                 ),

@@ -1,5 +1,5 @@
 import 'package:flutter/services.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide Text;
 
 import '../../../core/strings/app_strings.dart';
 import '../../../core/theme/app_colors.dart';
@@ -11,6 +11,7 @@ import '../../../shared/widgets/app_dropdown_field.dart';
 import '../../../shared/widgets/app_text_field.dart';
 import '../../../shared/widgets/icon_action_button.dart';
 import '../../../shared/widgets/primary_button.dart';
+import '../../../shared/widgets/app_text.dart';
 
 class BillingPanel extends StatelessWidget {
   const BillingPanel({
