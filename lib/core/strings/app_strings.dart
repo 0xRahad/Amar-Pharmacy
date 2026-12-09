@@ -82,6 +82,7 @@ class AppStrings {
   static const String colPrice = 'Price';
   static const String showingCount = 'Showing %s medicines';
   static const String cartSummary = '%s items · %s units';
+  static const String notifications = 'Notifications';
   static const String about = 'About';
   static const String billing = 'Billing';
   static const String cart = 'Cart';

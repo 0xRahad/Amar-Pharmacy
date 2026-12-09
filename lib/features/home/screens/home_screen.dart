@@ -12,6 +12,7 @@ import '../../reports/screens/reports_screen.dart';
 import '../../sales/screens/sales_screen.dart';
 import '../../settings/screens/settings_screen.dart';
 import '../providers/dashboard_provider.dart';
+import '../widgets/notifications_drawer.dart';
 import 'dashboard_view.dart';
 
 class HomeScreen extends ConsumerStatefulWidget {
@@ -111,7 +112,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               alertCount: ref.watch(dashboardProvider).value?.alertCount ?? 0,
               onSearchChanged: _onSearch,
               onNewSale: () => _select(_salesId),
-              onAlerts: () {},
+              onAlerts: () => showNotificationsDrawer(context),
             ),
       child: KeyedSubtree(key: ValueKey(_selected), child: _page()),
     );

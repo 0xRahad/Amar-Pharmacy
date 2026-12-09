@@ -15,8 +15,8 @@ import '../../../shared/widgets/sales_chart.dart';
 import '../../../shared/widgets/stat_card.dart';
 import '../../../shared/widgets/status_badge.dart';
 import '../providers/dashboard_provider.dart';
+import '../utils/alert_items.dart';
 import '../../../shared/widgets/app_text.dart';
-import '../../../core/localization/translator.dart';
 
 class DashboardView extends ConsumerStatefulWidget {
   const DashboardView({super.key, required this.onViewAll});
@@ -30,8 +30,6 @@ class DashboardView extends ConsumerStatefulWidget {
 class _DashboardViewState extends ConsumerState<DashboardView> {
   static const double _chartHeight = 380;
   static const Duration _stagger = Duration(milliseconds: 80);
-  static const int _soonDays = 30;
-  static const int _warningDays = 60;
 
   final ScrollController _scroll = ScrollController();
 
@@ -81,33 +79,6 @@ class _DashboardViewState extends ConsumerState<DashboardView> {
     if (yesterday <= 0) return null;
     final change = (today - yesterday) / yesterday * 100;
     return '${change.abs().toStringAsFixed(1)}%';
-  }
-
-  AlertListItem _expiringItem(ExpiringBatch batch) {
-    final days = batch.expiryDate.difference(DateTime.now()).inDays;
-    final expired = batch.expiryDate.isBefore(DateTime.now());
-    return AlertListItem(
-      title: batch.medicineName,
-      subtitle:
-          '${tr(AppStrings.batchLabel).replaceFirst('%s', batch.batchNumber)} · ${batch.quantity} ${tr(batch.unit)}',
-      badge: expired
-          ? AppStrings.expired
-          : tr(AppStrings.daysLeft).replaceFirst('%s', '${days + 1}'),
-      tone: expired || days <= _soonDays
-          ? StatusBadgeTone.error
-          : days <= _warningDays
-          ? StatusBadgeTone.warning
-          : StatusBadgeTone.info,
-    );
-  }
-
-  AlertListItem _lowStockItem(StockItem item) {
-    return AlertListItem(
-      title: item.medicineName,
-      subtitle: tr(item.unit),
-      badge: tr(AppStrings.unitsLeft).replaceFirst('%s', '${item.stock}'),
-      tone: item.stock <= 0 ? StatusBadgeTone.error : StatusBadgeTone.warning,
-    );
   }
 
   AppTableRowData _saleRow(RecentSale sale) {
@@ -201,7 +172,7 @@ class _DashboardViewState extends ConsumerState<DashboardView> {
             child: AlertList(
               title: AppStrings.expiringSoon,
               icon: Icons.hourglass_bottom_rounded,
-              items: data.expiring.map(_expiringItem).toList(),
+              items: data.expiring.map(AlertItems.expiring).toList(),
             ),
           ),
         ],
@@ -241,7 +212,7 @@ class _DashboardViewState extends ConsumerState<DashboardView> {
             title: AppStrings.lowStock,
             icon: Icons.inventory_outlined,
             iconColor: AppColors.error,
-            items: data.lowStock.map(_lowStockItem).toList(),
+            items: data.lowStock.map(AlertItems.lowStock).toList(),
           ),
         ),
       ],

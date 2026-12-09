@@ -115,6 +115,7 @@ const Map<String, String> bnStrings = {
   AppStrings.colPrice: 'দাম',
   AppStrings.showingCount: '%s টি ওষুধ দেখানো হচ্ছে',
   AppStrings.cartSummary: '%s আইটেম · %s ইউনিট',
+  AppStrings.notifications: 'নোটিফিকেশন',
   AppStrings.about: 'সম্পর্কে',
   AppStrings.save: 'সংরক্ষণ',
   AppStrings.cancel: 'বাতিল',
