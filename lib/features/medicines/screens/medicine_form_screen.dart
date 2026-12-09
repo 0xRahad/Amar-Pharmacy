@@ -466,6 +466,7 @@ class _MedicineFormScreenState extends ConsumerState<MedicineFormScreen> {
                           onPressed: _saving ? null : () => widget.onClose(),
                           style: TextButton.styleFrom(
                             foregroundColor: AppColors.textSecondary,
+                            minimumSize: const Size(0, AppSpacing.buttonHeight),
                           ),
                           child: const Text(AppStrings.cancel),
                         ),

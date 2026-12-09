@@ -88,7 +88,10 @@ class _AddPartyDialogState extends State<_AddPartyDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          style: TextButton.styleFrom(foregroundColor: AppColors.textSecondary),
+          style: TextButton.styleFrom(
+            foregroundColor: AppColors.textSecondary,
+            minimumSize: const Size(0, AppSpacing.buttonHeight),
+          ),
           child: const Text(AppStrings.cancel),
         ),
         ElevatedButton(onPressed: _submit, child: const Text(AppStrings.add)),

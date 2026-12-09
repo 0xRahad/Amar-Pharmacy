@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart' hide Text;
 import '../../core/strings/app_strings.dart';
 import '../../core/theme/app_colors.dart';
 import 'app_text.dart';
+import '../../core/theme/app_spacing.dart';
 
 Future<bool> showConfirmDialog(
   BuildContext context, {
@@ -19,7 +20,10 @@ Future<bool> showConfirmDialog(
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(false),
-          style: TextButton.styleFrom(foregroundColor: AppColors.textSecondary),
+          style: TextButton.styleFrom(
+            foregroundColor: AppColors.textSecondary,
+            minimumSize: const Size(0, AppSpacing.buttonHeight),
+          ),
           child: const Text(AppStrings.cancel),
         ),
         ElevatedButton(

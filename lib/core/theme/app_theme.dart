@@ -76,6 +76,7 @@ class AppTheme {
           backgroundColor: AppColors.lime,
           foregroundColor: AppColors.forest,
           elevation: 0,
+          minimumSize: const Size(0, AppSpacing.buttonHeight),
           shadowColor: Colors.transparent,
           padding: const EdgeInsets.symmetric(
             horizontal: AppSpacing.xl,
@@ -92,6 +93,7 @@ class AppTheme {
           enabledMouseCursor: SystemMouseCursors.click,
           disabledMouseCursor: SystemMouseCursors.basic,
           foregroundColor: AppColors.pine,
+          minimumSize: const Size(0, AppSpacing.buttonHeight),
           textStyle: textTheme.labelLarge,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
