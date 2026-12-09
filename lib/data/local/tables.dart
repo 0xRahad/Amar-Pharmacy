@@ -80,6 +80,7 @@ class Sales extends Table {
   IntColumn get subtotal => integer().withDefault(const Constant(0))();
   IntColumn get discount => integer().withDefault(const Constant(0))();
   IntColumn get totalAmount => integer().withDefault(const Constant(0))();
+  IntColumn get paidAmount => integer().withDefault(const Constant(0))();
   TextColumn get note => text().nullable()();
   DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
 }
@@ -93,6 +94,7 @@ class SaleItems extends Table {
   IntColumn get batchId => integer().references(Batches, #id)();
   IntColumn get quantity => integer()();
   IntColumn get salePrice => integer()();
+  BoolColumn get isLoose => boolean().withDefault(const Constant(false))();
 }
 
 @DataClassName('Payment')

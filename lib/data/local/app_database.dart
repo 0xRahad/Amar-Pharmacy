@@ -24,7 +24,7 @@ class AppDatabase extends _$AppDatabase {
     : super(executor ?? driftDatabase(name: 'amar_pharmacy'));
 
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -51,6 +51,10 @@ class AppDatabase extends _$AppDatabase {
         await migrator.alterTable(TableMigration(batches));
         await migrator.addColumn(parties, parties.dueAmount);
         await migrator.addColumn(purchases, purchases.paidAmount);
+      }
+      if (from < 4) {
+        await migrator.addColumn(sales, sales.paidAmount);
+        await migrator.addColumn(saleItems, saleItems.isLoose);
       }
     },
     beforeOpen: (details) async {

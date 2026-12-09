@@ -9,5 +9,5 @@ final purchasesProvider = StreamProvider<List<PurchaseSummary>>(
 );
 
 final suppliersProvider = StreamProvider<List<Party>>(
-  (ref) => ref.watch(partyRepositoryProvider).watchSuppliers(),
+  (ref) => ref.watch(partyRepositoryProvider).watch(PartyType.supplier),
 );

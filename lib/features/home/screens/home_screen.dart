@@ -9,6 +9,7 @@ import '../../../shared/widgets/empty_view.dart';
 import '../../medicines/providers/medicine_provider.dart';
 import '../../medicines/screens/medicines_screen.dart';
 import '../../purchases/screens/purchases_screen.dart';
+import '../../sales/screens/sales_screen.dart';
 import '../data/dummy_home_data.dart';
 import 'dashboard_view.dart';
 
@@ -23,6 +24,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   static const String _homeId = 'home';
   static const String _medicinesId = 'medicines';
   static const String _purchasesId = 'purchases';
+  static const String _salesId = 'sales';
 
   static const List<SidebarItem> _items = [
     SidebarItem(
@@ -36,7 +38,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       icon: Icons.medication_outlined,
     ),
     SidebarItem(
-      id: 'sales',
+      id: _salesId,
       label: AppStrings.sales,
       icon: Icons.point_of_sale_rounded,
     ),
@@ -84,6 +86,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       _homeId => const DashboardView(),
       _medicinesId => const MedicinesScreen(),
       _purchasesId => const PurchasesScreen(),
+      _salesId => const SalesScreen(),
       _ => const EmptyView(message: AppStrings.comingSoon),
     };
   }
@@ -105,7 +108,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               alertCount:
                   DummyHomeData.expiring.length + DummyHomeData.lowStock.length,
               onSearchChanged: _onSearch,
-              onNewSale: () {},
+              onNewSale: () => _select(_salesId),
               onAlerts: () {},
             ),
       child: _page(),

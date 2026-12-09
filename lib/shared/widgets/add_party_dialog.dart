@@ -1,30 +1,33 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../core/strings/app_strings.dart';
-import '../../../core/theme/app_colors.dart';
-import '../../../core/theme/app_spacing.dart';
-import '../../../shared/widgets/app_text_field.dart';
+import '../../core/strings/app_strings.dart';
+import '../../core/theme/app_colors.dart';
+import '../../core/theme/app_spacing.dart';
+import 'app_text_field.dart';
 
-Future<({String name, String? phone})?> showAddSupplierDialog(
+Future<({String name, String? phone})?> showAddPartyDialog(
   BuildContext context, {
+  required String title,
   required Set<String> existingNames,
 }) {
   return showDialog<({String name, String? phone})>(
     context: context,
-    builder: (context) => _AddSupplierDialog(existingNames: existingNames),
+    builder: (context) =>
+        _AddPartyDialog(title: title, existingNames: existingNames),
   );
 }
 
-class _AddSupplierDialog extends StatefulWidget {
-  const _AddSupplierDialog({required this.existingNames});
+class _AddPartyDialog extends StatefulWidget {
+  const _AddPartyDialog({required this.title, required this.existingNames});
 
+  final String title;
   final Set<String> existingNames;
 
   @override
-  State<_AddSupplierDialog> createState() => _AddSupplierDialogState();
+  State<_AddPartyDialog> createState() => _AddPartyDialogState();
 }
 
-class _AddSupplierDialogState extends State<_AddSupplierDialog> {
+class _AddPartyDialogState extends State<_AddPartyDialog> {
   final _formKey = GlobalKey<FormState>();
   final _name = TextEditingController();
   final _phone = TextEditingController();
@@ -41,7 +44,7 @@ class _AddSupplierDialogState extends State<_AddSupplierDialog> {
     if (name.isEmpty) return AppStrings.fieldRequired;
     if (widget.existingNames.contains(name) ||
         name == AppStrings.walkIn.toLowerCase()) {
-      return AppStrings.supplierExists;
+      return AppStrings.nameExists;
     }
     return null;
   }
@@ -56,7 +59,7 @@ class _AddSupplierDialogState extends State<_AddSupplierDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: const Text(AppStrings.addSupplier),
+      title: Text(widget.title),
       content: SizedBox(
         width: 360,
         child: Form(
@@ -87,10 +90,7 @@ class _AddSupplierDialogState extends State<_AddSupplierDialog> {
           style: TextButton.styleFrom(foregroundColor: AppColors.textSecondary),
           child: const Text(AppStrings.cancel),
         ),
-        ElevatedButton(
-          onPressed: _submit,
-          child: const Text(AppStrings.addSupplier),
-        ),
+        ElevatedButton(onPressed: _submit, child: const Text(AppStrings.add)),
       ],
     );
   }

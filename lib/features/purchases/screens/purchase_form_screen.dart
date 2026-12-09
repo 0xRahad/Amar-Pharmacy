@@ -10,6 +10,7 @@ import '../../../core/utils/money.dart';
 import '../../../data/local/app_database.dart';
 import '../../../data/models/purchase_models.dart';
 import '../../../data/providers.dart';
+import '../../../shared/widgets/add_party_dialog.dart';
 import '../../../shared/widgets/app_autocomplete_field.dart';
 import '../../../shared/widgets/app_card.dart';
 import '../../../shared/widgets/app_date_picker.dart';
@@ -19,7 +20,6 @@ import '../../../shared/widgets/icon_action_button.dart';
 import '../../../shared/widgets/primary_button.dart';
 import '../../medicines/screens/medicine_form_screen.dart';
 import '../providers/purchase_provider.dart';
-import '../widgets/add_supplier_dialog.dart';
 
 class _ItemFields {
   _ItemFields(VoidCallback onChanged)
@@ -117,7 +117,7 @@ class _PurchaseFormScreenState extends ConsumerState<PurchaseFormScreen> {
 
   void _removeItem(_ItemFields item) {
     setState(() => _items.remove(item));
-    item.dispose();
+    WidgetsBinding.instance.addPostFrameCallback((_) => item.dispose());
   }
 
   Future<String> _nextNumber() {
@@ -183,14 +183,15 @@ class _PurchaseFormScreenState extends ConsumerState<PurchaseFormScreen> {
   }
 
   Future<void> _addSupplier(List<Party> suppliers) async {
-    final result = await showAddSupplierDialog(
+    final result = await showAddPartyDialog(
       context,
+      title: AppStrings.addSupplier,
       existingNames: suppliers.map((s) => s.name.toLowerCase()).toSet(),
     );
     if (result == null) return;
     final party = await ref
         .read(partyRepositoryProvider)
-        .addSupplier(result.name, result.phone);
+        .add(PartyType.supplier, result.name, result.phone);
     if (mounted) setState(() => _supplier = party);
   }
 

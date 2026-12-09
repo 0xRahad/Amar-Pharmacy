@@ -2563,6 +2563,18 @@ class $SalesTable extends Sales with TableInfo<$SalesTable, Sale> {
     requiredDuringInsert: false,
     defaultValue: const Constant(0),
   );
+  static const VerificationMeta _paidAmountMeta = const VerificationMeta(
+    'paidAmount',
+  );
+  @override
+  late final GeneratedColumn<int> paidAmount = GeneratedColumn<int>(
+    'paid_amount',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
   static const VerificationMeta _noteMeta = const VerificationMeta('note');
   @override
   late final GeneratedColumn<String> note = GeneratedColumn<String>(
@@ -2593,6 +2605,7 @@ class $SalesTable extends Sales with TableInfo<$SalesTable, Sale> {
     subtotal,
     discount,
     totalAmount,
+    paidAmount,
     note,
     createdAt,
   ];
@@ -2657,6 +2670,12 @@ class $SalesTable extends Sales with TableInfo<$SalesTable, Sale> {
         ),
       );
     }
+    if (data.containsKey('paid_amount')) {
+      context.handle(
+        _paidAmountMeta,
+        paidAmount.isAcceptableOrUnknown(data['paid_amount']!, _paidAmountMeta),
+      );
+    }
     if (data.containsKey('note')) {
       context.handle(
         _noteMeta,
@@ -2706,6 +2725,10 @@ class $SalesTable extends Sales with TableInfo<$SalesTable, Sale> {
         DriftSqlType.int,
         data['${effectivePrefix}total_amount'],
       )!,
+      paidAmount: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}paid_amount'],
+      )!,
       note: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}note'],
@@ -2731,6 +2754,7 @@ class Sale extends DataClass implements Insertable<Sale> {
   final int subtotal;
   final int discount;
   final int totalAmount;
+  final int paidAmount;
   final String? note;
   final DateTime createdAt;
   const Sale({
@@ -2741,6 +2765,7 @@ class Sale extends DataClass implements Insertable<Sale> {
     required this.subtotal,
     required this.discount,
     required this.totalAmount,
+    required this.paidAmount,
     this.note,
     required this.createdAt,
   });
@@ -2756,6 +2781,7 @@ class Sale extends DataClass implements Insertable<Sale> {
     map['subtotal'] = Variable<int>(subtotal);
     map['discount'] = Variable<int>(discount);
     map['total_amount'] = Variable<int>(totalAmount);
+    map['paid_amount'] = Variable<int>(paidAmount);
     if (!nullToAbsent || note != null) {
       map['note'] = Variable<String>(note);
     }
@@ -2774,6 +2800,7 @@ class Sale extends DataClass implements Insertable<Sale> {
       subtotal: Value(subtotal),
       discount: Value(discount),
       totalAmount: Value(totalAmount),
+      paidAmount: Value(paidAmount),
       note: note == null && nullToAbsent ? const Value.absent() : Value(note),
       createdAt: Value(createdAt),
     );
@@ -2792,6 +2819,7 @@ class Sale extends DataClass implements Insertable<Sale> {
       subtotal: serializer.fromJson<int>(json['subtotal']),
       discount: serializer.fromJson<int>(json['discount']),
       totalAmount: serializer.fromJson<int>(json['totalAmount']),
+      paidAmount: serializer.fromJson<int>(json['paidAmount']),
       note: serializer.fromJson<String?>(json['note']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
     );
@@ -2807,6 +2835,7 @@ class Sale extends DataClass implements Insertable<Sale> {
       'subtotal': serializer.toJson<int>(subtotal),
       'discount': serializer.toJson<int>(discount),
       'totalAmount': serializer.toJson<int>(totalAmount),
+      'paidAmount': serializer.toJson<int>(paidAmount),
       'note': serializer.toJson<String?>(note),
       'createdAt': serializer.toJson<DateTime>(createdAt),
     };
@@ -2820,6 +2849,7 @@ class Sale extends DataClass implements Insertable<Sale> {
     int? subtotal,
     int? discount,
     int? totalAmount,
+    int? paidAmount,
     Value<String?> note = const Value.absent(),
     DateTime? createdAt,
   }) => Sale(
@@ -2830,6 +2860,7 @@ class Sale extends DataClass implements Insertable<Sale> {
     subtotal: subtotal ?? this.subtotal,
     discount: discount ?? this.discount,
     totalAmount: totalAmount ?? this.totalAmount,
+    paidAmount: paidAmount ?? this.paidAmount,
     note: note.present ? note.value : this.note,
     createdAt: createdAt ?? this.createdAt,
   );
@@ -2846,6 +2877,9 @@ class Sale extends DataClass implements Insertable<Sale> {
       totalAmount: data.totalAmount.present
           ? data.totalAmount.value
           : this.totalAmount,
+      paidAmount: data.paidAmount.present
+          ? data.paidAmount.value
+          : this.paidAmount,
       note: data.note.present ? data.note.value : this.note,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
     );
@@ -2861,6 +2895,7 @@ class Sale extends DataClass implements Insertable<Sale> {
           ..write('subtotal: $subtotal, ')
           ..write('discount: $discount, ')
           ..write('totalAmount: $totalAmount, ')
+          ..write('paidAmount: $paidAmount, ')
           ..write('note: $note, ')
           ..write('createdAt: $createdAt')
           ..write(')'))
@@ -2876,6 +2911,7 @@ class Sale extends DataClass implements Insertable<Sale> {
     subtotal,
     discount,
     totalAmount,
+    paidAmount,
     note,
     createdAt,
   );
@@ -2890,6 +2926,7 @@ class Sale extends DataClass implements Insertable<Sale> {
           other.subtotal == this.subtotal &&
           other.discount == this.discount &&
           other.totalAmount == this.totalAmount &&
+          other.paidAmount == this.paidAmount &&
           other.note == this.note &&
           other.createdAt == this.createdAt);
 }
@@ -2902,6 +2939,7 @@ class SalesCompanion extends UpdateCompanion<Sale> {
   final Value<int> subtotal;
   final Value<int> discount;
   final Value<int> totalAmount;
+  final Value<int> paidAmount;
   final Value<String?> note;
   final Value<DateTime> createdAt;
   const SalesCompanion({
@@ -2912,6 +2950,7 @@ class SalesCompanion extends UpdateCompanion<Sale> {
     this.subtotal = const Value.absent(),
     this.discount = const Value.absent(),
     this.totalAmount = const Value.absent(),
+    this.paidAmount = const Value.absent(),
     this.note = const Value.absent(),
     this.createdAt = const Value.absent(),
   });
@@ -2923,6 +2962,7 @@ class SalesCompanion extends UpdateCompanion<Sale> {
     this.subtotal = const Value.absent(),
     this.discount = const Value.absent(),
     this.totalAmount = const Value.absent(),
+    this.paidAmount = const Value.absent(),
     this.note = const Value.absent(),
     this.createdAt = const Value.absent(),
   }) : invoiceNumber = Value(invoiceNumber),
@@ -2935,6 +2975,7 @@ class SalesCompanion extends UpdateCompanion<Sale> {
     Expression<int>? subtotal,
     Expression<int>? discount,
     Expression<int>? totalAmount,
+    Expression<int>? paidAmount,
     Expression<String>? note,
     Expression<DateTime>? createdAt,
   }) {
@@ -2946,6 +2987,7 @@ class SalesCompanion extends UpdateCompanion<Sale> {
       if (subtotal != null) 'subtotal': subtotal,
       if (discount != null) 'discount': discount,
       if (totalAmount != null) 'total_amount': totalAmount,
+      if (paidAmount != null) 'paid_amount': paidAmount,
       if (note != null) 'note': note,
       if (createdAt != null) 'created_at': createdAt,
     });
@@ -2959,6 +3001,7 @@ class SalesCompanion extends UpdateCompanion<Sale> {
     Value<int>? subtotal,
     Value<int>? discount,
     Value<int>? totalAmount,
+    Value<int>? paidAmount,
     Value<String?>? note,
     Value<DateTime>? createdAt,
   }) {
@@ -2970,6 +3013,7 @@ class SalesCompanion extends UpdateCompanion<Sale> {
       subtotal: subtotal ?? this.subtotal,
       discount: discount ?? this.discount,
       totalAmount: totalAmount ?? this.totalAmount,
+      paidAmount: paidAmount ?? this.paidAmount,
       note: note ?? this.note,
       createdAt: createdAt ?? this.createdAt,
     );
@@ -2999,6 +3043,9 @@ class SalesCompanion extends UpdateCompanion<Sale> {
     if (totalAmount.present) {
       map['total_amount'] = Variable<int>(totalAmount.value);
     }
+    if (paidAmount.present) {
+      map['paid_amount'] = Variable<int>(paidAmount.value);
+    }
     if (note.present) {
       map['note'] = Variable<String>(note.value);
     }
@@ -3018,6 +3065,7 @@ class SalesCompanion extends UpdateCompanion<Sale> {
           ..write('subtotal: $subtotal, ')
           ..write('discount: $discount, ')
           ..write('totalAmount: $totalAmount, ')
+          ..write('paidAmount: $paidAmount, ')
           ..write('note: $note, ')
           ..write('createdAt: $createdAt')
           ..write(')'))
@@ -3106,6 +3154,21 @@ class $SaleItemsTable extends SaleItems
     type: DriftSqlType.int,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _isLooseMeta = const VerificationMeta(
+    'isLoose',
+  );
+  @override
+  late final GeneratedColumn<bool> isLoose = GeneratedColumn<bool>(
+    'is_loose',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_loose" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -3114,6 +3177,7 @@ class $SaleItemsTable extends SaleItems
     batchId,
     quantity,
     salePrice,
+    isLoose,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -3170,6 +3234,12 @@ class $SaleItemsTable extends SaleItems
     } else if (isInserting) {
       context.missing(_salePriceMeta);
     }
+    if (data.containsKey('is_loose')) {
+      context.handle(
+        _isLooseMeta,
+        isLoose.isAcceptableOrUnknown(data['is_loose']!, _isLooseMeta),
+      );
+    }
     return context;
   }
 
@@ -3203,6 +3273,10 @@ class $SaleItemsTable extends SaleItems
         DriftSqlType.int,
         data['${effectivePrefix}sale_price'],
       )!,
+      isLoose: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_loose'],
+      )!,
     );
   }
 
@@ -3219,6 +3293,7 @@ class SaleItem extends DataClass implements Insertable<SaleItem> {
   final int batchId;
   final int quantity;
   final int salePrice;
+  final bool isLoose;
   const SaleItem({
     required this.id,
     required this.saleId,
@@ -3226,6 +3301,7 @@ class SaleItem extends DataClass implements Insertable<SaleItem> {
     required this.batchId,
     required this.quantity,
     required this.salePrice,
+    required this.isLoose,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -3236,6 +3312,7 @@ class SaleItem extends DataClass implements Insertable<SaleItem> {
     map['batch_id'] = Variable<int>(batchId);
     map['quantity'] = Variable<int>(quantity);
     map['sale_price'] = Variable<int>(salePrice);
+    map['is_loose'] = Variable<bool>(isLoose);
     return map;
   }
 
@@ -3247,6 +3324,7 @@ class SaleItem extends DataClass implements Insertable<SaleItem> {
       batchId: Value(batchId),
       quantity: Value(quantity),
       salePrice: Value(salePrice),
+      isLoose: Value(isLoose),
     );
   }
 
@@ -3262,6 +3340,7 @@ class SaleItem extends DataClass implements Insertable<SaleItem> {
       batchId: serializer.fromJson<int>(json['batchId']),
       quantity: serializer.fromJson<int>(json['quantity']),
       salePrice: serializer.fromJson<int>(json['salePrice']),
+      isLoose: serializer.fromJson<bool>(json['isLoose']),
     );
   }
   @override
@@ -3274,6 +3353,7 @@ class SaleItem extends DataClass implements Insertable<SaleItem> {
       'batchId': serializer.toJson<int>(batchId),
       'quantity': serializer.toJson<int>(quantity),
       'salePrice': serializer.toJson<int>(salePrice),
+      'isLoose': serializer.toJson<bool>(isLoose),
     };
   }
 
@@ -3284,6 +3364,7 @@ class SaleItem extends DataClass implements Insertable<SaleItem> {
     int? batchId,
     int? quantity,
     int? salePrice,
+    bool? isLoose,
   }) => SaleItem(
     id: id ?? this.id,
     saleId: saleId ?? this.saleId,
@@ -3291,6 +3372,7 @@ class SaleItem extends DataClass implements Insertable<SaleItem> {
     batchId: batchId ?? this.batchId,
     quantity: quantity ?? this.quantity,
     salePrice: salePrice ?? this.salePrice,
+    isLoose: isLoose ?? this.isLoose,
   );
   SaleItem copyWithCompanion(SaleItemsCompanion data) {
     return SaleItem(
@@ -3302,6 +3384,7 @@ class SaleItem extends DataClass implements Insertable<SaleItem> {
       batchId: data.batchId.present ? data.batchId.value : this.batchId,
       quantity: data.quantity.present ? data.quantity.value : this.quantity,
       salePrice: data.salePrice.present ? data.salePrice.value : this.salePrice,
+      isLoose: data.isLoose.present ? data.isLoose.value : this.isLoose,
     );
   }
 
@@ -3313,14 +3396,22 @@ class SaleItem extends DataClass implements Insertable<SaleItem> {
           ..write('medicineId: $medicineId, ')
           ..write('batchId: $batchId, ')
           ..write('quantity: $quantity, ')
-          ..write('salePrice: $salePrice')
+          ..write('salePrice: $salePrice, ')
+          ..write('isLoose: $isLoose')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode =>
-      Object.hash(id, saleId, medicineId, batchId, quantity, salePrice);
+  int get hashCode => Object.hash(
+    id,
+    saleId,
+    medicineId,
+    batchId,
+    quantity,
+    salePrice,
+    isLoose,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -3330,7 +3421,8 @@ class SaleItem extends DataClass implements Insertable<SaleItem> {
           other.medicineId == this.medicineId &&
           other.batchId == this.batchId &&
           other.quantity == this.quantity &&
-          other.salePrice == this.salePrice);
+          other.salePrice == this.salePrice &&
+          other.isLoose == this.isLoose);
 }
 
 class SaleItemsCompanion extends UpdateCompanion<SaleItem> {
@@ -3340,6 +3432,7 @@ class SaleItemsCompanion extends UpdateCompanion<SaleItem> {
   final Value<int> batchId;
   final Value<int> quantity;
   final Value<int> salePrice;
+  final Value<bool> isLoose;
   const SaleItemsCompanion({
     this.id = const Value.absent(),
     this.saleId = const Value.absent(),
@@ -3347,6 +3440,7 @@ class SaleItemsCompanion extends UpdateCompanion<SaleItem> {
     this.batchId = const Value.absent(),
     this.quantity = const Value.absent(),
     this.salePrice = const Value.absent(),
+    this.isLoose = const Value.absent(),
   });
   SaleItemsCompanion.insert({
     this.id = const Value.absent(),
@@ -3355,6 +3449,7 @@ class SaleItemsCompanion extends UpdateCompanion<SaleItem> {
     required int batchId,
     required int quantity,
     required int salePrice,
+    this.isLoose = const Value.absent(),
   }) : saleId = Value(saleId),
        medicineId = Value(medicineId),
        batchId = Value(batchId),
@@ -3367,6 +3462,7 @@ class SaleItemsCompanion extends UpdateCompanion<SaleItem> {
     Expression<int>? batchId,
     Expression<int>? quantity,
     Expression<int>? salePrice,
+    Expression<bool>? isLoose,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -3375,6 +3471,7 @@ class SaleItemsCompanion extends UpdateCompanion<SaleItem> {
       if (batchId != null) 'batch_id': batchId,
       if (quantity != null) 'quantity': quantity,
       if (salePrice != null) 'sale_price': salePrice,
+      if (isLoose != null) 'is_loose': isLoose,
     });
   }
 
@@ -3385,6 +3482,7 @@ class SaleItemsCompanion extends UpdateCompanion<SaleItem> {
     Value<int>? batchId,
     Value<int>? quantity,
     Value<int>? salePrice,
+    Value<bool>? isLoose,
   }) {
     return SaleItemsCompanion(
       id: id ?? this.id,
@@ -3393,6 +3491,7 @@ class SaleItemsCompanion extends UpdateCompanion<SaleItem> {
       batchId: batchId ?? this.batchId,
       quantity: quantity ?? this.quantity,
       salePrice: salePrice ?? this.salePrice,
+      isLoose: isLoose ?? this.isLoose,
     );
   }
 
@@ -3417,6 +3516,9 @@ class SaleItemsCompanion extends UpdateCompanion<SaleItem> {
     if (salePrice.present) {
       map['sale_price'] = Variable<int>(salePrice.value);
     }
+    if (isLoose.present) {
+      map['is_loose'] = Variable<bool>(isLoose.value);
+    }
     return map;
   }
 
@@ -3428,7 +3530,8 @@ class SaleItemsCompanion extends UpdateCompanion<SaleItem> {
           ..write('medicineId: $medicineId, ')
           ..write('batchId: $batchId, ')
           ..write('quantity: $quantity, ')
-          ..write('salePrice: $salePrice')
+          ..write('salePrice: $salePrice, ')
+          ..write('isLoose: $isLoose')
           ..write(')'))
         .toString();
   }
@@ -6787,6 +6890,7 @@ typedef $$SalesTableCreateCompanionBuilder = SalesCompanion Function({
   Value<int> subtotal,
   Value<int> discount,
   Value<int> totalAmount,
+  Value<int> paidAmount,
   Value<String?> note,
   Value<DateTime> createdAt,
 });
@@ -6798,6 +6902,7 @@ typedef $$SalesTableUpdateCompanionBuilder = SalesCompanion Function({
   Value<int> subtotal,
   Value<int> discount,
   Value<int> totalAmount,
+  Value<int> paidAmount,
   Value<String?> note,
   Value<DateTime> createdAt,
 });
@@ -6896,6 +7001,11 @@ class $$SalesTableFilterComposer extends Composer<_$AppDatabase, $SalesTable> {
 
   ColumnFilters<int> get totalAmount => $composableBuilder(
     column: $table.totalAmount,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get paidAmount => $composableBuilder(
+    column: $table.paidAmount,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -7022,6 +7132,11 @@ class $$SalesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<int> get paidAmount => $composableBuilder(
+    column: $table.paidAmount,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get note => $composableBuilder(
     column: $table.note,
     builder: (column) => ColumnOrderings(column),
@@ -7084,6 +7199,11 @@ class $$SalesTableAnnotationComposer
 
   GeneratedColumn<int> get totalAmount => $composableBuilder(
     column: $table.totalAmount,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get paidAmount => $composableBuilder(
+    column: $table.paidAmount,
     builder: (column) => column,
   );
 
@@ -7206,6 +7326,7 @@ class $$SalesTableTableManager
                 Value<int> subtotal = const Value.absent(),
                 Value<int> discount = const Value.absent(),
                 Value<int> totalAmount = const Value.absent(),
+                Value<int> paidAmount = const Value.absent(),
                 Value<String?> note = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
               }) => SalesCompanion(
@@ -7216,6 +7337,7 @@ class $$SalesTableTableManager
                 subtotal: subtotal,
                 discount: discount,
                 totalAmount: totalAmount,
+                paidAmount: paidAmount,
                 note: note,
                 createdAt: createdAt,
               ),
@@ -7228,6 +7350,7 @@ class $$SalesTableTableManager
                 Value<int> subtotal = const Value.absent(),
                 Value<int> discount = const Value.absent(),
                 Value<int> totalAmount = const Value.absent(),
+                Value<int> paidAmount = const Value.absent(),
                 Value<String?> note = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
               }) => SalesCompanion.insert(
@@ -7238,6 +7361,7 @@ class $$SalesTableTableManager
                 subtotal: subtotal,
                 discount: discount,
                 totalAmount: totalAmount,
+                paidAmount: paidAmount,
                 note: note,
                 createdAt: createdAt,
               ),
@@ -7362,6 +7486,7 @@ typedef $$SaleItemsTableCreateCompanionBuilder = SaleItemsCompanion Function({
   required int batchId,
   required int quantity,
   required int salePrice,
+  Value<bool> isLoose,
 });
 typedef $$SaleItemsTableUpdateCompanionBuilder = SaleItemsCompanion Function({
   Value<int> id,
@@ -7370,6 +7495,7 @@ typedef $$SaleItemsTableUpdateCompanionBuilder = SaleItemsCompanion Function({
   Value<int> batchId,
   Value<int> quantity,
   Value<int> salePrice,
+  Value<bool> isLoose,
 });
 
 final class $$SaleItemsTableReferences
@@ -7449,6 +7575,11 @@ class $$SaleItemsTableFilterComposer
 
   ColumnFilters<int> get salePrice => $composableBuilder(
     column: $table.salePrice,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get isLoose => $composableBuilder(
+    column: $table.isLoose,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -7546,6 +7677,11 @@ class $$SaleItemsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<bool> get isLoose => $composableBuilder(
+    column: $table.isLoose,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   $$SalesTableOrderingComposer get saleId {
     final $$SalesTableOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -7633,6 +7769,9 @@ class $$SaleItemsTableAnnotationComposer
 
   GeneratedColumn<int> get salePrice =>
       $composableBuilder(column: $table.salePrice, builder: (column) => column);
+
+  GeneratedColumn<bool> get isLoose =>
+      $composableBuilder(column: $table.isLoose, builder: (column) => column);
 
   $$SalesTableAnnotationComposer get saleId {
     final $$SalesTableAnnotationComposer composer = $composerBuilder(
@@ -7738,6 +7877,7 @@ class $$SaleItemsTableTableManager
                 Value<int> batchId = const Value.absent(),
                 Value<int> quantity = const Value.absent(),
                 Value<int> salePrice = const Value.absent(),
+                Value<bool> isLoose = const Value.absent(),
               }) => SaleItemsCompanion(
                 id: id,
                 saleId: saleId,
@@ -7745,6 +7885,7 @@ class $$SaleItemsTableTableManager
                 batchId: batchId,
                 quantity: quantity,
                 salePrice: salePrice,
+                isLoose: isLoose,
               ),
           createCompanionCallback:
               ({
@@ -7754,6 +7895,7 @@ class $$SaleItemsTableTableManager
                 required int batchId,
                 required int quantity,
                 required int salePrice,
+                Value<bool> isLoose = const Value.absent(),
               }) => SaleItemsCompanion.insert(
                 id: id,
                 saleId: saleId,
@@ -7761,6 +7903,7 @@ class $$SaleItemsTableTableManager
                 batchId: batchId,
                 quantity: quantity,
                 salePrice: salePrice,
+                isLoose: isLoose,
               ),
           withReferenceMapper: (p0) => p0
               .map(
