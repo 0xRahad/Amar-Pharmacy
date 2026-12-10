@@ -31,10 +31,15 @@ class PartyPurchase {
 }
 
 class PartyPaymentRecord {
-  const PartyPaymentRecord({required this.payment, this.reference});
+  const PartyPaymentRecord({
+    required this.payment,
+    this.reference,
+    this.accountName,
+  });
 
   final Payment payment;
   final String? reference;
+  final String? accountName;
 }
 
 class PartyDetail {
@@ -68,6 +73,7 @@ class PartyPaymentInput {
     required this.paidAt,
     this.note,
     this.purchaseId,
+    this.accountId,
   });
 
   final int partyId;
@@ -75,6 +81,7 @@ class PartyPaymentInput {
   final DateTime paidAt;
   final String? note;
   final int? purchaseId;
+  final int? accountId;
 }
 
 class PartyInUseException implements Exception {

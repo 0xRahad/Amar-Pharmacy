@@ -6,8 +6,11 @@ import '../../../core/theme/app_motion.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/utils/app_format.dart';
 import '../../../core/utils/money.dart';
+import '../../../data/local/app_database.dart';
+import '../../../data/models/account_models.dart';
 import '../../../data/models/purchase_models.dart';
 import '../../../data/providers.dart';
+import '../../accounts/widgets/account_picker_dialog.dart';
 import '../../../shared/widgets/app_data_table.dart';
 import '../../../shared/widgets/confirm_dialog.dart';
 import '../../../shared/widgets/empty_view.dart';
@@ -42,16 +45,36 @@ class _PurchasesScreenState extends ConsumerState<PurchasesScreen> {
   void _setForm(bool open) => setState(() => _formOpen = open);
 
   Future<void> _markPaid(PurchaseSummary summary) async {
-    final confirmed = await showConfirmDialog(
+    final accounts = ref.read(accountsProvider).value ?? const <Account>[];
+    final accountId = await showAccountPickerDialog(
       context,
       title: AppStrings.markPaid,
       message: tr(AppStrings.markPaidMessage)
           .replaceFirst('%s', Money.edit(summary.due)),
+      accounts: accounts,
       confirmLabel: AppStrings.markPaid,
-      danger: false,
     );
-    if (!confirmed) return;
-    await ref.read(purchaseRepositoryProvider).markPaid(summary.purchase.id);
+    if (accountId == null || !mounted) return;
+    try {
+      await ref
+          .read(purchaseRepositoryProvider)
+          .markPaid(summary.purchase.id, accountId);
+    } on InsufficientBalanceException catch (error) {
+      if (!mounted) return;
+      await showMessageDialog(
+        context,
+        title: AppStrings.markPaid,
+        message: tr(AppStrings.insufficientBalance)
+            .replaceFirst('%s', tr(error.accountName)),
+      );
+    } catch (_) {
+      if (!mounted) return;
+      await showMessageDialog(
+        context,
+        title: AppStrings.markPaid,
+        message: AppStrings.saveFailed,
+      );
+    }
   }
 
   AppTableRowData _row(PurchaseSummary summary) {
@@ -90,6 +113,7 @@ class _PurchasesScreenState extends ConsumerState<PurchasesScreen> {
   }
 
   Widget _list(BuildContext context) {
+    ref.watch(accountsProvider);
     final purchases = ref.watch(purchasesProvider);
 
     return Column(

@@ -1,13 +1,16 @@
 import 'package:drift/drift.dart';
 
+import '../../core/strings/app_strings.dart';
 import '../local/app_database.dart';
 import '../models/purchase_models.dart';
+import 'ledger_repository.dart';
 import 'medicine_repository.dart';
 
 class PurchaseRepository {
-  PurchaseRepository(this._db);
+  PurchaseRepository(this._db) : _ledger = LedgerRepository(_db);
 
   final AppDatabase _db;
+  final LedgerRepository _ledger;
 
   Stream<List<PurchaseSummary>> watchAll() {
     final query =
@@ -53,13 +56,23 @@ class PurchaseRepository {
     );
   }
 
-  Future<void> markPaid(int purchaseId) {
+  Future<void> markPaid(int purchaseId, int accountId) {
     return _db.transaction(() async {
       final purchase = await (_db.select(
         _db.purchases,
       )..where((t) => t.id.equals(purchaseId))).getSingle();
       final due = purchase.totalAmount - purchase.paidAmount;
       if (due <= 0) return;
+
+      await _ledger.addEntry(
+        accountId: accountId,
+        amount: due,
+        direction: LedgerDirection.moneyOut,
+        type: LedgerType.supplierPayment,
+        occurredAt: DateTime.now(),
+        description: AppStrings.supplierPayment,
+        reference: purchase.invoiceNumber ?? '#$purchaseId',
+      );
 
       await (_db.update(_db.purchases)..where((t) => t.id.equals(purchaseId)))
           .write(PurchasesCompanion(paidAmount: Value(purchase.totalAmount)));
@@ -78,6 +91,7 @@ class PurchaseRepository {
             PaymentsCompanion.insert(
               partyId: partyId,
               purchaseId: Value(purchaseId),
+              accountId: Value(accountId),
               direction: PaymentDirection.paid,
               amount: due,
               paidAt: DateTime.now(),
@@ -94,6 +108,9 @@ class PurchaseRepository {
       );
       final paid = (input.paid ?? total).clamp(0, total);
       final due = total - paid;
+      final int? accountId = paid > 0
+          ? input.accountId ?? await _ledger.cashAccountId()
+          : null;
 
       final purchaseId = await _db
           .into(_db.purchases)
@@ -186,11 +203,24 @@ class PurchaseRepository {
               PaymentsCompanion.insert(
                 partyId: partyId,
                 purchaseId: Value(purchaseId),
+                accountId: Value(accountId),
                 direction: PaymentDirection.paid,
                 amount: paid,
                 paidAt: input.purchasedAt,
               ),
             );
+      }
+
+      if (paid > 0) {
+        await _ledger.addEntry(
+          accountId: accountId!,
+          amount: paid,
+          direction: LedgerDirection.moneyOut,
+          type: LedgerType.purchase,
+          occurredAt: input.purchasedAt,
+          description: AppStrings.purchasePayment,
+          reference: input.invoiceNumber ?? '#$purchaseId',
+        );
       }
 
       return purchaseId;

@@ -8,9 +8,11 @@ import '../../../core/theme/app_spacing.dart';
 import '../../../core/utils/app_format.dart';
 import '../../../core/utils/money.dart';
 import '../../../data/local/app_database.dart';
+import '../../../data/models/account_models.dart';
 import '../../../data/models/purchase_models.dart';
 import '../../../data/providers.dart';
 import '../../home/providers/dashboard_provider.dart';
+import '../../../shared/widgets/account_dropdown.dart';
 import '../../../shared/widgets/add_party_dialog.dart';
 import '../../../shared/widgets/app_autocomplete_field.dart';
 import '../../../shared/widgets/app_card.dart';
@@ -85,6 +87,7 @@ class _PurchaseFormScreenState extends ConsumerState<PurchaseFormScreen> {
   Party? _supplier;
   DateTime _date = DateTime.now();
   DateTime? _dueDate;
+  int? _accountId;
   _ItemFields? _newMedicineTarget;
   bool _addingMedicine = false;
   bool _saving = false;
@@ -157,7 +160,19 @@ class _PurchaseFormScreenState extends ConsumerState<PurchaseFormScreen> {
   int get _due => (_total - _paidValue).clamp(0, _total);
 
   Future<void> _pickDate() async {
-    final picked = await showAppDatePicker(context, initialDate: _date);
+    final accounts = ref.read(accountsProvider).value ?? const <Account>[];
+    DateTime? startDate;
+    if (accounts.isNotEmpty) {
+      final earliest = accounts
+          .map((account) => account.createdAt)
+          .reduce((left, right) => left.isBefore(right) ? left : right);
+      startDate = DateTime(earliest.year, earliest.month, earliest.day);
+    }
+    final picked = await showAppDatePicker(
+      context,
+      initialDate: _date,
+      firstDate: startDate,
+    );
     if (picked == null) return;
     setState(() {
       _date = picked;
@@ -263,6 +278,7 @@ class _PurchaseFormScreenState extends ConsumerState<PurchaseFormScreen> {
         paid: Money.parse(_paid.text),
         dueDate: _dueDate,
         invoiceNumber: invoiceNumber.isEmpty ? null : invoiceNumber,
+        accountId: _accountId,
         items: [
           for (final item in _items)
             PurchaseItemInput(
@@ -280,6 +296,21 @@ class _PurchaseFormScreenState extends ConsumerState<PurchaseFormScreen> {
       await ref.read(purchaseRepositoryProvider).save(input);
       ref.invalidate(dashboardProvider);
       if (mounted) widget.onClose();
+    } on TransactionBeforeStartException {
+      if (mounted) {
+        setState(() {
+          _saving = false;
+          _error = AppStrings.transactionBeforeStart;
+        });
+      }
+    } on InsufficientBalanceException catch (error) {
+      if (mounted) {
+        setState(() {
+          _saving = false;
+          _error = tr(AppStrings.insufficientBalance)
+              .replaceFirst('%s', tr(error.accountName));
+        });
+      }
     } catch (_) {
       if (mounted) {
         setState(() {
@@ -616,6 +647,11 @@ class _PurchaseFormScreenState extends ConsumerState<PurchaseFormScreen> {
   Widget _summary(TextTheme textTheme) {
     final decimal = [FilteringTextInputFormatter.allow(RegExp(r'[0-9.]'))];
     const money = TextInputType.numberWithOptions(decimal: true);
+    final accounts = ref.watch(accountsProvider).value ?? const <Account>[];
+    final accountId = _accountId ?? defaultAccountId(accounts);
+    final balance = accountId == null
+        ? null
+        : ref.watch(accountBalanceProvider(accountId)).value;
 
     Widget line(String label, String value, {bool strong = false}) => Row(
       children: [
@@ -649,6 +685,21 @@ class _PurchaseFormScreenState extends ConsumerState<PurchaseFormScreen> {
               validator: _optionalPrice,
               enabled: !_saving,
             ),
+            if (_paidValue > 0) ...[
+              const SizedBox(height: AppSpacing.md),
+              AccountDropdown(
+                accounts: accounts,
+                value: accountId,
+                onChanged: (id) => setState(() => _accountId = id),
+              ),
+              if (balance != null) ...[
+                const SizedBox(height: AppSpacing.xs),
+                Text(
+                  '${tr(AppStrings.availableBalance)}: ${Money.format(balance)}',
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+              ],
+            ],
             const SizedBox(height: AppSpacing.md),
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,

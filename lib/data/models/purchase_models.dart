@@ -35,6 +35,7 @@ class PurchaseInput {
     this.paid,
     this.dueDate,
     this.invoiceNumber,
+    this.accountId,
   });
 
   final int? partyId;
@@ -42,5 +43,6 @@ class PurchaseInput {
   final int? paid;
   final DateTime? dueDate;
   final String? invoiceNumber;
+  final int? accountId;
   final List<PurchaseItemInput> items;
 }

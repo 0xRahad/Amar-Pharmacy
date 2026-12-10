@@ -47,12 +47,14 @@ class SaleInput {
     this.partyId,
     this.discount = 0,
     this.paid,
+    this.accountId,
   });
 
   final int? partyId;
   final DateTime soldAt;
   final int discount;
   final int? paid;
+  final int? accountId;
   final List<SaleItemInput> items;
 }
 

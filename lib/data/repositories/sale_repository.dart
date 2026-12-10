@@ -4,14 +4,17 @@ import 'package:drift/drift.dart' hide Batch;
 import 'package:intl/intl.dart';
 
 import '../../core/constants/medicine_options.dart';
+import '../../core/strings/app_strings.dart';
 import '../../core/utils/stock_units.dart';
 import '../local/app_database.dart';
 import '../models/sale_models.dart';
+import 'ledger_repository.dart';
 
 class SaleRepository {
-  SaleRepository(this._db);
+  SaleRepository(this._db) : _ledger = LedgerRepository(_db);
 
   final AppDatabase _db;
+  final LedgerRepository _ledger;
 
   DateTime _today() {
     final now = DateTime.now();
@@ -104,6 +107,9 @@ class SaleRepository {
       final partyId = input.partyId;
       final paid = partyId == null ? total : (input.paid ?? 0).clamp(0, total);
       final due = total - paid;
+      final int? accountId = paid > 0
+          ? input.accountId ?? await _ledger.cashAccountId()
+          : null;
 
       final invoice = await _nextInvoice(input.soldAt);
       final saleId = await _db
@@ -197,11 +203,24 @@ class SaleRepository {
               PaymentsCompanion.insert(
                 partyId: partyId,
                 saleId: Value(saleId),
+                accountId: Value(accountId),
                 direction: PaymentDirection.received,
                 amount: paid,
                 paidAt: input.soldAt,
               ),
             );
+      }
+
+      if (paid > 0) {
+        await _ledger.addEntry(
+          accountId: accountId!,
+          amount: paid,
+          direction: LedgerDirection.moneyIn,
+          type: LedgerType.sale,
+          occurredAt: input.soldAt,
+          description: AppStrings.salePayment,
+          reference: invoice,
+        );
       }
 
       return invoice;

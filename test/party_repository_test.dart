@@ -95,7 +95,7 @@ void main() {
       PartyPaymentInput(
         partyId: customer.id,
         amount: 800,
-        paidAt: DateTime(2026, 3, 1),
+        paidAt: DateTime.now(),
       ),
     );
 
@@ -115,7 +115,7 @@ void main() {
       PartyPaymentInput(
         partyId: customer.id,
         amount: 1000,
-        paidAt: DateTime(2026, 3, 2),
+        paidAt: DateTime.now(),
       ),
     );
 
@@ -129,7 +129,30 @@ void main() {
     expect(oldestAfter.sale.paidAmount, 1000);
     expect(newestAfter.sale.paidAmount, 300);
     expect(detail.party.dueAmount, 1700);
+    expect(
+      detail.payments.every((record) => record.accountName == 'Cash'),
+      isTrue,
+    );
   });
+
+  test(
+    'payments without an account are reported without an account name',
+    () async {
+      final customer = await parties.add(PartyType.customer, 'Old', null);
+      await db
+          .into(db.payments)
+          .insert(
+            PaymentsCompanion.insert(
+              partyId: customer.id,
+              direction: PaymentDirection.received,
+              amount: 100,
+              paidAt: DateTime(2026, 1, 1),
+            ),
+          );
+      final detail = await parties.detail(customer.id);
+      expect(detail!.payments.single.accountName, isNull);
+    },
+  );
 
   test(
     'opening due corrections preserve history and leave sales alone',
@@ -225,11 +248,7 @@ void main() {
     final paid = await parties.add(PartyType.customer, 'Paid', null);
     await parties.addOpeningDue(paid.id, 100);
     await parties.recordPayment(
-      PartyPaymentInput(
-        partyId: paid.id,
-        amount: 100,
-        paidAt: DateTime(2026, 1, 1),
-      ),
+      PartyPaymentInput(partyId: paid.id, amount: 100, paidAt: DateTime.now()),
     );
     await expectLater(
       parties.delete(paid.id),

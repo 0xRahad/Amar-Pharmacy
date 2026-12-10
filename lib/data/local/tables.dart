@@ -4,6 +4,23 @@ enum PartyType { customer, supplier }
 
 enum PaymentDirection { received, paid }
 
+enum AccountKind { cash, bkash, nagad, bank }
+
+enum LedgerDirection { moneyIn, moneyOut }
+
+enum LedgerType {
+  sale,
+  purchase,
+  customerPayment,
+  supplierPayment,
+  expense,
+  deposit,
+  withdrawal,
+  transfer,
+}
+
+enum ExpenseStatus { active, cancelled }
+
 @DataClassName('Medicine')
 @TableIndex(name: 'medicines_name_idx', columns: {#name})
 class Medicines extends Table {
@@ -75,6 +92,84 @@ class OpeningDueAdjustments extends Table {
   DateTimeColumn get adjustedAt => dateTime()();
 }
 
+@DataClassName('Account')
+class Accounts extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get kind => intEnum<AccountKind>()();
+  TextColumn get name => text()();
+  IntColumn get openingBalance => integer().withDefault(const Constant(0))();
+  DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
+
+  @override
+  List<Set<Column>> get uniqueKeys => [
+    {kind},
+    {name},
+  ];
+}
+
+@DataClassName('AccountOpeningAdjustment')
+@TableIndex(
+  name: 'account_opening_adjustments_account_idx',
+  columns: {#accountId},
+)
+class AccountOpeningAdjustments extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get accountId =>
+      integer().references(Accounts, #id, onDelete: KeyAction.cascade)();
+  IntColumn get previousAmount => integer()();
+  IntColumn get newAmount => integer()();
+  IntColumn get delta => integer()();
+  DateTimeColumn get adjustedAt => dateTime()();
+}
+
+@DataClassName('LedgerEntry')
+@TableIndex(name: 'ledger_entries_account_idx', columns: {#accountId})
+@TableIndex(name: 'ledger_entries_date_idx', columns: {#occurredAt})
+@TableIndex(name: 'ledger_entries_type_idx', columns: {#type})
+@TableIndex(name: 'ledger_entries_reversal_idx', columns: {#reversalOfId})
+class LedgerEntries extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get accountId => integer().references(Accounts, #id)();
+  IntColumn get direction => intEnum<LedgerDirection>()();
+  IntColumn get amount => integer()();
+  IntColumn get type => intEnum<LedgerType>()();
+  DateTimeColumn get occurredAt => dateTime()();
+  TextColumn get description => text()();
+  TextColumn get reference => text().nullable()();
+  TextColumn get transferGroup => text().nullable()();
+  IntColumn get reversalOfId => integer().nullable()();
+  DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
+}
+
+@DataClassName('ExpenseCategory')
+class ExpenseCategories extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get name => text()();
+  DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
+
+  @override
+  List<Set<Column>> get uniqueKeys => [
+    {name},
+  ];
+}
+
+@DataClassName('Expense')
+@TableIndex(name: 'expenses_date_idx', columns: {#spentAt})
+@TableIndex(name: 'expenses_category_idx', columns: {#categoryId})
+@TableIndex(name: 'expenses_account_idx', columns: {#accountId})
+class Expenses extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get categoryId => integer().references(ExpenseCategories, #id)();
+  IntColumn get accountId => integer().references(Accounts, #id)();
+  IntColumn get amount => integer()();
+  DateTimeColumn get spentAt => dateTime()();
+  TextColumn get note => text().nullable()();
+  IntColumn get status =>
+      intEnum<ExpenseStatus>().withDefault(const Constant(0))();
+  DateTimeColumn get cancelledAt => dateTime().nullable()();
+  DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
+}
+
 @DataClassName('Purchase')
 @TableIndex(name: 'purchases_date_idx', columns: {#purchasedAt})
 @TableIndex(name: 'purchases_party_idx', columns: {#partyId})
@@ -138,6 +233,7 @@ class Payments extends Table {
   IntColumn get partyId => integer().references(Parties, #id)();
   IntColumn get saleId => integer().nullable().references(Sales, #id)();
   IntColumn get purchaseId => integer().nullable().references(Purchases, #id)();
+  IntColumn get accountId => integer().nullable().references(Accounts, #id)();
   IntColumn get direction => intEnum<PaymentDirection>()();
   IntColumn get amount => integer()();
   TextColumn get method => text().withDefault(const Constant('cash'))();

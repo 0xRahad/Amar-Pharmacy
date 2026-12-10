@@ -13,6 +13,7 @@ import '../../../core/theme/app_typography.dart';
 import '../../../core/utils/money.dart';
 import '../../../core/utils/stock_units.dart';
 import '../../../data/local/app_database.dart';
+import '../../../data/models/account_models.dart';
 import '../../../data/models/sale_models.dart';
 import '../../../data/providers.dart';
 import '../../home/providers/dashboard_provider.dart';
@@ -65,6 +66,7 @@ class _SalesScreenState extends ConsumerState<SalesScreen> {
   String _query = '';
   int _filter = 0;
   Party? _customer;
+  int? _accountId;
   bool _saving = false;
   String? _error;
   String? _success;
@@ -159,6 +161,7 @@ class _SalesScreenState extends ConsumerState<SalesScreen> {
               soldAt: DateTime.now(),
               discount: _discountValue,
               paid: Money.parse(_paid.text),
+              accountId: _accountId,
               items: [
                 for (final line in _cart)
                   SaleItemInput(
@@ -198,6 +201,7 @@ class _SalesScreenState extends ConsumerState<SalesScreen> {
     setState(() {
       _cart.clear();
       _customer = null;
+      _accountId = null;
       _saving = false;
       _error = null;
       _success = null;
@@ -209,6 +213,8 @@ class _SalesScreenState extends ConsumerState<SalesScreen> {
   @override
   Widget build(BuildContext context) {
     final customers = ref.watch(customersProvider).value ?? const <Party>[];
+    final accounts = ref.watch(accountsProvider).value ?? const <Account>[];
+    final accountId = _accountId ?? defaultAccountId(accounts);
     final cart = _cartList(context);
     final summary = tr(AppStrings.cartSummary)
         .replaceFirst('%s', '${_cart.length}')
@@ -249,6 +255,10 @@ class _SalesScreenState extends ConsumerState<SalesScreen> {
                     total: _total,
                     paid: _paid,
                     due: _due,
+                    accounts: accounts,
+                    accountId: accountId,
+                    onAccountChanged: (id) => setState(() => _accountId = id),
+                    showAccountSelector: _paidValue > 0,
                     error: _error,
                     success: _success,
                     saving: _saving,

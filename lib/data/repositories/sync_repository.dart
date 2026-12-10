@@ -15,24 +15,35 @@ class SyncRepository {
 
   final AppDatabase _db;
 
-  Future<Map<String, dynamic>> snapshot() async {
-    List<Map<String, dynamic>> rows<T extends DataClass>(List<T> items) =>
-        items.map((item) => item.toJson()).toList();
+  Future<Map<String, dynamic>> snapshot() {
+    return _db.transaction(() async {
+      List<Map<String, dynamic>> rows<T extends DataClass>(List<T> items) =>
+          items.map((item) => item.toJson()).toList();
 
-    return {
-      'version': _db.schemaVersion,
-      'medicines': rows(await _db.select(_db.medicines).get()),
-      'batches': rows(await _db.select(_db.batches).get()),
-      'parties': rows(await _db.select(_db.parties).get()),
-      'purchases': rows(await _db.select(_db.purchases).get()),
-      'purchaseItems': rows(await _db.select(_db.purchaseItems).get()),
-      'sales': rows(await _db.select(_db.sales).get()),
-      'saleItems': rows(await _db.select(_db.saleItems).get()),
-      'payments': rows(await _db.select(_db.payments).get()),
-      'openingDueAdjustments': rows(
-        await _db.select(_db.openingDueAdjustments).get(),
-      ),
-    };
+      return {
+        'version': _db.schemaVersion,
+        'medicines': rows(await _db.select(_db.medicines).get()),
+        'batches': rows(await _db.select(_db.batches).get()),
+        'parties': rows(await _db.select(_db.parties).get()),
+        'purchases': rows(await _db.select(_db.purchases).get()),
+        'purchaseItems': rows(await _db.select(_db.purchaseItems).get()),
+        'sales': rows(await _db.select(_db.sales).get()),
+        'saleItems': rows(await _db.select(_db.saleItems).get()),
+        'payments': rows(await _db.select(_db.payments).get()),
+        'openingDueAdjustments': rows(
+          await _db.select(_db.openingDueAdjustments).get(),
+        ),
+        'accounts': rows(await _db.select(_db.accounts).get()),
+        'accountOpeningAdjustments': rows(
+          await _db.select(_db.accountOpeningAdjustments).get(),
+        ),
+        'ledgerEntries': rows(await _db.select(_db.ledgerEntries).get()),
+        'expenseCategories': rows(
+          await _db.select(_db.expenseCategories).get(),
+        ),
+        'expenses': rows(await _db.select(_db.expenses).get()),
+      };
+    });
   }
 
   Future<RestoreResult> restoreFrom(Map<String, dynamic> data) async {
@@ -64,6 +75,11 @@ class SyncRepository {
     final saleItems = rows('saleItems');
     final payments = rows('payments');
     final openingAdjustments = rows('openingDueAdjustments');
+    final accounts = rows('accounts');
+    final accountOpeningAdjustments = rows('accountOpeningAdjustments');
+    final ledgerEntries = rows('ledgerEntries');
+    final expenseCategories = rows('expenseCategories');
+    final expenses = rows('expenses');
 
     fill(medicines, {
       'genericName': null,
@@ -92,12 +108,19 @@ class SyncRepository {
     fill(payments, {
       'saleId': null,
       'purchaseId': null,
+      'accountId': null,
       'method': 'cash',
       'note': null,
     });
+    fill(ledgerEntries, {'reversalOfId': null});
 
     await _db.transaction(() async {
       await _db.delete(_db.payments).go();
+      await _db.delete(_db.expenses).go();
+      await _db.delete(_db.ledgerEntries).go();
+      await _db.delete(_db.expenseCategories).go();
+      await _db.delete(_db.accountOpeningAdjustments).go();
+      await _db.delete(_db.accounts).go();
       await _db.delete(_db.saleItems).go();
       await _db.delete(_db.sales).go();
       await _db.delete(_db.purchaseItems).go();
@@ -107,6 +130,17 @@ class SyncRepository {
       await _db.delete(_db.openingDueAdjustments).go();
       await _db.delete(_db.parties).go();
       await _db.batch((batch) {
+        batch.insertAll(_db.accounts, accounts.map(Account.fromJson).toList());
+        batch.insertAll(
+          _db.accountOpeningAdjustments,
+          accountOpeningAdjustments
+              .map(AccountOpeningAdjustment.fromJson)
+              .toList(),
+        );
+        batch.insertAll(
+          _db.expenseCategories,
+          expenseCategories.map(ExpenseCategory.fromJson).toList(),
+        );
         batch.insertAll(_db.parties, parties.map(Party.fromJson).toList());
         batch.insertAll(
           _db.medicines,
@@ -127,6 +161,11 @@ class SyncRepository {
           saleItems.map(SaleItem.fromJson).toList(),
         );
         batch.insertAll(_db.payments, payments.map(Payment.fromJson).toList());
+        batch.insertAll(_db.expenses, expenses.map(Expense.fromJson).toList());
+        batch.insertAll(
+          _db.ledgerEntries,
+          ledgerEntries.map(LedgerEntry.fromJson).toList(),
+        );
         batch.insertAll(
           _db.openingDueAdjustments,
           openingAdjustments.map(OpeningDueAdjustment.fromJson).toList(),
@@ -135,6 +174,7 @@ class SyncRepository {
       if (version < AppDatabase.initialPaymentSchemaVersion) {
         await _db.backfillInitialPayments();
       }
+      await _db.initializeAccountsModule();
     });
     return RestoreResult.restored;
   }

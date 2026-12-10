@@ -8,6 +8,7 @@ import '../../../core/theme/app_spacing.dart';
 import '../../../core/utils/app_format.dart';
 import '../../../core/utils/money.dart';
 import '../../../data/local/app_database.dart';
+import '../../../data/models/account_models.dart';
 import '../../../data/models/party_models.dart';
 import '../../../data/providers.dart';
 import '../../../shared/widgets/app_card.dart';
@@ -22,6 +23,7 @@ import '../../../shared/widgets/stat_card.dart';
 import '../../../shared/widgets/status_badge.dart';
 import '../../home/providers/dashboard_provider.dart';
 import '../../reports/providers/report_provider.dart';
+import '../../accounts/widgets/account_picker_dialog.dart';
 import '../providers/party_provider.dart';
 import '../widgets/opening_due_dialog.dart';
 import '../widgets/party_form_dialog.dart';
@@ -148,10 +150,12 @@ class _PartyDetailScreenState extends ConsumerState<PartyDetailScreen> {
 
   Future<void> _collect(PartyDetail detail) async {
     if (_processing) return;
+    final accounts = ref.read(accountsProvider).value ?? const <Account>[];
     final result = await showPartyPaymentDialog(
       context,
       type: widget.type,
       due: detail.party.dueAmount,
+      accounts: accounts,
     );
     if (result == null || !mounted) return;
 
@@ -168,11 +172,14 @@ class _PartyDetailScreenState extends ConsumerState<PartyDetailScreen> {
               amount: result.amount,
               paidAt: result.paidAt,
               note: result.note,
+              accountId: result.accountId,
             ),
           );
       if (!mounted) return;
       _refresh();
       _setFeedback(tr(AppStrings.paymentSaved), error: false);
+    } on TransactionBeforeStartException {
+      _setFeedback(tr(AppStrings.transactionBeforeStart), error: true);
     } on OverpaymentException {
       _setFeedback(tr(AppStrings.amountTooHigh), error: true);
     } on InvalidPaymentException {
@@ -240,15 +247,16 @@ class _PartyDetailScreenState extends ConsumerState<PartyDetailScreen> {
 
   Future<void> _markPaid(PartyPurchase item) async {
     if (_processing || item.due <= 0) return;
-    final confirmed = await showConfirmDialog(
+    final accounts = ref.read(accountsProvider).value ?? const <Account>[];
+    final accountId = await showAccountPickerDialog(
       context,
       title: AppStrings.markPaid,
       message: tr(AppStrings.markPaidMessage)
           .replaceFirst('%s', Money.edit(item.due)),
+      accounts: accounts,
       confirmLabel: AppStrings.markPaid,
-      danger: false,
     );
-    if (!confirmed || !mounted) return;
+    if (accountId == null || !mounted) return;
 
     setState(() {
       _processing = true;
@@ -263,6 +271,7 @@ class _PartyDetailScreenState extends ConsumerState<PartyDetailScreen> {
               amount: item.due,
               paidAt: DateTime.now(),
               purchaseId: item.purchase.id,
+              accountId: accountId,
             ),
           );
       if (!mounted) return;
@@ -295,6 +304,7 @@ class _PartyDetailScreenState extends ConsumerState<PartyDetailScreen> {
 
   @override
   Widget build(BuildContext context) {
+    ref.watch(accountsProvider);
     return ref
         .watch(partyDetailProvider(widget.partyId))
         .when(
@@ -677,6 +687,7 @@ class _PartyDetailScreenState extends ConsumerState<PartyDetailScreen> {
         AppTableColumn(label: AppStrings.date, flex: 2),
         AppTableColumn(label: AppStrings.paymentAmount, flex: 2),
         AppTableColumn(label: AppStrings.appliedTo, flex: 2),
+        AppTableColumn(label: AppStrings.account, flex: 2),
         AppTableColumn(label: AppStrings.note, flex: 3),
       ],
       itemCount: items.length,
@@ -687,6 +698,7 @@ class _PartyDetailScreenState extends ConsumerState<PartyDetailScreen> {
             AppFormat.date.format(item.payment.paidAt),
             Money.format(item.payment.amount),
             item.reference ?? AppStrings.dues,
+            item.accountName ?? AppStrings.notRecorded,
             item.payment.note ?? '—',
           ],
         );

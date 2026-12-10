@@ -1,4 +1,8 @@
 import 'package:amar_pharmacy/data/local/app_database.dart';
+import 'package:amar_pharmacy/data/models/account_models.dart';
+import 'package:amar_pharmacy/data/repositories/accounts_repository.dart';
+import 'package:amar_pharmacy/data/repositories/expense_repository.dart';
+import 'package:amar_pharmacy/data/repositories/ledger_repository.dart';
 import 'package:amar_pharmacy/data/repositories/party_repository.dart';
 import 'package:amar_pharmacy/data/repositories/sync_repository.dart';
 import 'package:drift/drift.dart' hide isNotNull, isNull;
@@ -47,6 +51,23 @@ void main() {
           ..where((t) => t.id.equals(supplier.id)))
         .write(const PartiesCompanion(dueAmount: Value(1500)));
 
+    final accounts = AccountsRepository(source);
+    final cash = (await accounts.accounts()).firstWhere(
+      (account) => account.kind == AccountKind.cash,
+    );
+    await accounts.setOpeningBalances({cash.id: 10000});
+    final now = DateTime.now();
+    await accounts.deposit(accountId: cash.id, amount: 5000, occurredAt: now);
+    final categories = await source.select(source.expenseCategories).get();
+    await ExpenseRepository(source).addExpense(
+      ExpenseInput(
+        categoryId: categories.first.id,
+        accountId: cash.id,
+        amount: 1000,
+        spentAt: now,
+      ),
+    );
+
     final snapshot = await SyncRepository(source).snapshot();
     expect(snapshot['version'], source.schemaVersion);
     expect(snapshot['openingDueAdjustments'], hasLength(2));
@@ -69,6 +90,26 @@ void main() {
     final restoredPayments = await target.select(target.payments).get();
     expect(restoredPayments.length, 1);
     expect(restoredPayments.single.amount, 500);
+
+    final restoredAccounts = await target.select(target.accounts).get();
+    expect(restoredAccounts.length, 4);
+    final restoredCategories = await target
+        .select(target.expenseCategories)
+        .get();
+    expect(restoredCategories.length, 8);
+    final restoredLedger = await target.select(target.ledgerEntries).get();
+    expect(restoredLedger.length, 2);
+    final restoredExpenses = await target.select(target.expenses).get();
+    expect(restoredExpenses.length, 1);
+    expect(restoredExpenses.single.amount, 1000);
+    final restoredOpeningAdjustments = await target
+        .select(target.accountOpeningAdjustments)
+        .get();
+    expect(restoredOpeningAdjustments.length, 1);
+    expect(restoredOpeningAdjustments.single.previousAmount, 0);
+    expect(restoredOpeningAdjustments.single.newAmount, 10000);
+    expect(restoredOpeningAdjustments.single.delta, 10000);
+    expect(await LedgerRepository(target).balance(cash.id), 14000);
   });
 
   test('version 7 backups default new fields and backfill payments', () async {
@@ -139,7 +180,63 @@ void main() {
     final payments = await db.select(db.payments).get();
     expect(payments.length, 2);
     expect(payments.map((payment) => payment.amount).toSet(), {400, 300});
+    expect(payments.every((payment) => payment.accountId == null), isTrue);
+
+    final accounts = await db.select(db.accounts).get();
+    expect(accounts.length, 4);
+    final categories = await db.select(db.expenseCategories).get();
+    expect(categories.length, 8);
+    expect(await db.select(db.ledgerEntries).get(), isEmpty);
+    expect(await db.select(db.expenses).get(), isEmpty);
+    expect(await db.select(db.accountOpeningAdjustments).get(), isEmpty);
   });
+
+  test(
+    'version 10 backups restore ledger entries without reversal links',
+    () async {
+      final db = AppDatabase(NativeDatabase.memory());
+      addTearDown(() async {
+        await db.close();
+      });
+
+      final result = await SyncRepository(db).restoreFrom({
+        'version': 10,
+        'accounts': [
+          for (var index = 0; index < AccountKind.values.length; index++)
+            {
+              'id': index + 1,
+              'kind': AccountKind.values[index].index,
+              'name':
+                  AppDatabase.defaultAccountNames[AccountKind.values[index]]!,
+              'openingBalance': 0,
+              'createdAt': DateTime(2026, 1, 1).millisecondsSinceEpoch,
+            },
+        ],
+        'ledgerEntries': [
+          {
+            'id': 1,
+            'accountId': 1,
+            'direction': LedgerDirection.moneyIn.index,
+            'amount': 1000,
+            'type': LedgerType.deposit.index,
+            'occurredAt': DateTime(2026, 1, 1).millisecondsSinceEpoch,
+            'description': 'Owner deposit',
+            'reference': null,
+            'transferGroup': null,
+            'createdAt': DateTime(2026, 1, 1).millisecondsSinceEpoch,
+          },
+        ],
+      });
+
+      expect(result, RestoreResult.restored);
+      expect((await db.select(db.accounts).get()).length, 4);
+      final ledger = await db.select(db.ledgerEntries).getSingle();
+      expect(ledger.reversalOfId, isNull);
+      expect(ledger.amount, 1000);
+      expect((await db.select(db.expenseCategories).get()).length, 8);
+      expect(await db.select(db.accountOpeningAdjustments).get(), isEmpty);
+    },
+  );
 
   test('backups from a newer schema are rejected', () async {
     final db = AppDatabase(NativeDatabase.memory());

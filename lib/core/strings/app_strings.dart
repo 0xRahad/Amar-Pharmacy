@@ -202,6 +202,77 @@ class AppStrings {
   static const String appliedTo = 'Applied to';
   static const String clear = 'Clear';
 
+  static const String accounts = 'Accounts';
+  static const String overview = 'Overview';
+  static const String transactions = 'Transactions';
+  static const String expenses = 'Expenses';
+  static const String totalBalance = 'Total available balance';
+  static const String allAccounts = 'All accounts';
+  static const String allTypes = 'All types';
+  static const String allCategories = 'All categories';
+  static const String todayReceived = "Today's money received";
+  static const String todayPaid = "Today's money paid";
+  static const String todayExpenses = "Today's expenses";
+  static const String addMoney = 'Add money';
+  static const String withdrawMoney = 'Withdraw money';
+  static const String addExpense = 'Add expense';
+  static const String transferMoney = 'Transfer money';
+  static const String openingBalances = 'Opening balances';
+  static const String setOpeningBalances = 'Set opening balances';
+  static const String openingBalance = 'Opening balance';
+  static const String accountsStartedOn = 'Accounts started on';
+  static const String paymentAccount = 'Payment account';
+  static const String fromAccount = 'From account';
+  static const String toAccount = 'To account';
+  static const String expenseCategory = 'Expense category';
+  static const String newCategory = 'New category';
+  static const String categoryName = 'Category name';
+  static const String searchTransactions = 'Search description or reference...';
+  static const String description = 'Description';
+  static const String received = 'Received';
+  static const String reference = 'Reference';
+  static const String salePayment = 'Sale payment';
+  static const String purchasePayment = 'Purchase payment';
+  static const String customerPayment = 'Customer payment';
+  static const String supplierPayment = 'Supplier payment';
+  static const String expense = 'Expense';
+  static const String ownerDeposit = 'Owner deposit';
+  static const String ownerWithdrawal = 'Owner withdrawal';
+  static const String transfer = 'Transfer';
+  static const String insufficientBalance =
+      'Not enough balance in %s. Add money in Accounts or choose another account.';
+  static const String invalidAccount = 'Select a valid account';
+  static const String sameAccount = 'Choose two different accounts';
+  static const String openingBalanceTooLow =
+      'Opening balance is too low for the recorded transactions in %s.';
+  static const String active = 'Active';
+  static const String cancelled = 'Cancelled';
+  static const String noTransactions = 'No transactions yet';
+  static const String noExpenses = 'No expenses yet';
+  static const String expenseSaved = 'Expense saved';
+  static const String expenseUpdated = 'Expense updated';
+  static const String expenseCancelled = 'Expense cancelled';
+  static const String expenseFailed = 'Could not save the expense';
+  static const String cancelExpense = 'Cancel expense';
+  static const String cancelExpenseMessage =
+      'Cancel this expense? The amount will be returned to the account.';
+  static const String editExpense = 'Edit expense';
+  static const String notRecorded = 'Not recorded';
+  static const String availableBalance = 'Available balance';
+  static const String accountingStartHint =
+      'Transactions cannot be dated before the accounts start date.';
+  static const String transactionBeforeStart =
+      'Transactions cannot be dated before the accounting start date.';
+  static const String cancelTransaction = 'Cancel transaction';
+  static const String cancelTransactionMessage =
+      'Cancel this transaction? A reversal will be recorded and the original history will be kept.';
+  static const String transactionCancelled = 'Transaction cancelled';
+  static const String alreadyCancelled =
+      'This transaction is already cancelled';
+  static const String depositCancelled = 'Deposit cancelled';
+  static const String withdrawalCancelled = 'Withdrawal cancelled';
+  static const String transferCancelled = 'Transfer cancelled';
+
   static const String save = 'Save';
   static const String cancel = 'Cancel';
   static const String delete = 'Delete';

@@ -6,6 +6,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/utils/money.dart';
 import '../../../data/local/app_database.dart';
+import '../../../shared/widgets/account_dropdown.dart';
 import '../../../shared/widgets/app_card.dart';
 import '../../../shared/widgets/app_dropdown_field.dart';
 import '../../../shared/widgets/app_text_field.dart';
@@ -29,6 +30,10 @@ class BillingPanel extends StatelessWidget {
     required this.total,
     required this.paid,
     required this.due,
+    required this.accounts,
+    required this.accountId,
+    required this.onAccountChanged,
+    required this.showAccountSelector,
     required this.onSave,
     this.error,
     this.success,
@@ -48,6 +53,10 @@ class BillingPanel extends StatelessWidget {
   final int total;
   final TextEditingController paid;
   final int due;
+  final List<Account> accounts;
+  final int? accountId;
+  final ValueChanged<int?> onAccountChanged;
+  final bool showAccountSelector;
   final VoidCallback onSave;
   final String? error;
   final String? success;
@@ -135,6 +144,14 @@ class BillingPanel extends StatelessWidget {
               ),
             ],
           ),
+          if (showAccountSelector) ...[
+            const SizedBox(height: AppSpacing.md),
+            AccountDropdown(
+              accounts: accounts,
+              value: accountId,
+              onChanged: onAccountChanged,
+            ),
+          ],
           const SizedBox(height: AppSpacing.md),
           _line(textTheme, AppStrings.subtotal, Money.format(subtotal)),
           const SizedBox(height: AppSpacing.xs),

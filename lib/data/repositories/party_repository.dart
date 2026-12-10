@@ -2,13 +2,16 @@ import 'dart:math';
 
 import 'package:drift/drift.dart';
 
+import '../../core/strings/app_strings.dart';
 import '../local/app_database.dart';
 import '../models/party_models.dart';
+import 'ledger_repository.dart';
 
 class PartyRepository {
-  PartyRepository(this._db);
+  PartyRepository(this._db) : _ledger = LedgerRepository(_db);
 
   final AppDatabase _db;
+  final LedgerRepository _ledger;
 
   Stream<List<Party>> watch(PartyType type) {
     return (_db.select(_db.parties)
@@ -150,6 +153,10 @@ class PartyRepository {
                   _db.purchases,
                   _db.purchases.id.equalsExp(_db.payments.purchaseId),
                 ),
+                leftOuterJoin(
+                  _db.accounts,
+                  _db.accounts.id.equalsExp(_db.payments.accountId),
+                ),
               ])
               ..where(_db.payments.partyId.equals(id))
               ..orderBy([
@@ -177,6 +184,7 @@ class PartyRepository {
           PartyPaymentRecord(
             payment: row.readTable(_db.payments),
             reference: _paymentReference(row),
+            accountName: row.readTableOrNull(_db.accounts)?.name,
           ),
       ],
       openingAdjustments: adjustmentRows,
@@ -272,6 +280,7 @@ class PartyRepository {
       if (input.amount <= 0) throw const InvalidPaymentException();
       if (input.amount > party.dueAmount) throw const OverpaymentException();
 
+      final accountId = input.accountId ?? await _ledger.cashAccountId();
       final direction = party.type == PartyType.customer
           ? PaymentDirection.received
           : PaymentDirection.paid;
@@ -308,12 +317,22 @@ class PartyRepository {
               PaymentsCompanion.insert(
                 partyId: party.id,
                 purchaseId: Value(purchase.id),
+                accountId: Value(accountId),
                 direction: direction,
                 amount: input.amount,
                 paidAt: input.paidAt,
                 note: Value(input.note),
               ),
             );
+        await _ledger.addEntry(
+          accountId: accountId,
+          amount: input.amount,
+          direction: LedgerDirection.moneyOut,
+          type: LedgerType.supplierPayment,
+          occurredAt: input.paidAt,
+          description: AppStrings.supplierPayment,
+          reference: purchase.invoiceNumber ?? '#${purchase.id}',
+        );
         return;
       }
 
@@ -381,12 +400,30 @@ class PartyRepository {
           .insert(
             PaymentsCompanion.insert(
               partyId: party.id,
+              accountId: Value(accountId),
               direction: direction,
               amount: input.amount,
               paidAt: input.paidAt,
               note: Value(input.note),
             ),
           );
+
+      final isCustomer = party.type == PartyType.customer;
+      await _ledger.addEntry(
+        accountId: accountId,
+        amount: input.amount,
+        direction: isCustomer
+            ? LedgerDirection.moneyIn
+            : LedgerDirection.moneyOut,
+        type: isCustomer
+            ? LedgerType.customerPayment
+            : LedgerType.supplierPayment,
+        occurredAt: input.paidAt,
+        description: isCustomer
+            ? AppStrings.customerPayment
+            : AppStrings.supplierPayment,
+        reference: party.name,
+      );
     });
   }
 

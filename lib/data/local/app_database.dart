@@ -3,7 +3,14 @@ import 'package:drift_flutter/drift_flutter.dart';
 
 import 'tables.dart';
 
-export 'tables.dart' show PartyType, PaymentDirection;
+export 'tables.dart'
+    show
+        PartyType,
+        PaymentDirection,
+        AccountKind,
+        LedgerDirection,
+        LedgerType,
+        ExpenseStatus;
 
 part 'app_database.g.dart';
 
@@ -16,6 +23,11 @@ part 'app_database.g.dart';
     PurchaseItems,
     Sales,
     SaleItems,
+    Accounts,
+    AccountOpeningAdjustments,
+    LedgerEntries,
+    ExpenseCategories,
+    Expenses,
     Payments,
     OpeningDueAdjustments,
     AppSettings,
@@ -26,9 +38,60 @@ class AppDatabase extends _$AppDatabase {
     : super(executor ?? driftDatabase(name: 'amar_pharmacy'));
 
   static const int initialPaymentSchemaVersion = 8;
+  static const int accountsSchemaVersion = 10;
+  static const int accountsSafetySchemaVersion = 11;
+
+  static const Map<AccountKind, String> defaultAccountNames = {
+    AccountKind.cash: 'Cash',
+    AccountKind.bkash: 'bKash',
+    AccountKind.nagad: 'Nagad',
+    AccountKind.bank: 'Bank',
+  };
+
+  static const List<String> defaultExpenseCategories = [
+    'Shop rent',
+    'Electricity bill',
+    'Employee salary',
+    'Transport',
+    'Food and refreshments',
+    'Internet and telephone',
+    'Maintenance',
+    'Other',
+  ];
 
   @override
-  int get schemaVersion => 9;
+  int get schemaVersion => accountsSafetySchemaVersion;
+
+  Future<void> initializeAccountsModule() async {
+    final accountCount = accounts.id.count();
+    final accountRow = await (selectOnly(
+      accounts,
+    )..addColumns([accountCount])).getSingle();
+    if ((accountRow.read(accountCount) ?? 0) == 0) {
+      await batch((batch) {
+        batch.insertAll(accounts, [
+          for (final kind in AccountKind.values)
+            AccountsCompanion.insert(
+              kind: kind,
+              name: defaultAccountNames[kind]!,
+            ),
+        ]);
+      });
+    }
+
+    final categoryCount = expenseCategories.id.count();
+    final categoryRow = await (selectOnly(
+      expenseCategories,
+    )..addColumns([categoryCount])).getSingle();
+    if ((categoryRow.read(categoryCount) ?? 0) == 0) {
+      await batch((batch) {
+        batch.insertAll(expenseCategories, [
+          for (final name in defaultExpenseCategories)
+            ExpenseCategoriesCompanion.insert(name: name),
+        ]);
+      });
+    }
+  }
 
   Future<void> backfillInitialPayments() async {
     final saleRows =
@@ -84,7 +147,10 @@ class AppDatabase extends _$AppDatabase {
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
-    onCreate: (migrator) => migrator.createAll(),
+    onCreate: (migrator) async {
+      await migrator.createAll();
+      await initializeAccountsModule();
+    },
     onUpgrade: (migrator, from, to) async {
       if (from < 2) {
         await migrator.alterTable(
@@ -139,6 +205,28 @@ class AppDatabase extends _$AppDatabase {
       if (from < 9) {
         await migrator.createTable(openingDueAdjustments);
         await migrator.createIndex(openingDueAdjustmentsPartyIdx);
+      }
+      if (from < accountsSchemaVersion) {
+        await migrator.createTable(accounts);
+        await migrator.createTable(ledgerEntries);
+        await migrator.createTable(expenseCategories);
+        await migrator.createTable(expenses);
+        await migrator.addColumn(payments, payments.accountId);
+        await migrator.createIndex(ledgerEntriesAccountIdx);
+        await migrator.createIndex(ledgerEntriesDateIdx);
+        await migrator.createIndex(ledgerEntriesTypeIdx);
+        await migrator.createIndex(expensesDateIdx);
+        await migrator.createIndex(expensesCategoryIdx);
+        await migrator.createIndex(expensesAccountIdx);
+        await initializeAccountsModule();
+      }
+      if (from < accountsSafetySchemaVersion) {
+        if (from >= accountsSchemaVersion) {
+          await migrator.addColumn(ledgerEntries, ledgerEntries.reversalOfId);
+        }
+        await migrator.createTable(accountOpeningAdjustments);
+        await migrator.createIndex(accountOpeningAdjustmentsAccountIdx);
+        await migrator.createIndex(ledgerEntriesReversalIdx);
       }
     },
     beforeOpen: (details) async {

@@ -4,6 +4,9 @@ import '../core/localization/translator.dart';
 import '../core/utils/money.dart';
 import 'local/app_database.dart';
 import 'repositories/account_repository.dart';
+import 'repositories/accounts_repository.dart';
+import 'repositories/expense_repository.dart';
+import 'repositories/ledger_repository.dart';
 import 'repositories/medicine_repository.dart';
 import 'repositories/party_repository.dart';
 import 'repositories/purchase_repository.dart';
@@ -61,6 +64,27 @@ final syncRepositoryProvider = Provider<SyncRepository>(
 
 final accountRepositoryProvider = Provider<AccountRepository>(
   (ref) => AccountRepository(ref.watch(databaseProvider)),
+);
+
+final ledgerRepositoryProvider = Provider<LedgerRepository>(
+  (ref) => LedgerRepository(ref.watch(databaseProvider)),
+);
+
+final accountsRepositoryProvider = Provider<AccountsRepository>(
+  (ref) => AccountsRepository(ref.watch(databaseProvider)),
+);
+
+final expenseRepositoryProvider = Provider<ExpenseRepository>(
+  (ref) => ExpenseRepository(ref.watch(databaseProvider)),
+);
+
+final accountsProvider = StreamProvider<List<Account>>(
+  (ref) => ref.watch(accountsRepositoryProvider).watchAccounts(),
+);
+
+final accountBalanceProvider = StreamProvider.autoDispose.family<int, int>(
+  (ref, accountId) =>
+      ref.watch(accountsRepositoryProvider).watchBalance(accountId),
 );
 
 final settingsProvider = StreamProvider<StoreSettings>(

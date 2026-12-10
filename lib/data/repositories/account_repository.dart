@@ -20,6 +20,11 @@ class AccountRepository {
   Future<void> _clearLocal() {
     return _db.transaction(() async {
       await _db.delete(_db.payments).go();
+      await _db.delete(_db.expenses).go();
+      await _db.delete(_db.ledgerEntries).go();
+      await _db.delete(_db.expenseCategories).go();
+      await _db.delete(_db.accountOpeningAdjustments).go();
+      await _db.delete(_db.accounts).go();
       await _db.delete(_db.saleItems).go();
       await _db.delete(_db.sales).go();
       await _db.delete(_db.purchaseItems).go();
