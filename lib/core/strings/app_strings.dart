@@ -130,6 +130,7 @@ class AppStrings {
   static const String preparingWorkspace = 'Preparing your workspace...';
   static const String noData = 'No data found';
   static const String somethingWentWrong = 'Something went wrong';
+  static const String retry = 'Retry';
 
   static const String minimize = 'Minimize';
   static const String maximize = 'Maximize';

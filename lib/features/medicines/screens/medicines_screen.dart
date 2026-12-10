@@ -35,6 +35,13 @@ class _MedicinesScreenState extends ConsumerState<MedicinesScreen> {
   static const double _actionsWidth = 220;
 
   final ScrollController _scroll = ScrollController();
+  late final TextEditingController _search;
+
+  @override
+  void initState() {
+    super.initState();
+    _search = TextEditingController(text: ref.read(medicineSearchProvider));
+  }
 
   @override
   void dispose() {
@@ -42,10 +49,6 @@ class _MedicinesScreenState extends ConsumerState<MedicinesScreen> {
     _scroll.dispose();
     super.dispose();
   }
-
-  late final TextEditingController _search = TextEditingController(
-    text: ref.read(medicineSearchProvider),
-  );
 
   bool _formOpen = false;
   MedicineDetail? _editing;

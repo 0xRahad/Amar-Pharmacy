@@ -14,10 +14,12 @@ class SplashScreen extends StatefulWidget {
     super.key,
     required this.ready,
     required this.onComplete,
+    required this.onError,
   });
 
   final Future<void> ready;
   final VoidCallback onComplete;
+  final ValueChanged<Object> onError;
 
   @override
   State<SplashScreen> createState() => _SplashScreenState();
@@ -66,7 +68,14 @@ class _SplashScreenState extends State<SplashScreen>
   Future<void> _run() async {
     _intro.forward();
     _float.repeat();
-    await Future.wait([_load.forward().orCancel, widget.ready]);
+    try {
+      await Future.wait([_load.forward().orCancel, widget.ready]);
+    } on TickerCanceled {
+      return;
+    } catch (error) {
+      if (mounted) widget.onError(error);
+      return;
+    }
     if (mounted) widget.onComplete();
   }
 
@@ -117,14 +126,16 @@ class _SplashScreenState extends State<SplashScreen>
   Widget _scatterIcon(int index, Size area) {
     final spec = _specs[index];
     final start = index * 0.03;
-    final curve = CurvedAnimation(
-      parent: _intro,
-      curve: Interval(start, start + 0.55, curve: Curves.easeOutCubic),
-    ).value;
-    final fade = CurvedAnimation(
-      parent: _intro,
-      curve: Interval(start, start + 0.3, curve: AppMotion.emphasized),
-    ).value;
+    final curve = Interval(
+      start,
+      start + 0.55,
+      curve: Curves.easeOutCubic,
+    ).transform(_intro.value);
+    final fade = Interval(
+      start,
+      start + 0.3,
+      curve: AppMotion.emphasized,
+    ).transform(_intro.value);
 
     final target = Offset(spec.x * area.width / 2, spec.y * area.height / 2);
     final phase = _float.value * 2 * math.pi + index * 1.3;
@@ -157,10 +168,11 @@ class _SplashScreenState extends State<SplashScreen>
   }
 
   Widget _logo() {
-    final t = CurvedAnimation(
-      parent: _intro,
-      curve: const Interval(0.35, 0.85, curve: AppMotion.enter),
-    ).value;
+    final t = const Interval(
+      0.35,
+      0.85,
+      curve: AppMotion.enter,
+    ).transform(_intro.value);
 
     return Opacity(
       opacity: t,

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/theme/app_motion.dart';
@@ -25,6 +27,7 @@ class _FadeSlideInState extends State<FadeSlideIn>
   late final AnimationController _controller;
   late final Animation<double> _opacity;
   late final Animation<Offset> _slide;
+  Timer? _timer;
 
   @override
   void initState() {
@@ -36,7 +39,7 @@ class _FadeSlideInState extends State<FadeSlideIn>
       end: Offset.zero,
     ).animate(CurvedAnimation(parent: _controller, curve: AppMotion.enter));
 
-    Future<void>.delayed(widget.delay, () {
+    _timer = Timer(widget.delay, () {
       if (mounted) {
         _controller.forward();
       }
@@ -45,6 +48,7 @@ class _FadeSlideInState extends State<FadeSlideIn>
 
   @override
   void dispose() {
+    _timer?.cancel();
     _controller.dispose();
     super.dispose();
   }

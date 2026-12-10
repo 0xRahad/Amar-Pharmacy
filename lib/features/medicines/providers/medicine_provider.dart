@@ -14,10 +14,11 @@ final medicineSearchProvider = NotifierProvider<MedicineSearchNotifier, String>(
   MedicineSearchNotifier.new,
 );
 
-final medicineSummariesProvider = StreamProvider<List<MedicineSummary>>((ref) {
-  final query = ref.watch(medicineSearchProvider);
-  return ref.watch(medicineRepositoryProvider).watchSummaries(query);
-});
+final medicineSummariesProvider =
+    StreamProvider.autoDispose<List<MedicineSummary>>((ref) {
+      final query = ref.watch(medicineSearchProvider);
+      return ref.watch(medicineRepositoryProvider).watchSummaries(query);
+    });
 
 final medicineDetailProvider = FutureProvider.autoDispose
     .family<MedicineDetail?, int>(

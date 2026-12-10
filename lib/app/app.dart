@@ -2,6 +2,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../core/constants/app_constants.dart';
+import '../core/localization/translator.dart';
+import '../core/strings/app_strings.dart';
 import '../core/theme/app_motion.dart';
 import '../core/theme/app_spacing.dart';
 import '../core/theme/app_theme.dart';
@@ -22,6 +24,7 @@ class AmarPharmacyApp extends ConsumerStatefulWidget {
 
 class _AmarPharmacyAppState extends ConsumerState<AmarPharmacyApp> {
   bool _initialized = false;
+  Object? _initError;
 
   @override
   Widget build(BuildContext context) {
@@ -56,11 +59,39 @@ class _AmarPharmacyAppState extends ConsumerState<AmarPharmacyApp> {
         switchOutCurve: AppMotion.standard,
         child: _initialized
             ? _authenticated()
+            : _initError != null
+            ? _initFailure()
             : SplashScreen(
                 key: const ValueKey('splash'),
                 ready: ref.read(appInitProvider.future),
                 onComplete: () => setState(() => _initialized = true),
+                onError: (error) => setState(() => _initError = error),
               ),
+      ),
+    );
+  }
+
+  Widget _initFailure() {
+    return Scaffold(
+      key: const ValueKey('init-failure'),
+      body: Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              tr(AppStrings.somethingWentWrong),
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
+            const SizedBox(height: AppSpacing.lg),
+            FilledButton(
+              onPressed: () {
+                setState(() => _initError = null);
+                ref.invalidate(appInitProvider);
+              },
+              child: Text(tr(AppStrings.retry)),
+            ),
+          ],
+        ),
       ),
     );
   }

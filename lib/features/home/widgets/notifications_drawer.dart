@@ -22,10 +22,12 @@ Future<void> showNotificationsDrawer(BuildContext context) {
     transitionDuration: AppMotion.normal,
     pageBuilder: (_, _, _) => const _NotificationsDrawer(),
     transitionBuilder: (_, animation, _, child) => SlideTransition(
-      position: Tween<Offset>(
-        begin: const Offset(1, 0),
-        end: Offset.zero,
-      ).animate(CurvedAnimation(parent: animation, curve: AppMotion.enter)),
+      position: animation.drive(
+        Tween<Offset>(
+          begin: const Offset(1, 0),
+          end: Offset.zero,
+        ).chain(CurveTween(curve: AppMotion.enter)),
+      ),
       child: child,
     ),
   );

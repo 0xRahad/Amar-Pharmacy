@@ -9,6 +9,6 @@ final sellableProvider = FutureProvider.autoDispose
       (ref, query) => ref.watch(saleRepositoryProvider).searchSellable(query),
     );
 
-final customersProvider = StreamProvider<List<Party>>(
+final customersProvider = StreamProvider.autoDispose<List<Party>>(
   (ref) => ref.watch(partyRepositoryProvider).watch(PartyType.customer),
 );

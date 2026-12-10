@@ -125,6 +125,7 @@ const Map<String, String> bnStrings = {
   AppStrings.preparingWorkspace: 'আপনার ওয়ার্কস্পেস প্রস্তুত হচ্ছে...',
   AppStrings.noData: 'কোনো তথ্য পাওয়া যায়নি',
   AppStrings.somethingWentWrong: 'কিছু ভুল হয়েছে',
+  AppStrings.retry: 'আবার চেষ্টা করুন',
   AppStrings.minimize: 'ছোট করুন',
   AppStrings.maximize: 'বড় করুন',
   AppStrings.restore: 'পুনরুদ্ধার',
