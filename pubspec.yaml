@@ -11,20 +11,15 @@ dependencies:
     sdk: flutter
   material_ui: ^1.1.0
   cupertino_icons: ^1.0.8
-  connectivity_plus: ^7.3.2
   uuid: ^4.6.0
   drift: ^2.35.4
   drift_flutter: ^0.3.1
   flutter_riverpod: ^3.5.0
-  go_router: ^18.2.0
   window_manager: ^0.5.1
   intl: ^0.20.3
-  file_picker: ^13.6.0
   path_provider: ^2.1.6
   path: ^1.9.1
-  fl_chart: ^1.3.2
   flutter_native_splash: ^2.4.8
-  flutter_svg: ^2.5.1
   supabase_flutter: ^2.18.4
   skeletonizer: ^3.0.0
 

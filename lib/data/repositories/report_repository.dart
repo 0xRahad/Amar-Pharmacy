@@ -6,7 +6,7 @@ import '../models/report_models.dart';
 import 'settings_repository.dart';
 
 class ReportRepository {
-  ReportRepository(this._db) : _settings = SettingsRepository(_db);
+  ReportRepository(this._db, this._settings);
 
   final AppDatabase _db;
   final SettingsRepository _settings;

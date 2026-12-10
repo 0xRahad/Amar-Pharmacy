@@ -50,6 +50,8 @@ class SettingsRepository {
 
   final AppDatabase _db;
 
+  StoreSettings? _cached;
+
   StoreSettings _parse(List<SettingEntry> entries) {
     final values = {for (final e in entries) e.key: e.value};
     const defaults = StoreSettings();
@@ -73,13 +75,23 @@ class SettingsRepository {
   }
 
   Stream<StoreSettings> watch() =>
-      _db.select(_db.appSettings).watch().map(_parse);
+      _db.select(_db.appSettings).watch().map((entries) {
+        final settings = _parse(entries);
+        _cached = settings;
+        return settings;
+      });
 
-  Future<StoreSettings> load() async =>
-      _parse(await _db.select(_db.appSettings).get());
+  Future<StoreSettings> load() async {
+    final cached = _cached;
+    if (cached != null) return cached;
+    final settings = _parse(await _db.select(_db.appSettings).get());
+    _cached = settings;
+    return settings;
+  }
 
-  Future<void> _put(Map<String, String> values) {
-    return _db.batch((batch) {
+  Future<void> _put(Map<String, String> values) async {
+    _cached = null;
+    await _db.batch((batch) {
       batch.insertAllOnConflictUpdate(_db.appSettings, [
         for (final entry in values.entries)
           AppSettingsCompanion.insert(key: entry.key, value: entry.value),

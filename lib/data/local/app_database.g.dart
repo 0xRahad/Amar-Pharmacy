@@ -4323,9 +4323,21 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     'batches_medicine_idx',
     'CREATE INDEX batches_medicine_idx ON batches (medicine_id)',
   );
+  late final Index partiesTypeIdx = Index(
+    'parties_type_idx',
+    'CREATE INDEX parties_type_idx ON parties (type)',
+  );
+  late final Index partiesDueIdx = Index(
+    'parties_due_idx',
+    'CREATE INDEX parties_due_idx ON parties (due_amount)',
+  );
   late final Index purchasesDateIdx = Index(
     'purchases_date_idx',
     'CREATE INDEX purchases_date_idx ON purchases (purchased_at)',
+  );
+  late final Index purchasesPartyIdx = Index(
+    'purchases_party_idx',
+    'CREATE INDEX purchases_party_idx ON purchases (party_id)',
   );
   late final Index purchaseItemsPurchaseIdx = Index(
     'purchase_items_purchase_idx',
@@ -4335,9 +4347,17 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     'sales_date_idx',
     'CREATE INDEX sales_date_idx ON sales (sold_at)',
   );
+  late final Index salesPartyIdx = Index(
+    'sales_party_idx',
+    'CREATE INDEX sales_party_idx ON sales (party_id)',
+  );
   late final Index saleItemsSaleIdx = Index(
     'sale_items_sale_idx',
     'CREATE INDEX sale_items_sale_idx ON sale_items (sale_id)',
+  );
+  late final Index paymentsPartyIdx = Index(
+    'payments_party_idx',
+    'CREATE INDEX payments_party_idx ON payments (party_id)',
   );
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
@@ -4356,10 +4376,15 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     medicinesNameIdx,
     batchesExpiryIdx,
     batchesMedicineIdx,
+    partiesTypeIdx,
+    partiesDueIdx,
     purchasesDateIdx,
+    purchasesPartyIdx,
     purchaseItemsPurchaseIdx,
     salesDateIdx,
+    salesPartyIdx,
     saleItemsSaleIdx,
+    paymentsPartyIdx,
   ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([

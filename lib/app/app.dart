@@ -1,3 +1,5 @@
+import 'dart:ui' show AppExitResponse;
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -25,6 +27,24 @@ class AmarPharmacyApp extends ConsumerStatefulWidget {
 class _AmarPharmacyAppState extends ConsumerState<AmarPharmacyApp> {
   bool _initialized = false;
   Object? _initError;
+  late final AppLifecycleListener _lifecycle;
+
+  @override
+  void initState() {
+    super.initState();
+    _lifecycle = AppLifecycleListener(onExitRequested: _onExitRequested);
+  }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    super.dispose();
+  }
+
+  Future<AppExitResponse> _onExitRequested() async {
+    await ref.read(databaseCloseProvider)();
+    return AppExitResponse.exit;
+  }
 
   @override
   Widget build(BuildContext context) {

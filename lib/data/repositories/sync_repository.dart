@@ -1,3 +1,6 @@
+import 'dart:convert';
+import 'dart:isolate';
+
 import 'package:drift/drift.dart' hide Batch;
 
 import '../local/app_database.dart';
@@ -82,9 +85,11 @@ class SyncRepository {
 
   Future<void> upload() async {
     final user = SupabaseService.currentUser!;
+    final payload = await snapshot();
+    final encoded = await Isolate.run(() => jsonEncode(payload));
     await SupabaseService.client.from(_table).upsert({
       'user_id': user.id,
-      'payload': await snapshot(),
+      'payload': encoded,
       'updated_at': DateTime.now().toUtc().toIso8601String(),
     });
   }
@@ -107,6 +112,10 @@ class SyncRepository {
         .eq('user_id', user.id)
         .maybeSingle();
     if (row == null) return RestoreResult.noBackup;
-    return restoreFrom(row['payload'] as Map<String, dynamic>);
+    final payload = row['payload'];
+    final data = payload is String
+        ? jsonDecode(payload) as Map<String, dynamic>
+        : payload as Map<String, dynamic>;
+    return restoreFrom(data);
   }
 }

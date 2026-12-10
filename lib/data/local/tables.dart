@@ -48,6 +48,8 @@ class AppSettings extends Table {
 }
 
 @DataClassName('Party')
+@TableIndex(name: 'parties_type_idx', columns: {#type})
+@TableIndex(name: 'parties_due_idx', columns: {#dueAmount})
 class Parties extends Table {
   IntColumn get id => integer().autoIncrement()();
   TextColumn get name => text().withLength(min: 1, max: 200)();
@@ -60,6 +62,7 @@ class Parties extends Table {
 
 @DataClassName('Purchase')
 @TableIndex(name: 'purchases_date_idx', columns: {#purchasedAt})
+@TableIndex(name: 'purchases_party_idx', columns: {#partyId})
 class Purchases extends Table {
   IntColumn get id => integer().autoIncrement()();
   IntColumn get partyId => integer().nullable().references(Parties, #id)();
@@ -85,6 +88,7 @@ class PurchaseItems extends Table {
 
 @DataClassName('Sale')
 @TableIndex(name: 'sales_date_idx', columns: {#soldAt})
+@TableIndex(name: 'sales_party_idx', columns: {#partyId})
 class Sales extends Table {
   IntColumn get id => integer().autoIncrement()();
   IntColumn get partyId => integer().nullable().references(Parties, #id)();
@@ -112,6 +116,7 @@ class SaleItems extends Table {
 }
 
 @DataClassName('Payment')
+@TableIndex(name: 'payments_party_idx', columns: {#partyId})
 class Payments extends Table {
   IntColumn get id => integer().autoIncrement()();
   IntColumn get partyId => integer().references(Parties, #id)();

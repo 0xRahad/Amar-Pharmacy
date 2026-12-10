@@ -48,9 +48,6 @@ class SaleRepository {
     return grouped;
   }
 
-  Future<List<Batch>> _fefoBatches(int medicineId) async =>
-      (await _fefoBatchMap([medicineId]))[medicineId] ?? const [];
-
   Future<List<SellableMedicine>> searchSellable(String query) async {
     final pattern = '%${query.trim()}%';
     final medicines =
@@ -85,17 +82,16 @@ class SaleRepository {
 
   Future<String> _nextInvoice(DateTime date) async {
     final prefix = 'INV-${DateFormat('yyMMdd').format(date)}-';
-    final stored =
+    final latest =
         await (_db.select(_db.sales)
-              ..where((t) => t.invoiceNumber.like('$prefix%')))
-            .map((row) => row.invoiceNumber)
-            .get();
-    var highest = 0;
-    for (final number in stored) {
-      final sequence = int.tryParse(number.substring(prefix.length));
-      if (sequence != null && sequence > highest) highest = sequence;
-    }
-    return '$prefix${(highest + 1).toString().padLeft(3, '0')}';
+              ..where((t) => t.invoiceNumber.like('$prefix%'))
+              ..orderBy([(t) => OrderingTerm.desc(t.id)])
+              ..limit(1))
+            .getSingleOrNull();
+    final sequence = latest == null
+        ? 0
+        : int.tryParse(latest.invoiceNumber.substring(prefix.length)) ?? 0;
+    return '$prefix${(sequence + 1).toString().padLeft(3, '0')}';
   }
 
   Future<String> save(SaleInput input) {
@@ -124,10 +120,17 @@ class SaleRepository {
             ),
           );
 
-      for (final item in input.items) {
-        final medicine = await (_db.select(
+      final medicineIds = input.items.map((item) => item.medicineId).toSet();
+      final medicines = {
+        for (final medicine in await (_db.select(
           _db.medicines,
-        )..where((t) => t.id.equals(item.medicineId))).getSingle();
+        )..where((t) => t.id.isIn(medicineIds))).get())
+          medicine.id: medicine,
+      };
+      final batchMap = await _fefoBatchMap(medicineIds);
+
+      for (final item in input.items) {
+        final medicine = medicines[item.medicineId]!;
         final perUnit = medicine.piecesPerUnit;
         final asPieces =
             item.loose &&
@@ -135,8 +138,9 @@ class SaleRepository {
             perUnit != null;
 
         var need = item.quantity;
-        for (final batch in await _fefoBatches(medicine.id)) {
-          if (need == 0) break;
+        final batches = batchMap[medicine.id] ?? const <Batch>[];
+        for (var index = 0; index < batches.length && need > 0; index++) {
+          final batch = batches[index];
           final int take;
           if (asPieces) {
             final pieces = batch.quantity * perUnit + batch.looseQuantity;
@@ -148,14 +152,16 @@ class SaleRepository {
               sold: take,
             )!;
             await _updateStock(batch.id, rest.quantity, rest.loose);
+            batches[index] = batch.copyWith(
+              quantity: rest.quantity,
+              looseQuantity: rest.loose,
+            );
           } else {
             take = min(batch.quantity, need);
             if (take <= 0) continue;
-            await _updateStock(
-              batch.id,
-              batch.quantity - take,
-              batch.looseQuantity,
-            );
+            final remaining = batch.quantity - take;
+            await _updateStock(batch.id, remaining, batch.looseQuantity);
+            batches[index] = batch.copyWith(quantity: remaining);
           }
           need -= take;
           await _db
