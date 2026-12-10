@@ -26,6 +26,7 @@ class AccountRepository {
       await _db.delete(_db.purchases).go();
       await _db.delete(_db.batches).go();
       await _db.delete(_db.medicines).go();
+      await _db.delete(_db.openingDueAdjustments).go();
       await _db.delete(_db.parties).go();
       await _db.delete(_db.appSettings).go();
     });

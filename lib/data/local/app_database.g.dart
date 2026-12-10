@@ -1165,6 +1165,40 @@ class $PartiesTable extends Parties with TableInfo<$PartiesTable, Party> {
     requiredDuringInsert: false,
     defaultValue: const Constant(0),
   );
+  static const VerificationMeta _openingDueMeta = const VerificationMeta(
+    'openingDue',
+  );
+  @override
+  late final GeneratedColumn<int> openingDue = GeneratedColumn<int>(
+    'opening_due',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _contactNameMeta = const VerificationMeta(
+    'contactName',
+  );
+  @override
+  late final GeneratedColumn<String> contactName = GeneratedColumn<String>(
+    'contact_name',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _contactPhoneMeta = const VerificationMeta(
+    'contactPhone',
+  );
+  @override
+  late final GeneratedColumn<String> contactPhone = GeneratedColumn<String>(
+    'contact_phone',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _createdAtMeta = const VerificationMeta(
     'createdAt',
   );
@@ -1185,6 +1219,9 @@ class $PartiesTable extends Parties with TableInfo<$PartiesTable, Party> {
     address,
     type,
     dueAmount,
+    openingDue,
+    contactName,
+    contactPhone,
     createdAt,
   ];
   @override
@@ -1228,6 +1265,30 @@ class $PartiesTable extends Parties with TableInfo<$PartiesTable, Party> {
         dueAmount.isAcceptableOrUnknown(data['due_amount']!, _dueAmountMeta),
       );
     }
+    if (data.containsKey('opening_due')) {
+      context.handle(
+        _openingDueMeta,
+        openingDue.isAcceptableOrUnknown(data['opening_due']!, _openingDueMeta),
+      );
+    }
+    if (data.containsKey('contact_name')) {
+      context.handle(
+        _contactNameMeta,
+        contactName.isAcceptableOrUnknown(
+          data['contact_name']!,
+          _contactNameMeta,
+        ),
+      );
+    }
+    if (data.containsKey('contact_phone')) {
+      context.handle(
+        _contactPhoneMeta,
+        contactPhone.isAcceptableOrUnknown(
+          data['contact_phone']!,
+          _contactPhoneMeta,
+        ),
+      );
+    }
     if (data.containsKey('created_at')) {
       context.handle(
         _createdAtMeta,
@@ -1269,6 +1330,18 @@ class $PartiesTable extends Parties with TableInfo<$PartiesTable, Party> {
         DriftSqlType.int,
         data['${effectivePrefix}due_amount'],
       )!,
+      openingDue: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}opening_due'],
+      )!,
+      contactName: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}contact_name'],
+      ),
+      contactPhone: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}contact_phone'],
+      ),
       createdAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}created_at'],
@@ -1292,6 +1365,9 @@ class Party extends DataClass implements Insertable<Party> {
   final String? address;
   final PartyType type;
   final int dueAmount;
+  final int openingDue;
+  final String? contactName;
+  final String? contactPhone;
   final DateTime createdAt;
   const Party({
     required this.id,
@@ -1300,6 +1376,9 @@ class Party extends DataClass implements Insertable<Party> {
     this.address,
     required this.type,
     required this.dueAmount,
+    required this.openingDue,
+    this.contactName,
+    this.contactPhone,
     required this.createdAt,
   });
   @override
@@ -1317,6 +1396,13 @@ class Party extends DataClass implements Insertable<Party> {
       map['type'] = Variable<int>($PartiesTable.$convertertype.toSql(type));
     }
     map['due_amount'] = Variable<int>(dueAmount);
+    map['opening_due'] = Variable<int>(openingDue);
+    if (!nullToAbsent || contactName != null) {
+      map['contact_name'] = Variable<String>(contactName);
+    }
+    if (!nullToAbsent || contactPhone != null) {
+      map['contact_phone'] = Variable<String>(contactPhone);
+    }
     map['created_at'] = Variable<DateTime>(createdAt);
     return map;
   }
@@ -1333,6 +1419,13 @@ class Party extends DataClass implements Insertable<Party> {
           : Value(address),
       type: Value(type),
       dueAmount: Value(dueAmount),
+      openingDue: Value(openingDue),
+      contactName: contactName == null && nullToAbsent
+          ? const Value.absent()
+          : Value(contactName),
+      contactPhone: contactPhone == null && nullToAbsent
+          ? const Value.absent()
+          : Value(contactPhone),
       createdAt: Value(createdAt),
     );
   }
@@ -1351,6 +1444,9 @@ class Party extends DataClass implements Insertable<Party> {
         serializer.fromJson<int>(json['type']),
       ),
       dueAmount: serializer.fromJson<int>(json['dueAmount']),
+      openingDue: serializer.fromJson<int>(json['openingDue']),
+      contactName: serializer.fromJson<String?>(json['contactName']),
+      contactPhone: serializer.fromJson<String?>(json['contactPhone']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
     );
   }
@@ -1364,6 +1460,9 @@ class Party extends DataClass implements Insertable<Party> {
       'address': serializer.toJson<String?>(address),
       'type': serializer.toJson<int>($PartiesTable.$convertertype.toJson(type)),
       'dueAmount': serializer.toJson<int>(dueAmount),
+      'openingDue': serializer.toJson<int>(openingDue),
+      'contactName': serializer.toJson<String?>(contactName),
+      'contactPhone': serializer.toJson<String?>(contactPhone),
       'createdAt': serializer.toJson<DateTime>(createdAt),
     };
   }
@@ -1375,6 +1474,9 @@ class Party extends DataClass implements Insertable<Party> {
     Value<String?> address = const Value.absent(),
     PartyType? type,
     int? dueAmount,
+    int? openingDue,
+    Value<String?> contactName = const Value.absent(),
+    Value<String?> contactPhone = const Value.absent(),
     DateTime? createdAt,
   }) => Party(
     id: id ?? this.id,
@@ -1383,6 +1485,9 @@ class Party extends DataClass implements Insertable<Party> {
     address: address.present ? address.value : this.address,
     type: type ?? this.type,
     dueAmount: dueAmount ?? this.dueAmount,
+    openingDue: openingDue ?? this.openingDue,
+    contactName: contactName.present ? contactName.value : this.contactName,
+    contactPhone: contactPhone.present ? contactPhone.value : this.contactPhone,
     createdAt: createdAt ?? this.createdAt,
   );
   Party copyWithCompanion(PartiesCompanion data) {
@@ -1393,6 +1498,15 @@ class Party extends DataClass implements Insertable<Party> {
       address: data.address.present ? data.address.value : this.address,
       type: data.type.present ? data.type.value : this.type,
       dueAmount: data.dueAmount.present ? data.dueAmount.value : this.dueAmount,
+      openingDue: data.openingDue.present
+          ? data.openingDue.value
+          : this.openingDue,
+      contactName: data.contactName.present
+          ? data.contactName.value
+          : this.contactName,
+      contactPhone: data.contactPhone.present
+          ? data.contactPhone.value
+          : this.contactPhone,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
     );
   }
@@ -1406,14 +1520,27 @@ class Party extends DataClass implements Insertable<Party> {
           ..write('address: $address, ')
           ..write('type: $type, ')
           ..write('dueAmount: $dueAmount, ')
+          ..write('openingDue: $openingDue, ')
+          ..write('contactName: $contactName, ')
+          ..write('contactPhone: $contactPhone, ')
           ..write('createdAt: $createdAt')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode =>
-      Object.hash(id, name, phone, address, type, dueAmount, createdAt);
+  int get hashCode => Object.hash(
+    id,
+    name,
+    phone,
+    address,
+    type,
+    dueAmount,
+    openingDue,
+    contactName,
+    contactPhone,
+    createdAt,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -1424,6 +1551,9 @@ class Party extends DataClass implements Insertable<Party> {
           other.address == this.address &&
           other.type == this.type &&
           other.dueAmount == this.dueAmount &&
+          other.openingDue == this.openingDue &&
+          other.contactName == this.contactName &&
+          other.contactPhone == this.contactPhone &&
           other.createdAt == this.createdAt);
 }
 
@@ -1434,6 +1564,9 @@ class PartiesCompanion extends UpdateCompanion<Party> {
   final Value<String?> address;
   final Value<PartyType> type;
   final Value<int> dueAmount;
+  final Value<int> openingDue;
+  final Value<String?> contactName;
+  final Value<String?> contactPhone;
   final Value<DateTime> createdAt;
   const PartiesCompanion({
     this.id = const Value.absent(),
@@ -1442,6 +1575,9 @@ class PartiesCompanion extends UpdateCompanion<Party> {
     this.address = const Value.absent(),
     this.type = const Value.absent(),
     this.dueAmount = const Value.absent(),
+    this.openingDue = const Value.absent(),
+    this.contactName = const Value.absent(),
+    this.contactPhone = const Value.absent(),
     this.createdAt = const Value.absent(),
   });
   PartiesCompanion.insert({
@@ -1451,6 +1587,9 @@ class PartiesCompanion extends UpdateCompanion<Party> {
     this.address = const Value.absent(),
     required PartyType type,
     this.dueAmount = const Value.absent(),
+    this.openingDue = const Value.absent(),
+    this.contactName = const Value.absent(),
+    this.contactPhone = const Value.absent(),
     this.createdAt = const Value.absent(),
   }) : name = Value(name),
        type = Value(type);
@@ -1461,6 +1600,9 @@ class PartiesCompanion extends UpdateCompanion<Party> {
     Expression<String>? address,
     Expression<int>? type,
     Expression<int>? dueAmount,
+    Expression<int>? openingDue,
+    Expression<String>? contactName,
+    Expression<String>? contactPhone,
     Expression<DateTime>? createdAt,
   }) {
     return RawValuesInsertable({
@@ -1470,6 +1612,9 @@ class PartiesCompanion extends UpdateCompanion<Party> {
       if (address != null) 'address': address,
       if (type != null) 'type': type,
       if (dueAmount != null) 'due_amount': dueAmount,
+      if (openingDue != null) 'opening_due': openingDue,
+      if (contactName != null) 'contact_name': contactName,
+      if (contactPhone != null) 'contact_phone': contactPhone,
       if (createdAt != null) 'created_at': createdAt,
     });
   }
@@ -1481,6 +1626,9 @@ class PartiesCompanion extends UpdateCompanion<Party> {
     Value<String?>? address,
     Value<PartyType>? type,
     Value<int>? dueAmount,
+    Value<int>? openingDue,
+    Value<String?>? contactName,
+    Value<String?>? contactPhone,
     Value<DateTime>? createdAt,
   }) {
     return PartiesCompanion(
@@ -1490,6 +1638,9 @@ class PartiesCompanion extends UpdateCompanion<Party> {
       address: address ?? this.address,
       type: type ?? this.type,
       dueAmount: dueAmount ?? this.dueAmount,
+      openingDue: openingDue ?? this.openingDue,
+      contactName: contactName ?? this.contactName,
+      contactPhone: contactPhone ?? this.contactPhone,
       createdAt: createdAt ?? this.createdAt,
     );
   }
@@ -1517,6 +1668,15 @@ class PartiesCompanion extends UpdateCompanion<Party> {
     if (dueAmount.present) {
       map['due_amount'] = Variable<int>(dueAmount.value);
     }
+    if (openingDue.present) {
+      map['opening_due'] = Variable<int>(openingDue.value);
+    }
+    if (contactName.present) {
+      map['contact_name'] = Variable<String>(contactName.value);
+    }
+    if (contactPhone.present) {
+      map['contact_phone'] = Variable<String>(contactPhone.value);
+    }
     if (createdAt.present) {
       map['created_at'] = Variable<DateTime>(createdAt.value);
     }
@@ -1532,6 +1692,9 @@ class PartiesCompanion extends UpdateCompanion<Party> {
           ..write('address: $address, ')
           ..write('type: $type, ')
           ..write('dueAmount: $dueAmount, ')
+          ..write('openingDue: $openingDue, ')
+          ..write('contactName: $contactName, ')
+          ..write('contactPhone: $contactPhone, ')
           ..write('createdAt: $createdAt')
           ..write(')'))
         .toString();
@@ -1617,6 +1780,17 @@ class $PurchasesTable extends Purchases
     requiredDuringInsert: false,
     defaultValue: const Constant(0),
   );
+  static const VerificationMeta _dueDateMeta = const VerificationMeta(
+    'dueDate',
+  );
+  @override
+  late final GeneratedColumn<DateTime> dueDate = GeneratedColumn<DateTime>(
+    'due_date',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _noteMeta = const VerificationMeta('note');
   @override
   late final GeneratedColumn<String> note = GeneratedColumn<String>(
@@ -1646,6 +1820,7 @@ class $PurchasesTable extends Purchases
     purchasedAt,
     totalAmount,
     paidAmount,
+    dueDate,
     note,
     createdAt,
   ];
@@ -1705,6 +1880,12 @@ class $PurchasesTable extends Purchases
         paidAmount.isAcceptableOrUnknown(data['paid_amount']!, _paidAmountMeta),
       );
     }
+    if (data.containsKey('due_date')) {
+      context.handle(
+        _dueDateMeta,
+        dueDate.isAcceptableOrUnknown(data['due_date']!, _dueDateMeta),
+      );
+    }
     if (data.containsKey('note')) {
       context.handle(
         _noteMeta,
@@ -1750,6 +1931,10 @@ class $PurchasesTable extends Purchases
         DriftSqlType.int,
         data['${effectivePrefix}paid_amount'],
       )!,
+      dueDate: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}due_date'],
+      ),
       note: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}note'],
@@ -1774,6 +1959,7 @@ class Purchase extends DataClass implements Insertable<Purchase> {
   final DateTime purchasedAt;
   final int totalAmount;
   final int paidAmount;
+  final DateTime? dueDate;
   final String? note;
   final DateTime createdAt;
   const Purchase({
@@ -1783,6 +1969,7 @@ class Purchase extends DataClass implements Insertable<Purchase> {
     required this.purchasedAt,
     required this.totalAmount,
     required this.paidAmount,
+    this.dueDate,
     this.note,
     required this.createdAt,
   });
@@ -1799,6 +1986,9 @@ class Purchase extends DataClass implements Insertable<Purchase> {
     map['purchased_at'] = Variable<DateTime>(purchasedAt);
     map['total_amount'] = Variable<int>(totalAmount);
     map['paid_amount'] = Variable<int>(paidAmount);
+    if (!nullToAbsent || dueDate != null) {
+      map['due_date'] = Variable<DateTime>(dueDate);
+    }
     if (!nullToAbsent || note != null) {
       map['note'] = Variable<String>(note);
     }
@@ -1818,6 +2008,9 @@ class Purchase extends DataClass implements Insertable<Purchase> {
       purchasedAt: Value(purchasedAt),
       totalAmount: Value(totalAmount),
       paidAmount: Value(paidAmount),
+      dueDate: dueDate == null && nullToAbsent
+          ? const Value.absent()
+          : Value(dueDate),
       note: note == null && nullToAbsent ? const Value.absent() : Value(note),
       createdAt: Value(createdAt),
     );
@@ -1835,6 +2028,7 @@ class Purchase extends DataClass implements Insertable<Purchase> {
       purchasedAt: serializer.fromJson<DateTime>(json['purchasedAt']),
       totalAmount: serializer.fromJson<int>(json['totalAmount']),
       paidAmount: serializer.fromJson<int>(json['paidAmount']),
+      dueDate: serializer.fromJson<DateTime?>(json['dueDate']),
       note: serializer.fromJson<String?>(json['note']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
     );
@@ -1849,6 +2043,7 @@ class Purchase extends DataClass implements Insertable<Purchase> {
       'purchasedAt': serializer.toJson<DateTime>(purchasedAt),
       'totalAmount': serializer.toJson<int>(totalAmount),
       'paidAmount': serializer.toJson<int>(paidAmount),
+      'dueDate': serializer.toJson<DateTime?>(dueDate),
       'note': serializer.toJson<String?>(note),
       'createdAt': serializer.toJson<DateTime>(createdAt),
     };
@@ -1861,6 +2056,7 @@ class Purchase extends DataClass implements Insertable<Purchase> {
     DateTime? purchasedAt,
     int? totalAmount,
     int? paidAmount,
+    Value<DateTime?> dueDate = const Value.absent(),
     Value<String?> note = const Value.absent(),
     DateTime? createdAt,
   }) => Purchase(
@@ -1872,6 +2068,7 @@ class Purchase extends DataClass implements Insertable<Purchase> {
     purchasedAt: purchasedAt ?? this.purchasedAt,
     totalAmount: totalAmount ?? this.totalAmount,
     paidAmount: paidAmount ?? this.paidAmount,
+    dueDate: dueDate.present ? dueDate.value : this.dueDate,
     note: note.present ? note.value : this.note,
     createdAt: createdAt ?? this.createdAt,
   );
@@ -1891,6 +2088,7 @@ class Purchase extends DataClass implements Insertable<Purchase> {
       paidAmount: data.paidAmount.present
           ? data.paidAmount.value
           : this.paidAmount,
+      dueDate: data.dueDate.present ? data.dueDate.value : this.dueDate,
       note: data.note.present ? data.note.value : this.note,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
     );
@@ -1905,6 +2103,7 @@ class Purchase extends DataClass implements Insertable<Purchase> {
           ..write('purchasedAt: $purchasedAt, ')
           ..write('totalAmount: $totalAmount, ')
           ..write('paidAmount: $paidAmount, ')
+          ..write('dueDate: $dueDate, ')
           ..write('note: $note, ')
           ..write('createdAt: $createdAt')
           ..write(')'))
@@ -1919,6 +2118,7 @@ class Purchase extends DataClass implements Insertable<Purchase> {
     purchasedAt,
     totalAmount,
     paidAmount,
+    dueDate,
     note,
     createdAt,
   );
@@ -1932,6 +2132,7 @@ class Purchase extends DataClass implements Insertable<Purchase> {
           other.purchasedAt == this.purchasedAt &&
           other.totalAmount == this.totalAmount &&
           other.paidAmount == this.paidAmount &&
+          other.dueDate == this.dueDate &&
           other.note == this.note &&
           other.createdAt == this.createdAt);
 }
@@ -1943,6 +2144,7 @@ class PurchasesCompanion extends UpdateCompanion<Purchase> {
   final Value<DateTime> purchasedAt;
   final Value<int> totalAmount;
   final Value<int> paidAmount;
+  final Value<DateTime?> dueDate;
   final Value<String?> note;
   final Value<DateTime> createdAt;
   const PurchasesCompanion({
@@ -1952,6 +2154,7 @@ class PurchasesCompanion extends UpdateCompanion<Purchase> {
     this.purchasedAt = const Value.absent(),
     this.totalAmount = const Value.absent(),
     this.paidAmount = const Value.absent(),
+    this.dueDate = const Value.absent(),
     this.note = const Value.absent(),
     this.createdAt = const Value.absent(),
   });
@@ -1962,6 +2165,7 @@ class PurchasesCompanion extends UpdateCompanion<Purchase> {
     required DateTime purchasedAt,
     this.totalAmount = const Value.absent(),
     this.paidAmount = const Value.absent(),
+    this.dueDate = const Value.absent(),
     this.note = const Value.absent(),
     this.createdAt = const Value.absent(),
   }) : purchasedAt = Value(purchasedAt);
@@ -1972,6 +2176,7 @@ class PurchasesCompanion extends UpdateCompanion<Purchase> {
     Expression<DateTime>? purchasedAt,
     Expression<int>? totalAmount,
     Expression<int>? paidAmount,
+    Expression<DateTime>? dueDate,
     Expression<String>? note,
     Expression<DateTime>? createdAt,
   }) {
@@ -1982,6 +2187,7 @@ class PurchasesCompanion extends UpdateCompanion<Purchase> {
       if (purchasedAt != null) 'purchased_at': purchasedAt,
       if (totalAmount != null) 'total_amount': totalAmount,
       if (paidAmount != null) 'paid_amount': paidAmount,
+      if (dueDate != null) 'due_date': dueDate,
       if (note != null) 'note': note,
       if (createdAt != null) 'created_at': createdAt,
     });
@@ -1994,6 +2200,7 @@ class PurchasesCompanion extends UpdateCompanion<Purchase> {
     Value<DateTime>? purchasedAt,
     Value<int>? totalAmount,
     Value<int>? paidAmount,
+    Value<DateTime?>? dueDate,
     Value<String?>? note,
     Value<DateTime>? createdAt,
   }) {
@@ -2004,6 +2211,7 @@ class PurchasesCompanion extends UpdateCompanion<Purchase> {
       purchasedAt: purchasedAt ?? this.purchasedAt,
       totalAmount: totalAmount ?? this.totalAmount,
       paidAmount: paidAmount ?? this.paidAmount,
+      dueDate: dueDate ?? this.dueDate,
       note: note ?? this.note,
       createdAt: createdAt ?? this.createdAt,
     );
@@ -2030,6 +2238,9 @@ class PurchasesCompanion extends UpdateCompanion<Purchase> {
     if (paidAmount.present) {
       map['paid_amount'] = Variable<int>(paidAmount.value);
     }
+    if (dueDate.present) {
+      map['due_date'] = Variable<DateTime>(dueDate.value);
+    }
     if (note.present) {
       map['note'] = Variable<String>(note.value);
     }
@@ -2048,6 +2259,7 @@ class PurchasesCompanion extends UpdateCompanion<Purchase> {
           ..write('purchasedAt: $purchasedAt, ')
           ..write('totalAmount: $totalAmount, ')
           ..write('paidAmount: $paidAmount, ')
+          ..write('dueDate: $dueDate, ')
           ..write('note: $note, ')
           ..write('createdAt: $createdAt')
           ..write(')'))
@@ -4091,6 +4303,416 @@ class PaymentsCompanion extends UpdateCompanion<Payment> {
   }
 }
 
+class $OpeningDueAdjustmentsTable extends OpeningDueAdjustments
+    with TableInfo<$OpeningDueAdjustmentsTable, OpeningDueAdjustment> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $OpeningDueAdjustmentsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _partyIdMeta = const VerificationMeta(
+    'partyId',
+  );
+  @override
+  late final GeneratedColumn<int> partyId = GeneratedColumn<int>(
+    'party_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES parties (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _previousAmountMeta = const VerificationMeta(
+    'previousAmount',
+  );
+  @override
+  late final GeneratedColumn<int> previousAmount = GeneratedColumn<int>(
+    'previous_amount',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _newAmountMeta = const VerificationMeta(
+    'newAmount',
+  );
+  @override
+  late final GeneratedColumn<int> newAmount = GeneratedColumn<int>(
+    'new_amount',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _deltaMeta = const VerificationMeta('delta');
+  @override
+  late final GeneratedColumn<int> delta = GeneratedColumn<int>(
+    'delta',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _adjustedAtMeta = const VerificationMeta(
+    'adjustedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> adjustedAt = GeneratedColumn<DateTime>(
+    'adjusted_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    partyId,
+    previousAmount,
+    newAmount,
+    delta,
+    adjustedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'opening_due_adjustments';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<OpeningDueAdjustment> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('party_id')) {
+      context.handle(
+        _partyIdMeta,
+        partyId.isAcceptableOrUnknown(data['party_id']!, _partyIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_partyIdMeta);
+    }
+    if (data.containsKey('previous_amount')) {
+      context.handle(
+        _previousAmountMeta,
+        previousAmount.isAcceptableOrUnknown(
+          data['previous_amount']!,
+          _previousAmountMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_previousAmountMeta);
+    }
+    if (data.containsKey('new_amount')) {
+      context.handle(
+        _newAmountMeta,
+        newAmount.isAcceptableOrUnknown(data['new_amount']!, _newAmountMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_newAmountMeta);
+    }
+    if (data.containsKey('delta')) {
+      context.handle(
+        _deltaMeta,
+        delta.isAcceptableOrUnknown(data['delta']!, _deltaMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_deltaMeta);
+    }
+    if (data.containsKey('adjusted_at')) {
+      context.handle(
+        _adjustedAtMeta,
+        adjustedAt.isAcceptableOrUnknown(data['adjusted_at']!, _adjustedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_adjustedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  OpeningDueAdjustment map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return OpeningDueAdjustment(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      partyId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}party_id'],
+      )!,
+      previousAmount: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}previous_amount'],
+      )!,
+      newAmount: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}new_amount'],
+      )!,
+      delta: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}delta'],
+      )!,
+      adjustedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}adjusted_at'],
+      )!,
+    );
+  }
+
+  @override
+  $OpeningDueAdjustmentsTable createAlias(String alias) {
+    return $OpeningDueAdjustmentsTable(attachedDatabase, alias);
+  }
+}
+
+class OpeningDueAdjustment extends DataClass
+    implements Insertable<OpeningDueAdjustment> {
+  final int id;
+  final int partyId;
+  final int previousAmount;
+  final int newAmount;
+  final int delta;
+  final DateTime adjustedAt;
+  const OpeningDueAdjustment({
+    required this.id,
+    required this.partyId,
+    required this.previousAmount,
+    required this.newAmount,
+    required this.delta,
+    required this.adjustedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['party_id'] = Variable<int>(partyId);
+    map['previous_amount'] = Variable<int>(previousAmount);
+    map['new_amount'] = Variable<int>(newAmount);
+    map['delta'] = Variable<int>(delta);
+    map['adjusted_at'] = Variable<DateTime>(adjustedAt);
+    return map;
+  }
+
+  OpeningDueAdjustmentsCompanion toCompanion(bool nullToAbsent) {
+    return OpeningDueAdjustmentsCompanion(
+      id: Value(id),
+      partyId: Value(partyId),
+      previousAmount: Value(previousAmount),
+      newAmount: Value(newAmount),
+      delta: Value(delta),
+      adjustedAt: Value(adjustedAt),
+    );
+  }
+
+  factory OpeningDueAdjustment.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return OpeningDueAdjustment(
+      id: serializer.fromJson<int>(json['id']),
+      partyId: serializer.fromJson<int>(json['partyId']),
+      previousAmount: serializer.fromJson<int>(json['previousAmount']),
+      newAmount: serializer.fromJson<int>(json['newAmount']),
+      delta: serializer.fromJson<int>(json['delta']),
+      adjustedAt: serializer.fromJson<DateTime>(json['adjustedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'partyId': serializer.toJson<int>(partyId),
+      'previousAmount': serializer.toJson<int>(previousAmount),
+      'newAmount': serializer.toJson<int>(newAmount),
+      'delta': serializer.toJson<int>(delta),
+      'adjustedAt': serializer.toJson<DateTime>(adjustedAt),
+    };
+  }
+
+  OpeningDueAdjustment copyWith({
+    int? id,
+    int? partyId,
+    int? previousAmount,
+    int? newAmount,
+    int? delta,
+    DateTime? adjustedAt,
+  }) => OpeningDueAdjustment(
+    id: id ?? this.id,
+    partyId: partyId ?? this.partyId,
+    previousAmount: previousAmount ?? this.previousAmount,
+    newAmount: newAmount ?? this.newAmount,
+    delta: delta ?? this.delta,
+    adjustedAt: adjustedAt ?? this.adjustedAt,
+  );
+  OpeningDueAdjustment copyWithCompanion(OpeningDueAdjustmentsCompanion data) {
+    return OpeningDueAdjustment(
+      id: data.id.present ? data.id.value : this.id,
+      partyId: data.partyId.present ? data.partyId.value : this.partyId,
+      previousAmount: data.previousAmount.present
+          ? data.previousAmount.value
+          : this.previousAmount,
+      newAmount: data.newAmount.present ? data.newAmount.value : this.newAmount,
+      delta: data.delta.present ? data.delta.value : this.delta,
+      adjustedAt: data.adjustedAt.present
+          ? data.adjustedAt.value
+          : this.adjustedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('OpeningDueAdjustment(')
+          ..write('id: $id, ')
+          ..write('partyId: $partyId, ')
+          ..write('previousAmount: $previousAmount, ')
+          ..write('newAmount: $newAmount, ')
+          ..write('delta: $delta, ')
+          ..write('adjustedAt: $adjustedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(id, partyId, previousAmount, newAmount, delta, adjustedAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is OpeningDueAdjustment &&
+          other.id == this.id &&
+          other.partyId == this.partyId &&
+          other.previousAmount == this.previousAmount &&
+          other.newAmount == this.newAmount &&
+          other.delta == this.delta &&
+          other.adjustedAt == this.adjustedAt);
+}
+
+class OpeningDueAdjustmentsCompanion
+    extends UpdateCompanion<OpeningDueAdjustment> {
+  final Value<int> id;
+  final Value<int> partyId;
+  final Value<int> previousAmount;
+  final Value<int> newAmount;
+  final Value<int> delta;
+  final Value<DateTime> adjustedAt;
+  const OpeningDueAdjustmentsCompanion({
+    this.id = const Value.absent(),
+    this.partyId = const Value.absent(),
+    this.previousAmount = const Value.absent(),
+    this.newAmount = const Value.absent(),
+    this.delta = const Value.absent(),
+    this.adjustedAt = const Value.absent(),
+  });
+  OpeningDueAdjustmentsCompanion.insert({
+    this.id = const Value.absent(),
+    required int partyId,
+    required int previousAmount,
+    required int newAmount,
+    required int delta,
+    required DateTime adjustedAt,
+  }) : partyId = Value(partyId),
+       previousAmount = Value(previousAmount),
+       newAmount = Value(newAmount),
+       delta = Value(delta),
+       adjustedAt = Value(adjustedAt);
+  static Insertable<OpeningDueAdjustment> custom({
+    Expression<int>? id,
+    Expression<int>? partyId,
+    Expression<int>? previousAmount,
+    Expression<int>? newAmount,
+    Expression<int>? delta,
+    Expression<DateTime>? adjustedAt,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (partyId != null) 'party_id': partyId,
+      if (previousAmount != null) 'previous_amount': previousAmount,
+      if (newAmount != null) 'new_amount': newAmount,
+      if (delta != null) 'delta': delta,
+      if (adjustedAt != null) 'adjusted_at': adjustedAt,
+    });
+  }
+
+  OpeningDueAdjustmentsCompanion copyWith({
+    Value<int>? id,
+    Value<int>? partyId,
+    Value<int>? previousAmount,
+    Value<int>? newAmount,
+    Value<int>? delta,
+    Value<DateTime>? adjustedAt,
+  }) {
+    return OpeningDueAdjustmentsCompanion(
+      id: id ?? this.id,
+      partyId: partyId ?? this.partyId,
+      previousAmount: previousAmount ?? this.previousAmount,
+      newAmount: newAmount ?? this.newAmount,
+      delta: delta ?? this.delta,
+      adjustedAt: adjustedAt ?? this.adjustedAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (partyId.present) {
+      map['party_id'] = Variable<int>(partyId.value);
+    }
+    if (previousAmount.present) {
+      map['previous_amount'] = Variable<int>(previousAmount.value);
+    }
+    if (newAmount.present) {
+      map['new_amount'] = Variable<int>(newAmount.value);
+    }
+    if (delta.present) {
+      map['delta'] = Variable<int>(delta.value);
+    }
+    if (adjustedAt.present) {
+      map['adjusted_at'] = Variable<DateTime>(adjustedAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('OpeningDueAdjustmentsCompanion(')
+          ..write('id: $id, ')
+          ..write('partyId: $partyId, ')
+          ..write('previousAmount: $previousAmount, ')
+          ..write('newAmount: $newAmount, ')
+          ..write('delta: $delta, ')
+          ..write('adjustedAt: $adjustedAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class $AppSettingsTable extends AppSettings
     with TableInfo<$AppSettingsTable, SettingEntry> {
   @override
@@ -4310,6 +4932,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $SalesTable sales = $SalesTable(this);
   late final $SaleItemsTable saleItems = $SaleItemsTable(this);
   late final $PaymentsTable payments = $PaymentsTable(this);
+  late final $OpeningDueAdjustmentsTable openingDueAdjustments =
+      $OpeningDueAdjustmentsTable(this);
   late final $AppSettingsTable appSettings = $AppSettingsTable(this);
   late final Index medicinesNameIdx = Index(
     'medicines_name_idx',
@@ -4359,6 +4983,10 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     'payments_party_idx',
     'CREATE INDEX payments_party_idx ON payments (party_id)',
   );
+  late final Index openingDueAdjustmentsPartyIdx = Index(
+    'opening_due_adjustments_party_idx',
+    'CREATE INDEX opening_due_adjustments_party_idx ON opening_due_adjustments (party_id)',
+  );
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -4372,6 +5000,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     sales,
     saleItems,
     payments,
+    openingDueAdjustments,
     appSettings,
     medicinesNameIdx,
     batchesExpiryIdx,
@@ -4385,6 +5014,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     salesPartyIdx,
     saleItemsSaleIdx,
     paymentsPartyIdx,
+    openingDueAdjustmentsPartyIdx,
   ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
@@ -4408,6 +5038,13 @@ abstract class _$AppDatabase extends GeneratedDatabase {
         limitUpdateKind: UpdateKind.delete,
       ),
       result: [TableUpdate('sale_items', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'parties',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('opening_due_adjustments', kind: UpdateKind.delete)],
     ),
   ]);
 }
@@ -5552,6 +6189,9 @@ typedef $$PartiesTableCreateCompanionBuilder = PartiesCompanion Function({
   Value<String?> address,
   required PartyType type,
   Value<int> dueAmount,
+  Value<int> openingDue,
+  Value<String?> contactName,
+  Value<String?> contactPhone,
   Value<DateTime> createdAt,
 });
 typedef $$PartiesTableUpdateCompanionBuilder = PartiesCompanion Function({
@@ -5561,6 +6201,9 @@ typedef $$PartiesTableUpdateCompanionBuilder = PartiesCompanion Function({
   Value<String?> address,
   Value<PartyType> type,
   Value<int> dueAmount,
+  Value<int> openingDue,
+  Value<String?> contactName,
+  Value<String?> contactPhone,
   Value<DateTime> createdAt,
 });
 
@@ -5623,6 +6266,31 @@ final class $$PartiesTableReferences
       manager.$state.copyWith(prefetchedData: cache),
     );
   }
+
+  static MultiTypedResultKey<
+    $OpeningDueAdjustmentsTable,
+    List<OpeningDueAdjustment>
+  >
+  _openingDueAdjustmentsRefsTable(_$AppDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.openingDueAdjustments,
+        aliasName: 'parties__id__opening_due_adjustments__party_id',
+      );
+
+  $$OpeningDueAdjustmentsTableProcessedTableManager
+  get openingDueAdjustmentsRefs {
+    final manager = $$OpeningDueAdjustmentsTableTableManager(
+      $_db,
+      $_db.openingDueAdjustments,
+    ).filter((f) => f.partyId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _openingDueAdjustmentsRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
 }
 
 class $$PartiesTableFilterComposer
@@ -5662,6 +6330,21 @@ class $$PartiesTableFilterComposer
 
   ColumnFilters<int> get dueAmount => $composableBuilder(
     column: $table.dueAmount,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get openingDue => $composableBuilder(
+    column: $table.openingDue,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get contactName => $composableBuilder(
+    column: $table.contactName,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get contactPhone => $composableBuilder(
+    column: $table.contactPhone,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -5744,6 +6427,32 @@ class $$PartiesTableFilterComposer
     );
     return f(composer);
   }
+
+  Expression<bool> openingDueAdjustmentsRefs(
+    Expression<bool> Function($$OpeningDueAdjustmentsTableFilterComposer f) f,
+  ) {
+    final $$OpeningDueAdjustmentsTableFilterComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.openingDueAdjustments,
+          getReferencedColumn: (t) => t.partyId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$OpeningDueAdjustmentsTableFilterComposer(
+                $db: $db,
+                $table: $db.openingDueAdjustments,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
 }
 
 class $$PartiesTableOrderingComposer
@@ -5785,6 +6494,21 @@ class $$PartiesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<int> get openingDue => $composableBuilder(
+    column: $table.openingDue,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get contactName => $composableBuilder(
+    column: $table.contactName,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get contactPhone => $composableBuilder(
+    column: $table.contactPhone,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<DateTime> get createdAt => $composableBuilder(
     column: $table.createdAt,
     builder: (column) => ColumnOrderings(column),
@@ -5817,6 +6541,21 @@ class $$PartiesTableAnnotationComposer
 
   GeneratedColumn<int> get dueAmount =>
       $composableBuilder(column: $table.dueAmount, builder: (column) => column);
+
+  GeneratedColumn<int> get openingDue => $composableBuilder(
+    column: $table.openingDue,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get contactName => $composableBuilder(
+    column: $table.contactName,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get contactPhone => $composableBuilder(
+    column: $table.contactPhone,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<DateTime> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
@@ -5895,6 +6634,32 @@ class $$PartiesTableAnnotationComposer
     );
     return f(composer);
   }
+
+  Expression<T> openingDueAdjustmentsRefs<T extends Object>(
+    Expression<T> Function($$OpeningDueAdjustmentsTableAnnotationComposer a) f,
+  ) {
+    final $$OpeningDueAdjustmentsTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.openingDueAdjustments,
+          getReferencedColumn: (t) => t.partyId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$OpeningDueAdjustmentsTableAnnotationComposer(
+                $db: $db,
+                $table: $db.openingDueAdjustments,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
 }
 
 class $$PartiesTableTableManager
@@ -5914,6 +6679,7 @@ class $$PartiesTableTableManager
             bool purchasesRefs,
             bool salesRefs,
             bool paymentsRefs,
+            bool openingDueAdjustmentsRefs,
           })
         > {
   $$PartiesTableTableManager(_$AppDatabase db, $PartiesTable table)
@@ -5935,6 +6701,9 @@ class $$PartiesTableTableManager
                 Value<String?> address = const Value.absent(),
                 Value<PartyType> type = const Value.absent(),
                 Value<int> dueAmount = const Value.absent(),
+                Value<int> openingDue = const Value.absent(),
+                Value<String?> contactName = const Value.absent(),
+                Value<String?> contactPhone = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
               }) => PartiesCompanion(
                 id: id,
@@ -5943,6 +6712,9 @@ class $$PartiesTableTableManager
                 address: address,
                 type: type,
                 dueAmount: dueAmount,
+                openingDue: openingDue,
+                contactName: contactName,
+                contactPhone: contactPhone,
                 createdAt: createdAt,
               ),
           createCompanionCallback:
@@ -5953,6 +6725,9 @@ class $$PartiesTableTableManager
                 Value<String?> address = const Value.absent(),
                 required PartyType type,
                 Value<int> dueAmount = const Value.absent(),
+                Value<int> openingDue = const Value.absent(),
+                Value<String?> contactName = const Value.absent(),
+                Value<String?> contactPhone = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
               }) => PartiesCompanion.insert(
                 id: id,
@@ -5961,6 +6736,9 @@ class $$PartiesTableTableManager
                 address: address,
                 type: type,
                 dueAmount: dueAmount,
+                openingDue: openingDue,
+                contactName: contactName,
+                contactPhone: contactPhone,
                 createdAt: createdAt,
               ),
           withReferenceMapper: (p0) => p0
@@ -5976,6 +6754,7 @@ class $$PartiesTableTableManager
                 purchasesRefs = false,
                 salesRefs = false,
                 paymentsRefs = false,
+                openingDueAdjustmentsRefs = false,
               }) {
                 return PrefetchHooks(
                   db: db,
@@ -5983,6 +6762,7 @@ class $$PartiesTableTableManager
                     if (purchasesRefs) db.purchases,
                     if (salesRefs) db.sales,
                     if (paymentsRefs) db.payments,
+                    if (openingDueAdjustmentsRefs) db.openingDueAdjustments,
                   ],
                   addJoins: null,
                   getPrefetchedDataCallback: (items) async {
@@ -6043,6 +6823,26 @@ class $$PartiesTableTableManager
                           referencedColumn: 'party_id',
                           typedResults: items,
                         ),
+                      if (openingDueAdjustmentsRefs)
+                        await $_getPrefetchedDataByColumns<
+                          Party,
+                          $PartiesTable,
+                          OpeningDueAdjustment,
+                          $OpeningDueAdjustmentsTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$PartiesTableReferences
+                              ._openingDueAdjustmentsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$PartiesTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).openingDueAdjustmentsRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'party_id',
+                          typedResults: items,
+                        ),
                     ];
                   },
                 );
@@ -6067,6 +6867,7 @@ typedef $$PartiesTableProcessedTableManager =
         bool purchasesRefs,
         bool salesRefs,
         bool paymentsRefs,
+        bool openingDueAdjustmentsRefs,
       })
     >;
 typedef $$PurchasesTableCreateCompanionBuilder = PurchasesCompanion Function({
@@ -6076,6 +6877,7 @@ typedef $$PurchasesTableCreateCompanionBuilder = PurchasesCompanion Function({
   required DateTime purchasedAt,
   Value<int> totalAmount,
   Value<int> paidAmount,
+  Value<DateTime?> dueDate,
   Value<String?> note,
   Value<DateTime> createdAt,
 });
@@ -6086,6 +6888,7 @@ typedef $$PurchasesTableUpdateCompanionBuilder = PurchasesCompanion Function({
   Value<DateTime> purchasedAt,
   Value<int> totalAmount,
   Value<int> paidAmount,
+  Value<DateTime?> dueDate,
   Value<String?> note,
   Value<DateTime> createdAt,
 });
@@ -6180,6 +6983,11 @@ class $$PurchasesTableFilterComposer
 
   ColumnFilters<int> get paidAmount => $composableBuilder(
     column: $table.paidAmount,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get dueDate => $composableBuilder(
+    column: $table.dueDate,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -6301,6 +7109,11 @@ class $$PurchasesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<DateTime> get dueDate => $composableBuilder(
+    column: $table.dueDate,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get note => $composableBuilder(
     column: $table.note,
     builder: (column) => ColumnOrderings(column),
@@ -6366,6 +7179,9 @@ class $$PurchasesTableAnnotationComposer
     column: $table.paidAmount,
     builder: (column) => column,
   );
+
+  GeneratedColumn<DateTime> get dueDate =>
+      $composableBuilder(column: $table.dueDate, builder: (column) => column);
 
   GeneratedColumn<String> get note =>
       $composableBuilder(column: $table.note, builder: (column) => column);
@@ -6485,6 +7301,7 @@ class $$PurchasesTableTableManager
                 Value<DateTime> purchasedAt = const Value.absent(),
                 Value<int> totalAmount = const Value.absent(),
                 Value<int> paidAmount = const Value.absent(),
+                Value<DateTime?> dueDate = const Value.absent(),
                 Value<String?> note = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
               }) => PurchasesCompanion(
@@ -6494,6 +7311,7 @@ class $$PurchasesTableTableManager
                 purchasedAt: purchasedAt,
                 totalAmount: totalAmount,
                 paidAmount: paidAmount,
+                dueDate: dueDate,
                 note: note,
                 createdAt: createdAt,
               ),
@@ -6505,6 +7323,7 @@ class $$PurchasesTableTableManager
                 required DateTime purchasedAt,
                 Value<int> totalAmount = const Value.absent(),
                 Value<int> paidAmount = const Value.absent(),
+                Value<DateTime?> dueDate = const Value.absent(),
                 Value<String?> note = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
               }) => PurchasesCompanion.insert(
@@ -6514,6 +7333,7 @@ class $$PurchasesTableTableManager
                 purchasedAt: purchasedAt,
                 totalAmount: totalAmount,
                 paidAmount: paidAmount,
+                dueDate: dueDate,
                 note: note,
                 createdAt: createdAt,
               ),
@@ -8806,6 +9626,361 @@ typedef $$PaymentsTableProcessedTableManager =
       Payment,
       PrefetchHooks Function({bool partyId, bool saleId, bool purchaseId})
     >;
+typedef $$OpeningDueAdjustmentsTableCreateCompanionBuilder =
+    OpeningDueAdjustmentsCompanion Function({
+      Value<int> id,
+      required int partyId,
+      required int previousAmount,
+      required int newAmount,
+      required int delta,
+      required DateTime adjustedAt,
+    });
+typedef $$OpeningDueAdjustmentsTableUpdateCompanionBuilder =
+    OpeningDueAdjustmentsCompanion Function({
+      Value<int> id,
+      Value<int> partyId,
+      Value<int> previousAmount,
+      Value<int> newAmount,
+      Value<int> delta,
+      Value<DateTime> adjustedAt,
+    });
+
+final class $$OpeningDueAdjustmentsTableReferences
+    extends
+        BaseReferences<
+          _$AppDatabase,
+          $OpeningDueAdjustmentsTable,
+          OpeningDueAdjustment
+        > {
+  $$OpeningDueAdjustmentsTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $PartiesTable _partyIdTable(_$AppDatabase db) =>
+      db.parties.createAlias('opening_due_adjustments__party_id__parties__id');
+
+  $$PartiesTableProcessedTableManager get partyId {
+    final $_column = $_itemColumn<int>('party_id')!;
+
+    final manager = $$PartiesTableTableManager(
+      $_db,
+      $_db.parties,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_partyIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$OpeningDueAdjustmentsTableFilterComposer
+    extends Composer<_$AppDatabase, $OpeningDueAdjustmentsTable> {
+  $$OpeningDueAdjustmentsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get previousAmount => $composableBuilder(
+    column: $table.previousAmount,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get newAmount => $composableBuilder(
+    column: $table.newAmount,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get delta => $composableBuilder(
+    column: $table.delta,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get adjustedAt => $composableBuilder(
+    column: $table.adjustedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$PartiesTableFilterComposer get partyId {
+    final $$PartiesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.partyId,
+      referencedTable: $db.parties,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PartiesTableFilterComposer(
+            $db: $db,
+            $table: $db.parties,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$OpeningDueAdjustmentsTableOrderingComposer
+    extends Composer<_$AppDatabase, $OpeningDueAdjustmentsTable> {
+  $$OpeningDueAdjustmentsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get previousAmount => $composableBuilder(
+    column: $table.previousAmount,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get newAmount => $composableBuilder(
+    column: $table.newAmount,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get delta => $composableBuilder(
+    column: $table.delta,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get adjustedAt => $composableBuilder(
+    column: $table.adjustedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$PartiesTableOrderingComposer get partyId {
+    final $$PartiesTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.partyId,
+      referencedTable: $db.parties,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PartiesTableOrderingComposer(
+            $db: $db,
+            $table: $db.parties,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$OpeningDueAdjustmentsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $OpeningDueAdjustmentsTable> {
+  $$OpeningDueAdjustmentsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<int> get previousAmount => $composableBuilder(
+    column: $table.previousAmount,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get newAmount =>
+      $composableBuilder(column: $table.newAmount, builder: (column) => column);
+
+  GeneratedColumn<int> get delta =>
+      $composableBuilder(column: $table.delta, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get adjustedAt => $composableBuilder(
+    column: $table.adjustedAt,
+    builder: (column) => column,
+  );
+
+  $$PartiesTableAnnotationComposer get partyId {
+    final $$PartiesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.partyId,
+      referencedTable: $db.parties,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PartiesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.parties,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$OpeningDueAdjustmentsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $OpeningDueAdjustmentsTable,
+          OpeningDueAdjustment,
+          $$OpeningDueAdjustmentsTableFilterComposer,
+          $$OpeningDueAdjustmentsTableOrderingComposer,
+          $$OpeningDueAdjustmentsTableAnnotationComposer,
+          $$OpeningDueAdjustmentsTableCreateCompanionBuilder,
+          $$OpeningDueAdjustmentsTableUpdateCompanionBuilder,
+          (OpeningDueAdjustment, $$OpeningDueAdjustmentsTableReferences),
+          OpeningDueAdjustment,
+          PrefetchHooks Function({bool partyId})
+        > {
+  $$OpeningDueAdjustmentsTableTableManager(
+    _$AppDatabase db,
+    $OpeningDueAdjustmentsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$OpeningDueAdjustmentsTableFilterComposer(
+                $db: db,
+                $table: table,
+              ),
+          createOrderingComposer: () =>
+              $$OpeningDueAdjustmentsTableOrderingComposer(
+                $db: db,
+                $table: table,
+              ),
+          createComputedFieldComposer: () =>
+              $$OpeningDueAdjustmentsTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int> partyId = const Value.absent(),
+                Value<int> previousAmount = const Value.absent(),
+                Value<int> newAmount = const Value.absent(),
+                Value<int> delta = const Value.absent(),
+                Value<DateTime> adjustedAt = const Value.absent(),
+              }) => OpeningDueAdjustmentsCompanion(
+                id: id,
+                partyId: partyId,
+                previousAmount: previousAmount,
+                newAmount: newAmount,
+                delta: delta,
+                adjustedAt: adjustedAt,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required int partyId,
+                required int previousAmount,
+                required int newAmount,
+                required int delta,
+                required DateTime adjustedAt,
+              }) => OpeningDueAdjustmentsCompanion.insert(
+                id: id,
+                partyId: partyId,
+                previousAmount: previousAmount,
+                newAmount: newAmount,
+                delta: delta,
+                adjustedAt: adjustedAt,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<
+                    $OpeningDueAdjustmentsTable,
+                    OpeningDueAdjustment
+                  >(table),
+                  $$OpeningDueAdjustmentsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({partyId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (partyId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.partyId,
+                        referencedTable: $$OpeningDueAdjustmentsTableReferences
+                            ._partyIdTable(db),
+                        referencedColumn: $$OpeningDueAdjustmentsTableReferences
+                            ._partyIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$OpeningDueAdjustmentsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $OpeningDueAdjustmentsTable,
+      OpeningDueAdjustment,
+      $$OpeningDueAdjustmentsTableFilterComposer,
+      $$OpeningDueAdjustmentsTableOrderingComposer,
+      $$OpeningDueAdjustmentsTableAnnotationComposer,
+      $$OpeningDueAdjustmentsTableCreateCompanionBuilder,
+      $$OpeningDueAdjustmentsTableUpdateCompanionBuilder,
+      (OpeningDueAdjustment, $$OpeningDueAdjustmentsTableReferences),
+      OpeningDueAdjustment,
+      PrefetchHooks Function({bool partyId})
+    >;
 typedef $$AppSettingsTableCreateCompanionBuilder =
     AppSettingsCompanion Function({
       required String key,
@@ -8973,6 +10148,8 @@ class $AppDatabaseManager {
       $$SaleItemsTableTableManager(_db, _db.saleItems);
   $$PaymentsTableTableManager get payments =>
       $$PaymentsTableTableManager(_db, _db.payments);
+  $$OpeningDueAdjustmentsTableTableManager get openingDueAdjustments =>
+      $$OpeningDueAdjustmentsTableTableManager(_db, _db.openingDueAdjustments);
   $$AppSettingsTableTableManager get appSettings =>
       $$AppSettingsTableTableManager(_db, _db.appSettings);
 }

@@ -33,10 +33,14 @@ class PurchaseInput {
     required this.items,
     this.partyId,
     this.paid,
+    this.dueDate,
+    this.invoiceNumber,
   });
 
   final int? partyId;
   final DateTime purchasedAt;
   final int? paid;
+  final DateTime? dueDate;
+  final String? invoiceNumber;
   final List<PurchaseItemInput> items;
 }

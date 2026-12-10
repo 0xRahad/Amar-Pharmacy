@@ -129,6 +129,79 @@ class AppStrings {
   static const String reports = 'Reports';
   static const String settings = 'Settings';
 
+  static const String customers = 'Customers';
+  static const String suppliers = 'Suppliers';
+  static const String totalPurchases = 'Total purchases';
+  static const String totalPaid = 'Total paid';
+  static const String outstandingDue = 'Amount to receive';
+  static const String outstandingPayable = 'Amount to pay';
+  static const String noDue = 'No due';
+  static const String searchParties = 'Search by name or phone...';
+  static const String allCustomers = 'All customers';
+  static const String allSuppliers = 'All suppliers';
+  static const String withDues = 'With dues';
+  static const String editCustomer = 'Edit customer';
+  static const String editSupplier = 'Edit supplier';
+  static const String deleteCustomer = 'Delete customer';
+  static const String deleteSupplier = 'Delete supplier';
+  static const String deleteCustomerMessage =
+      'This permanently deletes this customer. Customers with transactions cannot be deleted.';
+  static const String deleteSupplierMessage =
+      'This permanently deletes this supplier. Suppliers with transactions cannot be deleted.';
+  static const String customerInUse =
+      'This customer has transactions and cannot be deleted.';
+  static const String supplierInUse =
+      'This supplier has transactions and cannot be deleted.';
+  static const String deleteFailed = 'Could not delete. Please try again.';
+  static const String noCustomers = 'No customers yet';
+  static const String noSuppliers = 'No suppliers yet';
+  static const String address = 'Address';
+  static const String addressOptional = 'Address (optional)';
+  static const String phoneOptional = 'Phone (optional)';
+  static const String representativeName = 'Representative name';
+  static const String representativePhone = 'Representative phone';
+  static const String representativeNameOptional =
+      'Representative name (optional)';
+  static const String representativePhoneOptional =
+      'Representative phone (optional)';
+  static const String openingDue = 'Opening due';
+  static const String addOpeningDue = 'Add opening due';
+  static const String correctOpeningDue = 'Correct opening due';
+  static const String openingDueHint =
+      'Add dues from before you started using the app. This is not a sale or purchase.';
+  static const String correctOpeningDueHint =
+      'Set the correct current opening due. Sales and purchases are not changed.';
+  static const String openingDueAmount = 'Opening due amount';
+  static const String openingDueSaved = 'Opening due added';
+  static const String openingDueUpdated = 'Opening due updated';
+  static const String collectPayment = 'Collect due';
+  static const String recordPayment = 'Pay supplier';
+  static const String paymentAmount = 'Amount';
+  static const String paymentDate = 'Payment date';
+  static const String note = 'Note';
+  static const String noteOptional = 'Note (optional)';
+  static const String useFullDue = 'Use full due';
+  static const String collect = 'Collect';
+  static const String pay = 'Pay';
+  static const String paymentSaved = 'Payment recorded';
+  static const String paymentFailed = 'Could not record the payment';
+  static const String amountTooHigh = 'Amount is more than the due';
+  static const String salesHistory = 'Sales history';
+  static const String purchaseHistory = 'Purchase history';
+  static const String paymentHistory = 'Payment history';
+  static const String noPayments = 'No payments yet';
+  static const String upcomingPayments = 'Upcoming payments';
+  static const String overdue = 'Overdue';
+  static const String upcoming = 'Upcoming';
+  static const String paymentDueDate = 'Payment due date';
+  static const String dueDateOptional = 'Payment due date (optional)';
+  static const String supplierInvoiceOptional =
+      'Supplier invoice no. (optional)';
+  static const String noDueInvoices = 'No unpaid invoices with a due date';
+  static const String allTime = 'All time';
+  static const String appliedTo = 'Applied to';
+  static const String clear = 'Clear';
+
   static const String save = 'Save';
   static const String cancel = 'Cancel';
   static const String delete = 'Delete';

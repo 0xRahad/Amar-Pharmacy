@@ -17,6 +17,7 @@ part 'app_database.g.dart';
     Sales,
     SaleItems,
     Payments,
+    OpeningDueAdjustments,
     AppSettings,
   ],
 )
@@ -24,8 +25,62 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor])
     : super(executor ?? driftDatabase(name: 'amar_pharmacy'));
 
+  static const int initialPaymentSchemaVersion = 8;
+
   @override
-  int get schemaVersion => 7;
+  int get schemaVersion => 9;
+
+  Future<void> backfillInitialPayments() async {
+    final saleRows =
+        await (select(sales)..where(
+              (t) => t.partyId.isNotNull() & t.paidAmount.isBiggerThanValue(0),
+            ))
+            .get();
+    for (final sale in saleRows) {
+      final recorded = payments.amount.sum();
+      final row =
+          await (selectOnly(payments)
+                ..addColumns([recorded])
+                ..where(payments.saleId.equals(sale.id)))
+              .getSingle();
+      final missing = sale.paidAmount - (row.read(recorded) ?? 0).toInt();
+      if (missing <= 0) continue;
+      await into(payments).insert(
+        PaymentsCompanion.insert(
+          partyId: sale.partyId!,
+          saleId: Value(sale.id),
+          direction: PaymentDirection.received,
+          amount: missing,
+          paidAt: sale.soldAt,
+        ),
+      );
+    }
+
+    final purchaseRows =
+        await (select(purchases)..where(
+              (t) => t.partyId.isNotNull() & t.paidAmount.isBiggerThanValue(0),
+            ))
+            .get();
+    for (final purchase in purchaseRows) {
+      final recorded = payments.amount.sum();
+      final row =
+          await (selectOnly(payments)
+                ..addColumns([recorded])
+                ..where(payments.purchaseId.equals(purchase.id)))
+              .getSingle();
+      final missing = purchase.paidAmount - (row.read(recorded) ?? 0).toInt();
+      if (missing <= 0) continue;
+      await into(payments).insert(
+        PaymentsCompanion.insert(
+          partyId: purchase.partyId!,
+          purchaseId: Value(purchase.id),
+          direction: PaymentDirection.paid,
+          amount: missing,
+          paidAt: purchase.purchasedAt,
+        ),
+      );
+    }
+  }
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -73,6 +128,17 @@ class AppDatabase extends _$AppDatabase {
         await migrator.createIndex(purchasesPartyIdx);
         await migrator.createIndex(salesPartyIdx);
         await migrator.createIndex(paymentsPartyIdx);
+      }
+      if (from < 8) {
+        await migrator.addColumn(parties, parties.openingDue);
+        await migrator.addColumn(parties, parties.contactName);
+        await migrator.addColumn(parties, parties.contactPhone);
+        await migrator.addColumn(purchases, purchases.dueDate);
+        await backfillInitialPayments();
+      }
+      if (from < 9) {
+        await migrator.createTable(openingDueAdjustments);
+        await migrator.createIndex(openingDueAdjustmentsPartyIdx);
       }
     },
     beforeOpen: (details) async {

@@ -57,7 +57,22 @@ class Parties extends Table {
   TextColumn get address => text().nullable()();
   IntColumn get type => intEnum<PartyType>()();
   IntColumn get dueAmount => integer().withDefault(const Constant(0))();
+  IntColumn get openingDue => integer().withDefault(const Constant(0))();
+  TextColumn get contactName => text().nullable()();
+  TextColumn get contactPhone => text().nullable()();
   DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
+}
+
+@DataClassName('OpeningDueAdjustment')
+@TableIndex(name: 'opening_due_adjustments_party_idx', columns: {#partyId})
+class OpeningDueAdjustments extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get partyId =>
+      integer().references(Parties, #id, onDelete: KeyAction.cascade)();
+  IntColumn get previousAmount => integer()();
+  IntColumn get newAmount => integer()();
+  IntColumn get delta => integer()();
+  DateTimeColumn get adjustedAt => dateTime()();
 }
 
 @DataClassName('Purchase')
@@ -70,6 +85,7 @@ class Purchases extends Table {
   DateTimeColumn get purchasedAt => dateTime()();
   IntColumn get totalAmount => integer().withDefault(const Constant(0))();
   IntColumn get paidAmount => integer().withDefault(const Constant(0))();
+  DateTimeColumn get dueDate => dateTime().nullable()();
   TextColumn get note => text().nullable()();
   DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
 }

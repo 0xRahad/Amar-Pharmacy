@@ -190,6 +190,20 @@ class SaleRepository {
         );
       }
 
+      if (partyId != null && paid > 0) {
+        await _db
+            .into(_db.payments)
+            .insert(
+              PaymentsCompanion.insert(
+                partyId: partyId,
+                saleId: Value(saleId),
+                direction: PaymentDirection.received,
+                amount: paid,
+                paidAt: input.soldAt,
+              ),
+            );
+      }
+
       return invoice;
     });
   }

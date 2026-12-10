@@ -78,10 +78,13 @@ class _PurchaseFormScreenState extends ConsumerState<PurchaseFormScreen> {
   final _formKey = GlobalKey<FormState>();
   final _paid = TextEditingController();
   final _dateText = TextEditingController();
+  final _dueDateText = TextEditingController();
+  final _invoiceNumber = TextEditingController();
   final List<_ItemFields> _items = [];
 
   Party? _supplier;
   DateTime _date = DateTime.now();
+  DateTime? _dueDate;
   _ItemFields? _newMedicineTarget;
   bool _addingMedicine = false;
   bool _saving = false;
@@ -101,6 +104,8 @@ class _PurchaseFormScreenState extends ConsumerState<PurchaseFormScreen> {
     _scroll.dispose();
     _paid.dispose();
     _dateText.dispose();
+    _dueDateText.dispose();
+    _invoiceNumber.dispose();
     for (final item in _items) {
       item.dispose();
     }
@@ -157,6 +162,15 @@ class _PurchaseFormScreenState extends ConsumerState<PurchaseFormScreen> {
     setState(() {
       _date = picked;
       _dateText.text = AppFormat.date.format(picked);
+    });
+  }
+
+  Future<void> _pickDueDate() async {
+    final picked = await showAppDatePicker(context, initialDate: _dueDate);
+    if (picked == null) return;
+    setState(() {
+      _dueDate = picked;
+      _dueDateText.text = AppFormat.date.format(picked);
     });
   }
 
@@ -242,10 +256,13 @@ class _PurchaseFormScreenState extends ConsumerState<PurchaseFormScreen> {
     });
 
     try {
+      final invoiceNumber = _invoiceNumber.text.trim();
       final input = PurchaseInput(
         partyId: _supplier?.id,
         purchasedAt: _date,
         paid: Money.parse(_paid.text),
+        dueDate: _dueDate,
+        invoiceNumber: invoiceNumber.isEmpty ? null : invoiceNumber,
         items: [
           for (final item in _items)
             PurchaseItemInput(
@@ -428,6 +445,7 @@ class _PurchaseFormScreenState extends ConsumerState<PurchaseFormScreen> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Expanded(
+          flex: 3,
           child: Row(
             children: [
               Expanded(
@@ -455,6 +473,16 @@ class _PurchaseFormScreenState extends ConsumerState<PurchaseFormScreen> {
         ),
         const SizedBox(width: AppSpacing.lg),
         Expanded(
+          flex: 2,
+          child: AppTextField(
+            controller: _invoiceNumber,
+            label: AppStrings.supplierInvoiceOptional,
+            enabled: !_saving,
+          ),
+        ),
+        const SizedBox(width: AppSpacing.lg),
+        Expanded(
+          flex: 2,
           child: AppTextField(
             controller: _dateText,
             label: AppStrings.date,
@@ -620,6 +648,35 @@ class _PurchaseFormScreenState extends ConsumerState<PurchaseFormScreen> {
               inputFormatters: decimal,
               validator: _optionalPrice,
               enabled: !_saving,
+            ),
+            const SizedBox(height: AppSpacing.md),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: AppTextField(
+                    controller: _dueDateText,
+                    label: AppStrings.dueDateOptional,
+                    icon: Icons.calendar_today_outlined,
+                    readOnly: true,
+                    onTap: _saving ? null : _pickDueDate,
+                  ),
+                ),
+                if (_dueDate != null) ...[
+                  const SizedBox(width: AppSpacing.sm),
+                  IconActionButton(
+                    icon: Icons.close_rounded,
+                    tooltip: AppStrings.clear,
+                    size: _fieldHeight,
+                    onPressed: _saving
+                        ? () {}
+                        : () => setState(() {
+                            _dueDate = null;
+                            _dueDateText.clear();
+                          }),
+                  ),
+                ],
+              ],
             ),
             const SizedBox(height: AppSpacing.md),
             line(AppStrings.dueAmount, Money.edit(_due), strong: true),

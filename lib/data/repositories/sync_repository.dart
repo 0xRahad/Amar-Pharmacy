@@ -29,15 +29,72 @@ class SyncRepository {
       'sales': rows(await _db.select(_db.sales).get()),
       'saleItems': rows(await _db.select(_db.saleItems).get()),
       'payments': rows(await _db.select(_db.payments).get()),
+      'openingDueAdjustments': rows(
+        await _db.select(_db.openingDueAdjustments).get(),
+      ),
     };
   }
 
   Future<RestoreResult> restoreFrom(Map<String, dynamic> data) async {
-    if (data['version'] != _db.schemaVersion) {
+    final version = data['version'];
+    if (version is! int || version > _db.schemaVersion) {
       return RestoreResult.versionMismatch;
     }
-    List<Map<String, dynamic>> rows(String key) =>
-        (data[key] as List).cast<Map<String, dynamic>>();
+
+    List<Map<String, dynamic>> rows(String key) {
+      final value = data[key];
+      if (value is! List) return <Map<String, dynamic>>[];
+      return [for (final row in value) Map<String, dynamic>.from(row as Map)];
+    }
+
+    void fill(List<Map<String, dynamic>> items, Map<String, dynamic> defaults) {
+      for (final item in items) {
+        for (final entry in defaults.entries) {
+          item.putIfAbsent(entry.key, () => entry.value);
+        }
+      }
+    }
+
+    final parties = rows('parties');
+    final medicines = rows('medicines');
+    final batches = rows('batches');
+    final purchases = rows('purchases');
+    final purchaseItems = rows('purchaseItems');
+    final sales = rows('sales');
+    final saleItems = rows('saleItems');
+    final payments = rows('payments');
+    final openingAdjustments = rows('openingDueAdjustments');
+
+    fill(medicines, {
+      'genericName': null,
+      'company': null,
+      'category': null,
+      'piecesPerUnit': null,
+    });
+    fill(batches, {'expiryDate': null, 'looseQuantity': 0});
+    fill(parties, {
+      'phone': null,
+      'address': null,
+      'dueAmount': 0,
+      'openingDue': 0,
+      'contactName': null,
+      'contactPhone': null,
+    });
+    fill(purchases, {
+      'partyId': null,
+      'invoiceNumber': null,
+      'paidAmount': 0,
+      'dueDate': null,
+      'note': null,
+    });
+    fill(sales, {'partyId': null, 'paidAmount': 0, 'note': null});
+    fill(saleItems, {'isLoose': false});
+    fill(payments, {
+      'saleId': null,
+      'purchaseId': null,
+      'method': 'cash',
+      'note': null,
+    });
 
     await _db.transaction(() async {
       await _db.delete(_db.payments).go();
@@ -47,38 +104,37 @@ class SyncRepository {
       await _db.delete(_db.purchases).go();
       await _db.delete(_db.batches).go();
       await _db.delete(_db.medicines).go();
+      await _db.delete(_db.openingDueAdjustments).go();
       await _db.delete(_db.parties).go();
       await _db.batch((batch) {
-        batch.insertAll(
-          _db.parties,
-          rows('parties').map(Party.fromJson).toList(),
-        );
+        batch.insertAll(_db.parties, parties.map(Party.fromJson).toList());
         batch.insertAll(
           _db.medicines,
-          rows('medicines').map(Medicine.fromJson).toList(),
+          medicines.map(Medicine.fromJson).toList(),
         );
-        batch.insertAll(
-          _db.batches,
-          rows('batches').map(Batch.fromJson).toList(),
-        );
+        batch.insertAll(_db.batches, batches.map(Batch.fromJson).toList());
         batch.insertAll(
           _db.purchases,
-          rows('purchases').map(Purchase.fromJson).toList(),
+          purchases.map(Purchase.fromJson).toList(),
         );
         batch.insertAll(
           _db.purchaseItems,
-          rows('purchaseItems').map(PurchaseItem.fromJson).toList(),
+          purchaseItems.map(PurchaseItem.fromJson).toList(),
         );
-        batch.insertAll(_db.sales, rows('sales').map(Sale.fromJson).toList());
+        batch.insertAll(_db.sales, sales.map(Sale.fromJson).toList());
         batch.insertAll(
           _db.saleItems,
-          rows('saleItems').map(SaleItem.fromJson).toList(),
+          saleItems.map(SaleItem.fromJson).toList(),
         );
+        batch.insertAll(_db.payments, payments.map(Payment.fromJson).toList());
         batch.insertAll(
-          _db.payments,
-          rows('payments').map(Payment.fromJson).toList(),
+          _db.openingDueAdjustments,
+          openingAdjustments.map(OpeningDueAdjustment.fromJson).toList(),
         );
       });
+      if (version < AppDatabase.initialPaymentSchemaVersion) {
+        await _db.backfillInitialPayments();
+      }
     });
     return RestoreResult.restored;
   }

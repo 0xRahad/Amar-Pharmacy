@@ -103,6 +103,8 @@ class PurchaseRepository {
               partyId: Value(input.partyId),
               totalAmount: Value(total),
               paidAmount: Value(paid),
+              dueDate: Value(input.dueDate),
+              invoiceNumber: Value(input.invoiceNumber),
             ),
           );
 
@@ -175,6 +177,20 @@ class PurchaseRepository {
             dueAmount: _db.parties.dueAmount + Constant(due),
           ),
         );
+      }
+
+      if (partyId != null && paid > 0) {
+        await _db
+            .into(_db.payments)
+            .insert(
+              PaymentsCompanion.insert(
+                partyId: partyId,
+                purchaseId: Value(purchaseId),
+                direction: PaymentDirection.paid,
+                amount: paid,
+                paidAt: input.purchasedAt,
+              ),
+            );
       }
 
       return purchaseId;

@@ -2,11 +2,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/strings/app_strings.dart';
+import '../../../data/local/app_database.dart';
 import '../../../shared/layouts/desktop_shell.dart';
 import '../../../shared/widgets/app_sidebar.dart';
 import '../../../shared/widgets/app_top_bar.dart';
 import '../../medicines/providers/medicine_provider.dart';
 import '../../medicines/screens/medicines_screen.dart';
+import '../../parties/screens/parties_screen.dart';
 import '../../purchases/screens/purchases_screen.dart';
 import '../../reports/screens/reports_screen.dart';
 import '../../sales/screens/sales_screen.dart';
@@ -27,6 +29,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   static const String _homeId = 'home';
   static const String _medicinesId = 'medicines';
   static const String _purchasesId = 'purchases';
+  static const String _customersId = 'customers';
+  static const String _suppliersId = 'suppliers';
   static const String _salesId = 'sales';
   static const String _reportsId = 'reports';
   static const String _settingsId = 'settings';
@@ -51,6 +55,16 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       id: _purchasesId,
       label: AppStrings.purchases,
       icon: Icons.inventory_2_outlined,
+    ),
+    SidebarItem(
+      id: _customersId,
+      label: AppStrings.customers,
+      icon: Icons.people_alt_outlined,
+    ),
+    SidebarItem(
+      id: _suppliersId,
+      label: AppStrings.suppliers,
+      icon: Icons.local_shipping_outlined,
     ),
     SidebarItem(
       id: _reportsId,
@@ -88,6 +102,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       _homeId => DashboardView(onViewAll: () => _select(_reportsId)),
       _medicinesId => const MedicinesScreen(),
       _purchasesId => const PurchasesScreen(),
+      _customersId => const PartiesScreen(type: PartyType.customer),
+      _suppliersId => const PartiesScreen(type: PartyType.supplier),
       _salesId => const SalesScreen(),
       _reportsId => const ReportsScreen(),
       _ => const SettingsScreen(),

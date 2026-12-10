@@ -34,6 +34,7 @@ class AutoSync {
             _db.sales,
             _db.saleItems,
             _db.payments,
+            _db.openingDueAdjustments,
           ]),
         )
         .listen((_) => _schedule(_debounce));
