@@ -23,6 +23,11 @@ const Map<String, String> bnStrings = {
   AppStrings.signUpSuccess:
       'অ্যাকাউন্ট তৈরি হয়েছে। ইমেইল নিশ্চিত করে সাইন ইন করুন।',
   AppStrings.signOut: 'সাইন আউট',
+  AppStrings.deleteAccount: 'অ্যাকাউন্ট মুছুন',
+  AppStrings.deleteAccountMessage: 'এটি আপনার অ্যাকাউন্ট, ক্লাউড ব্যাকআপ এবং এই ডিভাইসের সব তথ্য স্থায়ীভাবে মুছে ফেলবে। এটি ফিরিয়ে আনা যাবে না।',
+  AppStrings.deleteAccountFailed:
+      'অ্যাকাউন্ট মুছে ফেলা যায়নি। ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন।',
+  AppStrings.deleteAccountSetupMissing: 'অ্যাকাউন্ট মুছে ফেলার সুবিধা এখনও সেট আপ করা হয়নি। Supabase-এ supabase/delete_account.sql চালান।',
   AppStrings.sales: 'বিক্রয়',
   AppStrings.purchases: 'ক্রয়',
   AppStrings.expired: 'মেয়াদোত্তীর্ণ',
@@ -156,8 +161,9 @@ const Map<String, String> bnStrings = {
   AppStrings.addMedicine: 'ওষুধ যোগ করুন',
   AppStrings.editMedicine: 'ওষুধ সম্পাদনা',
   AppStrings.deleteMedicine: 'ওষুধ মুছুন',
-  AppStrings.deleteMedicineMessage:
-      'এটি ওষুধ ও তার সব ব্যাচ স্থায়ীভাবে মুছে ফেলবে।',
+  AppStrings.deleteMedicineMessage: 'এটি ওষুধ ও তার সব ব্যাচ স্থায়ীভাবে মুছে ফেলবে। বিক্রয় বা ক্রয়ে ব্যবহৃত ওষুধ মুছে ফেলা যাবে না।',
+  AppStrings.medicineInUse:
+      'এই ওষুধের বিক্রয় বা ক্রয়ের রেকর্ড আছে, তাই মুছে ফেলা যাবে না।',
   AppStrings.name: 'নাম',
   AppStrings.genericName: 'জেনেরিক নাম',
   AppStrings.company: 'কোম্পানি',

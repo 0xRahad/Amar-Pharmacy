@@ -53,7 +53,8 @@ class SalesScreen extends ConsumerStatefulWidget {
 }
 
 class _SalesScreenState extends ConsumerState<SalesScreen> {
-  static const double _billingWidth = 480;
+  static const double _minBillingWidth = 360;
+  static const double _maxBillingWidth = 480;
 
   final _search = TextEditingController();
   final _discount = TextEditingController();
@@ -216,40 +217,49 @@ class _SalesScreenState extends ConsumerState<SalesScreen> {
           '${_cart.fold<int>(0, (sum, l) => sum + l.quantity)}',
         );
 
-    return Padding(
-      padding: const EdgeInsets.only(bottom: AppSpacing.xl),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Expanded(child: _catalogPanel(context)),
-          const SizedBox(width: AppSpacing.lg),
-          SizedBox(
-            width: _billingWidth,
-            child: ListenableBuilder(
-              listenable: Listenable.merge([_discount, _paid]),
-              builder: (context, _) => BillingPanel(
-                cart: cart,
-                summary: summary,
-                hasItems: _cart.isNotEmpty,
-                onClear: _reset,
-                customers: customers,
-                customer: _customer,
-                onCustomerChanged: (party) => setState(() => _customer = party),
-                onAddCustomer: () => _addCustomer(customers),
-                subtotal: _subtotal,
-                discount: _discount,
-                total: _total,
-                paid: _paid,
-                due: _due,
-                error: _error,
-                success: _success,
-                saving: _saving,
-                onSave: _save,
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final billingWidth = (constraints.maxWidth * 0.46)
+            .clamp(_minBillingWidth, _maxBillingWidth)
+            .toDouble();
+
+        return Padding(
+          padding: const EdgeInsets.only(bottom: AppSpacing.xl),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(child: _catalogPanel(context)),
+              const SizedBox(width: AppSpacing.lg),
+              SizedBox(
+                width: billingWidth,
+                child: ListenableBuilder(
+                  listenable: Listenable.merge([_discount, _paid]),
+                  builder: (context, _) => BillingPanel(
+                    cart: cart,
+                    summary: summary,
+                    hasItems: _cart.isNotEmpty,
+                    onClear: _reset,
+                    customers: customers,
+                    customer: _customer,
+                    onCustomerChanged: (party) =>
+                        setState(() => _customer = party),
+                    onAddCustomer: () => _addCustomer(customers),
+                    subtotal: _subtotal,
+                    discount: _discount,
+                    total: _total,
+                    paid: _paid,
+                    due: _due,
+                    error: _error,
+                    success: _success,
+                    saving: _saving,
+                    onSave: _save,
+                  ),
+                ),
               ),
-            ),
+            ],
           ),
-        ],
-      ),
+        );
+      },
     );
   }
 
@@ -300,8 +310,8 @@ class _SalesScreenState extends ConsumerState<SalesScreen> {
             },
           ),
           const SizedBox(height: AppSpacing.md),
-          Align(
-            alignment: Alignment.centerLeft,
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
             child: AppSegmentedToggle(
               options: const [
                 AppStrings.filterAll,
@@ -379,7 +389,12 @@ class _SalesScreenState extends ConsumerState<SalesScreen> {
           for (final column in columns)
             Expanded(
               flex: column.$2,
-              child: Text(column.$1, style: AppTypography.tableHeader),
+              child: Text(
+                column.$1,
+                style: AppTypography.tableHeader,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
             ),
           SizedBox(width: trailing),
         ],

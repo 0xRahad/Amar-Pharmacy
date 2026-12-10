@@ -23,6 +23,13 @@ class AppStrings {
   static const String signUpSuccess =
       'Account created. Check your email to confirm, then sign in.';
   static const String signOut = 'Sign out';
+  static const String deleteAccount = 'Delete account';
+  static const String deleteAccountMessage =
+      'This permanently deletes your account, your cloud backup, and all data on this device. This cannot be undone.';
+  static const String deleteAccountFailed =
+      'Could not delete the account. Check your connection and try again.';
+  static const String deleteAccountSetupMissing =
+      'Account deletion is not set up yet. Run supabase/delete_account.sql in Supabase.';
 
   static const String sales = 'Sales';
   static const String purchases = 'Purchases';
@@ -164,7 +171,9 @@ class AppStrings {
   static const String editMedicine = 'Edit Medicine';
   static const String deleteMedicine = 'Delete medicine';
   static const String deleteMedicineMessage =
-      'This permanently deletes the medicine and all of its batches.';
+      'This permanently deletes the medicine and all of its batches. Medicines used in sales or purchases cannot be deleted.';
+  static const String medicineInUse =
+      'This medicine has sales or purchase records and cannot be deleted.';
   static const String name = 'Name';
   static const String genericName = 'Generic name';
   static const String company = 'Company';

@@ -45,6 +45,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   bool _syncing = false;
   String? _syncMessage;
   bool _syncOk = true;
+  bool _deletingAccount = false;
+  String? _accountError;
 
   @override
   void initState() {
@@ -171,6 +173,38 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     await ref.read(authRepositoryProvider).signOut();
   }
 
+  Future<void> _deleteAccount() async {
+    if (_deletingAccount) return;
+    final confirmed = await showConfirmDialog(
+      context,
+      title: AppStrings.deleteAccount,
+      message: AppStrings.deleteAccountMessage,
+      confirmLabel: AppStrings.deleteAccount,
+    );
+    if (!confirmed) return;
+    setState(() {
+      _deletingAccount = true;
+      _accountError = null;
+    });
+    try {
+      await ref.read(accountRepositoryProvider).deleteAccount();
+    } on PostgrestException catch (error) {
+      if (!mounted) return;
+      setState(() {
+        _deletingAccount = false;
+        _accountError = error.code == 'PGRST202' || error.code == '42883'
+            ? AppStrings.deleteAccountSetupMissing
+            : AppStrings.deleteAccountFailed;
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _deletingAccount = false;
+        _accountError = AppStrings.deleteAccountFailed;
+      });
+    }
+  }
+
   String _lastSynced(DateTime? time) => time == null
       ? tr(AppStrings.neverSynced)
       : DateFormat('dd MMM yyyy, hh:mm a').format(time);
@@ -289,7 +323,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             ),
           ],
           gap,
-          Row(
+          Wrap(
+            spacing: AppSpacing.md,
+            runSpacing: AppSpacing.sm,
             children: [
               SizedBox(
                 width: _buttonWidth,
@@ -300,7 +336,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   onPressed: _sync,
                 ),
               ),
-              const SizedBox(width: AppSpacing.md),
               SizedBox(
                 height: _actionHeight,
                 child: OutlinedButton.icon(
@@ -342,6 +377,27 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               ),
             ),
           ),
+          const Divider(height: AppSpacing.xl),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: OutlinedButton.icon(
+              onPressed: _deletingAccount ? null : _deleteAccount,
+              icon: const Icon(Icons.delete_forever_outlined, size: 18),
+              label: const Text(AppStrings.deleteAccount),
+              style: OutlinedButton.styleFrom(
+                foregroundColor: AppColors.error,
+                side: const BorderSide(color: AppColors.error),
+                enabledMouseCursor: SystemMouseCursors.click,
+              ),
+            ),
+          ),
+          if (_accountError != null) ...[
+            const SizedBox(height: AppSpacing.xs),
+            Text(
+              _accountError!,
+              style: textTheme.bodySmall?.copyWith(color: AppColors.error),
+            ),
+          ],
         ],
       ),
     );

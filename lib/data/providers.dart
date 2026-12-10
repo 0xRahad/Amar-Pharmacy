@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/localization/translator.dart';
 import '../core/utils/money.dart';
 import 'local/app_database.dart';
+import 'repositories/account_repository.dart';
 import 'repositories/medicine_repository.dart';
 import 'repositories/party_repository.dart';
 import 'repositories/purchase_repository.dart';
@@ -56,6 +57,10 @@ final settingsRepositoryProvider = Provider<SettingsRepository>(
 
 final syncRepositoryProvider = Provider<SyncRepository>(
   (ref) => SyncRepository(ref.watch(databaseProvider)),
+);
+
+final accountRepositoryProvider = Provider<AccountRepository>(
+  (ref) => AccountRepository(ref.watch(databaseProvider)),
 );
 
 final settingsProvider = StreamProvider<StoreSettings>(

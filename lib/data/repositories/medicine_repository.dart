@@ -6,6 +6,10 @@ import '../../core/utils/stock_units.dart';
 import '../local/app_database.dart';
 import '../models/medicine_models.dart';
 
+class MedicineInUseException implements Exception {
+  const MedicineInUseException();
+}
+
 class MedicineRepository {
   MedicineRepository(this._db);
 
@@ -205,6 +209,26 @@ class MedicineRepository {
   }
 
   Future<void> delete(int id) async {
+    final saleCount = _db.saleItems.id.count();
+    final sales =
+        await (_db.selectOnly(_db.saleItems)
+              ..addColumns([saleCount])
+              ..where(_db.saleItems.medicineId.equals(id)))
+            .getSingle();
+    if ((sales.read(saleCount) ?? 0) > 0) {
+      throw const MedicineInUseException();
+    }
+
+    final purchaseCount = _db.purchaseItems.id.count();
+    final purchases =
+        await (_db.selectOnly(_db.purchaseItems)
+              ..addColumns([purchaseCount])
+              ..where(_db.purchaseItems.medicineId.equals(id)))
+            .getSingle();
+    if ((purchases.read(purchaseCount) ?? 0) > 0) {
+      throw const MedicineInUseException();
+    }
+
     await (_db.delete(_db.medicines)..where((t) => t.id.equals(id))).go();
   }
 }

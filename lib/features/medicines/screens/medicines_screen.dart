@@ -11,6 +11,7 @@ import '../../../core/utils/stock_units.dart';
 import '../../../data/local/app_database.dart';
 import '../../../data/models/medicine_models.dart';
 import '../../../data/providers.dart';
+import '../../../data/repositories/medicine_repository.dart';
 import '../../../shared/widgets/app_data_table.dart';
 import '../../../shared/widgets/app_search_field.dart';
 import '../../../shared/widgets/confirm_dialog.dart';
@@ -76,7 +77,16 @@ class _MedicinesScreenState extends ConsumerState<MedicinesScreen> {
       confirmLabel: AppStrings.delete,
     );
     if (!confirmed) return;
-    await ref.read(medicineRepositoryProvider).delete(medicine.id);
+    try {
+      await ref.read(medicineRepositoryProvider).delete(medicine.id);
+    } on MedicineInUseException {
+      if (!mounted) return;
+      await showMessageDialog(
+        context,
+        title: AppStrings.deleteMedicine,
+        message: AppStrings.medicineInUse,
+      );
+    }
   }
 
   ({String label, StatusBadgeTone tone}) _status(int stock) {
