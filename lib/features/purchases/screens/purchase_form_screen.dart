@@ -10,6 +10,7 @@ import '../../../core/utils/money.dart';
 import '../../../data/local/app_database.dart';
 import '../../../data/models/purchase_models.dart';
 import '../../../data/providers.dart';
+import '../../home/providers/dashboard_provider.dart';
 import '../../../shared/widgets/add_party_dialog.dart';
 import '../../../shared/widgets/app_autocomplete_field.dart';
 import '../../../shared/widgets/app_card.dart';
@@ -260,6 +261,7 @@ class _PurchaseFormScreenState extends ConsumerState<PurchaseFormScreen> {
         ],
       );
       await ref.read(purchaseRepositoryProvider).save(input);
+      ref.invalidate(dashboardProvider);
       if (mounted) widget.onClose();
     } catch (_) {
       if (mounted) {

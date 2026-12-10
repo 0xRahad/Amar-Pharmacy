@@ -41,58 +41,74 @@ class _SalesChartState extends State<SalesChart>
   static const double _bubbleWidth = 108;
   static const double _bubbleGap = 8;
   static const int _tickIntervals = 4;
+  static final NumberFormat _compact = NumberFormat.compact();
 
   late final AnimationController _intro;
-  int? _hovered;
+  final ValueNotifier<int?> _hovered = ValueNotifier<int?>(null);
+  late List<Interval> _intervals;
+  late double _axisMax;
+  late int _peakIndex;
 
   @override
   void initState() {
     super.initState();
-    _intro = AnimationController(vsync: this, duration: AppMotion.slow * 2)
+    _intro = AnimationController(vsync: this, duration: AppMotion.slow)
       ..forward();
+    _refreshMetrics();
+  }
+
+  @override
+  void didUpdateWidget(covariant SalesChart oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (!identical(oldWidget.bars, widget.bars) ||
+        oldWidget.bars.length != widget.bars.length) {
+      _refreshMetrics();
+    }
   }
 
   @override
   void dispose() {
+    _hovered.dispose();
     _intro.dispose();
     super.dispose();
   }
 
-  double get _peak =>
-      widget.bars.fold<double>(0, (peak, bar) => math.max(peak, bar.value));
-
-  int get _peakIndex {
-    var index = 0;
-    for (var i = 1; i < widget.bars.length; i++) {
-      if (widget.bars[i].value > widget.bars[index].value) index = i;
+  void _refreshMetrics() {
+    final bars = widget.bars;
+    var peak = 0.0;
+    var peakIndex = 0;
+    for (var i = 0; i < bars.length; i++) {
+      if (bars[i].value > peak) {
+        peak = bars[i].value;
+        peakIndex = i;
+      }
     }
-    return index;
+    if (peak <= 0) {
+      _axisMax = 1;
+    } else {
+      final magnitude = math.pow(10, (math.log(peak) / math.ln10).floor());
+      final step = magnitude / 2;
+      var max = (peak / step).ceil() * step;
+      if (max <= peak) max += step;
+      _axisMax = max.toDouble();
+    }
+    _peakIndex = peakIndex;
+    _intervals = [
+      for (var i = 0; i < bars.length; i++)
+        Interval(
+          (i / bars.length) * 0.4,
+          (i / bars.length) * 0.4 + 0.6,
+          curve: AppMotion.emphasized,
+        ),
+    ];
   }
 
-  double get _axisMax {
-    final peak = _peak;
-    if (peak <= 0) return 1;
-    final magnitude = math.pow(10, (math.log(peak) / math.ln10).floor());
-    final step = magnitude / 2;
-    var max = (peak / step).ceil() * step;
-    if (max <= peak) max += step;
-    return max.toDouble();
-  }
-
-  double _progress(int index, int count) {
-    final start = (index / count) * 0.4;
-    return Interval(
-      start,
-      start + 0.6,
-      curve: AppMotion.emphasized,
-    ).transform(_intro.value);
-  }
+  double _progress(int index) => _intervals[index].transform(_intro.value);
 
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
     final axisMax = _axisMax;
-    final compact = NumberFormat.compact();
 
     return AppCard(
       child: Column(
@@ -130,7 +146,7 @@ class _SalesChartState extends State<SalesChart>
                           children: [
                             for (var i = _tickIntervals; i >= 0; i--)
                               Text(
-                                compact.format(axisMax * i / _tickIntervals),
+                                _compact.format(axisMax * i / _tickIntervals),
                                 style: textTheme.labelSmall?.copyWith(
                                   color: AppColors.textSecondary,
                                 ),
@@ -154,7 +170,7 @@ class _SalesChartState extends State<SalesChart>
   Widget _buildBars(double axisMax) {
     final bars = widget.bars;
     final count = bars.length;
-    final selected = _hovered ?? _peakIndex;
+    if (count == 0) return const SizedBox.shrink();
 
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -163,43 +179,50 @@ class _SalesChartState extends State<SalesChart>
 
         return AnimatedBuilder(
           animation: _intro,
-          builder: (context, _) {
-            final selectedFill =
-                bars[selected].value / axisMax * _progress(selected, count);
+          builder: (context, _) => ValueListenableBuilder<int?>(
+            valueListenable: _hovered,
+            builder: (context, hovered, _) {
+              final selected = hovered ?? _peakIndex;
+              final selectedFill =
+                  bars[selected].value / axisMax * _progress(selected);
 
-            return Stack(
-              clipBehavior: Clip.none,
-              children: [
-                Row(
+              return RepaintBoundary(
+                child: Stack(
+                  clipBehavior: Clip.none,
                   children: [
-                    for (var i = 0; i < count; i++)
-                      Expanded(
-                        child: _ChartBar(
-                          label: bars[i].label,
-                          fill: bars[i].value / axisMax * _progress(i, count),
-                          selected: i == selected,
-                          labelHeight: _labelHeight,
-                          onHover: (hovering) =>
-                              setState(() => _hovered = hovering ? i : null),
+                    Row(
+                      children: [
+                        for (var i = 0; i < count; i++)
+                          Expanded(
+                            child: _ChartBar(
+                              label: bars[i].label,
+                              fill: bars[i].value / axisMax * _progress(i),
+                              selected: i == selected,
+                              labelHeight: _labelHeight,
+                              onHover: (hovering) =>
+                                  _hovered.value = hovering ? i : null,
+                            ),
+                          ),
+                      ],
+                    ),
+                    Positioned(
+                      left: slot * (selected + 0.5) - _bubbleWidth / 2,
+                      bottom:
+                          _labelHeight + barsHeight * selectedFill + _bubbleGap,
+                      width: _bubbleWidth,
+                      child: IgnorePointer(
+                        child: Center(
+                          child: _Bubble(
+                            text: widget.valueFormatter(bars[selected].value),
+                          ),
                         ),
                       ),
+                    ),
                   ],
                 ),
-                Positioned(
-                  left: slot * (selected + 0.5) - _bubbleWidth / 2,
-                  bottom: _labelHeight + barsHeight * selectedFill + _bubbleGap,
-                  width: _bubbleWidth,
-                  child: IgnorePointer(
-                    child: Center(
-                      child: _Bubble(
-                        text: widget.valueFormatter(bars[selected].value),
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            );
-          },
+              );
+            },
+          ),
         );
       },
     );

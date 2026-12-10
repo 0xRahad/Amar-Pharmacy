@@ -73,7 +73,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
   void _select(String id) {
     ref.read(medicineSearchProvider.notifier).update('');
-    if (id == _homeId) ref.invalidate(dashboardProvider);
     setState(() => _selected = id);
   }
 
@@ -111,7 +110,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           : AppTopBar(
               hintText: AppStrings.searchMedicine,
               newSaleLabel: AppStrings.newSale,
-              alertCount: ref.watch(dashboardProvider).value?.alertCount ?? 0,
+              alertCount: ref.watch(
+                dashboardProvider.select(
+                  (value) => value.value?.alertCount ?? 0,
+                ),
+              ),
               onSearchChanged: _onSearch,
               onNewSale: () => _select(_salesId),
               onAlerts: () => showNotificationsDrawer(context),

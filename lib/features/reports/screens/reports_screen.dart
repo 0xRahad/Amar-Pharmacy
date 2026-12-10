@@ -160,11 +160,10 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
     );
   }
 
-  int get _lowStock =>
-      ref.watch(settingsProvider).value?.lowStockThreshold ??
-      const StoreSettings().lowStockThreshold;
-
   Widget _report() {
+    final lowStock =
+        ref.watch(settingsProvider).value?.lowStockThreshold ??
+        const StoreSettings().lowStockThreshold;
     return switch (_tab) {
       0 => _async(
         ref.watch(reportSalesProvider(_period)),
@@ -226,7 +225,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
         row: (StockItem item) {
           final (label, tone) = item.stock <= 0
               ? (AppStrings.outOfStock, StatusBadgeTone.error)
-              : item.stock <= _lowStock
+              : item.stock <= lowStock
               ? (AppStrings.lowStock, StatusBadgeTone.warning)
               : (AppStrings.inStock, StatusBadgeTone.success);
           return AppTableRowData(
@@ -295,19 +294,16 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
       error: (_, _) => const EmptyView(message: AppStrings.somethingWentWrong),
       data: (items) {
         if (items.isEmpty) return const EmptyView(message: AppStrings.noData);
-        return Scrollbar(
-          controller: _scroll,
-          thumbVisibility: true,
-          child: SingleChildScrollView(
+        return Padding(
+          padding: const EdgeInsets.only(
+            right: AppSpacing.sm,
+            bottom: AppSpacing.xl,
+          ),
+          child: AppDataTable(
             controller: _scroll,
-            padding: const EdgeInsets.only(
-              right: AppSpacing.sm,
-              bottom: AppSpacing.xl,
-            ),
-            child: AppDataTable(
-              columns: columns,
-              rows: items.map(row).toList(),
-            ),
+            columns: columns,
+            itemCount: items.length,
+            rowBuilder: (index) => row(items[index]),
           ),
         );
       },

@@ -140,6 +140,8 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                           AppAssets.logo,
                           width: _logoSize,
                           height: _logoSize,
+                          cacheWidth: _logoSize.round() * 3,
+                          cacheHeight: _logoSize.round() * 3,
                           filterQuality: FilterQuality.medium,
                         ),
                       ),

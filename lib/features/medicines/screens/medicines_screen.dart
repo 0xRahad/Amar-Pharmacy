@@ -189,25 +189,22 @@ class _MedicinesScreenState extends ConsumerState<MedicinesScreen> {
                       : AppStrings.noData,
                 );
               }
-              return Scrollbar(
-                controller: _scroll,
-                thumbVisibility: true,
-                child: SingleChildScrollView(
+              return Padding(
+                padding: const EdgeInsets.only(
+                  right: AppSpacing.sm,
+                  bottom: AppSpacing.xl,
+                ),
+                child: AppDataTable(
                   controller: _scroll,
-                  padding: const EdgeInsets.only(
-                    right: AppSpacing.sm,
-                    bottom: AppSpacing.xl,
-                  ),
-                  child: AppDataTable(
-                    actionsWidth: _actionsWidth,
-                    columns: const [
-                      AppTableColumn(label: AppStrings.name, flex: 3),
-                      AppTableColumn(label: AppStrings.company, flex: 2),
-                      AppTableColumn(label: AppStrings.stock, flex: 2),
-                      AppTableColumn(label: AppStrings.nearestExpiry, flex: 2),
-                    ],
-                    rows: items.map(_row).toList(),
-                  ),
+                  actionsWidth: _actionsWidth,
+                  columns: const [
+                    AppTableColumn(label: AppStrings.name, flex: 3),
+                    AppTableColumn(label: AppStrings.company, flex: 2),
+                    AppTableColumn(label: AppStrings.stock, flex: 2),
+                    AppTableColumn(label: AppStrings.nearestExpiry, flex: 2),
+                  ],
+                  itemCount: items.length,
+                  rowBuilder: (index) => _row(items[index]),
                 ),
               );
             },

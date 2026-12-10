@@ -15,6 +15,7 @@ import '../../../core/utils/stock_units.dart';
 import '../../../data/local/app_database.dart';
 import '../../../data/models/sale_models.dart';
 import '../../../data/providers.dart';
+import '../../home/providers/dashboard_provider.dart';
 import '../../../shared/widgets/add_party_dialog.dart';
 import '../../../shared/widgets/app_card.dart';
 import '../../../shared/widgets/app_search_field.dart';
@@ -68,23 +69,12 @@ class _SalesScreenState extends ConsumerState<SalesScreen> {
   String? _success;
 
   @override
-  void initState() {
-    super.initState();
-    _discount.addListener(_refresh);
-    _paid.addListener(_refresh);
-  }
-
-  @override
   void dispose() {
     _debounce?.cancel();
     _search.dispose();
     _discount.dispose();
     _paid.dispose();
     super.dispose();
-  }
-
-  void _refresh() {
-    if (mounted) setState(() {});
   }
 
   int get _subtotal => _cart.fold(0, (sum, line) => sum + line.total);
@@ -97,10 +87,6 @@ class _SalesScreenState extends ConsumerState<SalesScreen> {
       Money.parse(_paid.text) ?? (_customer == null ? _total : 0);
 
   int get _due => (_total - _paidValue).clamp(0, _total);
-
-  int _inCart(int medicineId) => _cart
-      .where((l) => l.item.medicine.id == medicineId)
-      .fold(0, (sum, l) => sum + l.quantity);
 
   void _add(SellableMedicine item) {
     final existing = _cart
@@ -184,6 +170,7 @@ class _SalesScreenState extends ConsumerState<SalesScreen> {
             ),
           );
       ref.invalidate(sellableProvider);
+      ref.invalidate(dashboardProvider);
       if (!mounted) return;
       _reset();
       setState(() => _success = AppStrings.saleComplete);
@@ -221,6 +208,13 @@ class _SalesScreenState extends ConsumerState<SalesScreen> {
   @override
   Widget build(BuildContext context) {
     final customers = ref.watch(customersProvider).value ?? const <Party>[];
+    final cart = _cartList(context);
+    final summary = tr(AppStrings.cartSummary)
+        .replaceFirst('%s', '${_cart.length}')
+        .replaceFirst(
+          '%s',
+          '${_cart.fold<int>(0, (sum, l) => sum + l.quantity)}',
+        );
 
     return Padding(
       padding: const EdgeInsets.only(bottom: AppSpacing.xl),
@@ -231,29 +225,27 @@ class _SalesScreenState extends ConsumerState<SalesScreen> {
           const SizedBox(width: AppSpacing.lg),
           SizedBox(
             width: _billingWidth,
-            child: BillingPanel(
-              cart: _cartList(context),
-              summary: tr(AppStrings.cartSummary)
-                  .replaceFirst('%s', '${_cart.length}')
-                  .replaceFirst(
-                    '%s',
-                    '${_cart.fold<int>(0, (sum, l) => sum + l.quantity)}',
-                  ),
-              hasItems: _cart.isNotEmpty,
-              onClear: _reset,
-              customers: customers,
-              customer: _customer,
-              onCustomerChanged: (party) => setState(() => _customer = party),
-              onAddCustomer: () => _addCustomer(customers),
-              subtotal: _subtotal,
-              discount: _discount,
-              total: _total,
-              paid: _paid,
-              due: _due,
-              error: _error,
-              success: _success,
-              saving: _saving,
-              onSave: _save,
+            child: ListenableBuilder(
+              listenable: Listenable.merge([_discount, _paid]),
+              builder: (context, _) => BillingPanel(
+                cart: cart,
+                summary: summary,
+                hasItems: _cart.isNotEmpty,
+                onClear: _reset,
+                customers: customers,
+                customer: _customer,
+                onCustomerChanged: (party) => setState(() => _customer = party),
+                onAddCustomer: () => _addCustomer(customers),
+                subtotal: _subtotal,
+                discount: _discount,
+                total: _total,
+                paid: _paid,
+                due: _due,
+                error: _error,
+                success: _success,
+                saving: _saving,
+                onSave: _save,
+              ),
             ),
           ),
         ],
@@ -261,8 +253,10 @@ class _SalesScreenState extends ConsumerState<SalesScreen> {
     );
   }
 
-  List<SellableMedicine> _filtered(List<SellableMedicine> items) {
-    final settings = ref.watch(settingsProvider).value ?? const StoreSettings();
+  List<SellableMedicine> _filtered(
+    List<SellableMedicine> items,
+    StoreSettings settings,
+  ) {
     final limit = DateTime.now().add(
       Duration(days: settings.expiryWarningDays),
     );
@@ -279,7 +273,13 @@ class _SalesScreenState extends ConsumerState<SalesScreen> {
 
   Widget _catalogPanel(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
+    final settings = ref.watch(settingsProvider).value ?? const StoreSettings();
     final results = ref.watch(sellableProvider(_query));
+    final cartQty = <int, int>{};
+    for (final line in _cart) {
+      final id = line.item.medicine.id;
+      cartQty[id] = (cartQty[id] ?? 0) + line.quantity;
+    }
 
     return AppCard(
       child: Column(
@@ -325,7 +325,7 @@ class _SalesScreenState extends ConsumerState<SalesScreen> {
               error: (_, _) =>
                   const EmptyView(message: AppStrings.somethingWentWrong),
               data: (all) {
-                final items = _filtered(all);
+                final items = _filtered(all, settings);
                 if (items.isEmpty) {
                   return const EmptyView(message: AppStrings.noStockResults);
                 }
@@ -335,7 +335,11 @@ class _SalesScreenState extends ConsumerState<SalesScreen> {
                       child: ListView.separated(
                         itemCount: items.length,
                         separatorBuilder: (_, _) => const Divider(height: 1),
-                        itemBuilder: (_, index) => _resultRow(items[index]),
+                        itemBuilder: (_, index) => _resultRow(
+                          items[index],
+                          cartQty,
+                          settings.lowStockThreshold,
+                        ),
                       ),
                     ),
                     const Divider(height: 1),
@@ -383,12 +387,15 @@ class _SalesScreenState extends ConsumerState<SalesScreen> {
     );
   }
 
-  Widget _resultRow(SellableMedicine item) {
+  Widget _resultRow(
+    SellableMedicine item,
+    Map<int, int> cartQty,
+    int lowStockThreshold,
+  ) {
     final medicine = item.medicine;
     final textTheme = Theme.of(context).textTheme;
-    final settings = ref.watch(settingsProvider).value ?? const StoreSettings();
-    final count = _inCart(medicine.id);
-    final low = item.quantity <= settings.lowStockThreshold;
+    final count = cartQty[medicine.id] ?? 0;
+    final low = item.quantity <= lowStockThreshold;
     final subtitle = [
       if (medicine.genericName?.isNotEmpty ?? false) medicine.genericName!,
       if (medicine.category?.isNotEmpty ?? false) tr(medicine.category!),

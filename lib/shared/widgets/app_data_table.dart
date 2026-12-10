@@ -48,16 +48,22 @@ class AppDataTable extends StatelessWidget {
   const AppDataTable({
     super.key,
     required this.columns,
-    required this.rows,
+    required this.itemCount,
+    required this.rowBuilder,
     this.title,
     this.trailing,
+    this.controller,
+    this.shrinkWrap = false,
     this.actionsWidth = 140,
   });
 
   final List<AppTableColumn> columns;
-  final List<AppTableRowData> rows;
+  final int itemCount;
+  final AppTableRowData Function(int index) rowBuilder;
   final String? title;
   final Widget? trailing;
+  final ScrollController? controller;
+  final bool shrinkWrap;
   final double actionsWidth;
 
   @override
@@ -66,6 +72,7 @@ class AppDataTable extends StatelessWidget {
       padding: EdgeInsets.zero,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: shrinkWrap ? MainAxisSize.min : MainAxisSize.max,
         children: [
           if (title != null || trailing != null)
             Padding(
@@ -110,64 +117,80 @@ class AppDataTable extends StatelessWidget {
             ),
           ),
           const Divider(height: 1),
-          ...rows.asMap().entries.map((entry) {
-            final index = entry.key;
-            final row = entry.value;
-            return Column(
-              children: [
-                Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.cardPadding,
-                    vertical: AppSpacing.md,
-                  ),
-                  child: Row(
-                    children: [
-                      ...List.generate(columns.length, (cellIndex) {
-                        final value = cellIndex < row.cells.length
-                            ? row.cells[cellIndex]
-                            : '';
-                        return Expanded(
-                          flex: columns[cellIndex].flex,
-                          child: Text(
-                            value,
-                            style: AppTypography.tableCell,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        );
-                      }),
-                      SizedBox(
-                        width: actionsWidth,
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.end,
-                          children: [
-                            if (row.status != null)
-                              StatusBadge(
-                                label: row.status!,
-                                tone: row.statusTone,
-                              ),
-                            ...row.actions.map(
-                              (action) => Padding(
-                                padding: const EdgeInsets.only(left: 4),
-                                child: IconActionButton(
-                                  icon: action.icon,
-                                  tooltip: action.tooltip,
-                                  onPressed: action.onPressed,
-                                  color: action.color,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
+          if (shrinkWrap)
+            ListView.builder(
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              itemCount: itemCount,
+              itemBuilder: (_, index) => _row(index),
+            )
+          else
+            Expanded(
+              child: Scrollbar(
+                controller: controller,
+                thumbVisibility: controller != null,
+                child: ListView.builder(
+                  controller: controller,
+                  itemCount: itemCount,
+                  itemBuilder: (_, index) => _row(index),
                 ),
-                if (index != rows.length - 1) const Divider(height: 1),
-              ],
-            );
-          }),
+              ),
+            ),
         ],
       ),
+    );
+  }
+
+  Widget _row(int index) {
+    final row = rowBuilder(index);
+    return Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.cardPadding,
+            vertical: AppSpacing.md,
+          ),
+          child: Row(
+            children: [
+              ...List.generate(columns.length, (cellIndex) {
+                final value = cellIndex < row.cells.length
+                    ? row.cells[cellIndex]
+                    : '';
+                return Expanded(
+                  flex: columns[cellIndex].flex,
+                  child: Text(
+                    value,
+                    style: AppTypography.tableCell,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                );
+              }),
+              SizedBox(
+                width: actionsWidth,
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  children: [
+                    if (row.status != null)
+                      StatusBadge(label: row.status!, tone: row.statusTone),
+                    ...row.actions.map(
+                      (action) => Padding(
+                        padding: const EdgeInsets.only(left: 4),
+                        child: IconActionButton(
+                          icon: action.icon,
+                          tooltip: action.tooltip,
+                          onPressed: action.onPressed,
+                          color: action.color,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+        if (index != itemCount - 1) const Divider(height: 1),
+      ],
     );
   }
 }

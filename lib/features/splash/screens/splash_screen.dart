@@ -158,6 +158,8 @@ class _SplashScreenState extends State<SplashScreen>
                 AppAssets.splashIcons[index % AppAssets.splashIcons.length],
                 width: spec.size,
                 height: spec.size,
+                cacheWidth: spec.size.round() * 3,
+                cacheHeight: spec.size.round() * 3,
                 filterQuality: FilterQuality.medium,
               ),
             ),
@@ -182,6 +184,8 @@ class _SplashScreenState extends State<SplashScreen>
           AppAssets.logo,
           width: _logoSize,
           height: _logoSize,
+          cacheWidth: _logoSize.round() * 3,
+          cacheHeight: _logoSize.round() * 3,
           filterQuality: FilterQuality.medium,
         ),
       ),
@@ -195,11 +199,11 @@ class _SplashScreenState extends State<SplashScreen>
         SizedBox(
           width: _barWidth,
           height: _barHeight,
-          child: AnimatedBuilder(
-            animation: _load,
-            builder: (context, _) => ClipRRect(
-              borderRadius: BorderRadius.circular(_barHeight),
-              child: Stack(
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(_barHeight),
+            child: AnimatedBuilder(
+              animation: _load,
+              builder: (context, _) => Stack(
                 children: [
                   const ColoredBox(
                     color: AppColors.emeraldTrack,

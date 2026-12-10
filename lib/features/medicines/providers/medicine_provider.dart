@@ -1,13 +1,27 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../data/models/medicine_models.dart';
 import '../../../data/providers.dart';
 
 class MedicineSearchNotifier extends Notifier<String> {
-  @override
-  String build() => '';
+  Timer? _timer;
 
-  void update(String value) => state = value;
+  @override
+  String build() {
+    ref.onDispose(() => _timer?.cancel());
+    return '';
+  }
+
+  void update(String value) {
+    _timer?.cancel();
+    if (value.trim().isEmpty) {
+      state = '';
+      return;
+    }
+    _timer = Timer(const Duration(milliseconds: 300), () => state = value);
+  }
 }
 
 final medicineSearchProvider = NotifierProvider<MedicineSearchNotifier, String>(

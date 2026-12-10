@@ -123,26 +123,23 @@ class _PurchasesScreenState extends ConsumerState<PurchasesScreen> {
               if (items.isEmpty) {
                 return const EmptyView(message: AppStrings.noPurchases);
               }
-              return Scrollbar(
-                controller: _scroll,
-                thumbVisibility: true,
-                child: SingleChildScrollView(
+              return Padding(
+                padding: const EdgeInsets.only(
+                  right: AppSpacing.sm,
+                  bottom: AppSpacing.xl,
+                ),
+                child: AppDataTable(
                   controller: _scroll,
-                  padding: const EdgeInsets.only(
-                    right: AppSpacing.sm,
-                    bottom: AppSpacing.xl,
-                  ),
-                  child: AppDataTable(
-                    actionsWidth: _actionsWidth,
-                    columns: const [
-                      AppTableColumn(label: AppStrings.date, flex: 2),
-                      AppTableColumn(label: AppStrings.supplier, flex: 3),
-                      AppTableColumn(label: AppStrings.total, flex: 2),
-                      AppTableColumn(label: AppStrings.paid, flex: 2),
-                      AppTableColumn(label: AppStrings.due, flex: 2),
-                    ],
-                    rows: items.map(_row).toList(),
-                  ),
+                  actionsWidth: _actionsWidth,
+                  columns: const [
+                    AppTableColumn(label: AppStrings.date, flex: 2),
+                    AppTableColumn(label: AppStrings.supplier, flex: 3),
+                    AppTableColumn(label: AppStrings.total, flex: 2),
+                    AppTableColumn(label: AppStrings.paid, flex: 2),
+                    AppTableColumn(label: AppStrings.due, flex: 2),
+                  ],
+                  itemCount: items.length,
+                  rowBuilder: (index) => _row(items[index]),
                 ),
               );
             },

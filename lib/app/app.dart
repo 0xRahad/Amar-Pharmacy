@@ -28,7 +28,7 @@ class _AmarPharmacyAppState extends ConsumerState<AmarPharmacyApp> {
 
   @override
   Widget build(BuildContext context) {
-    final language = ref.watch(languageProvider);
+    ref.watch(languageProvider);
     final inShell = _initialized && ref.watch(authUserProvider).value != null;
 
     return MaterialApp(
@@ -49,7 +49,7 @@ class _AmarPharmacyAppState extends ConsumerState<AmarPharmacyApp> {
             top: 0,
             left: inShell ? AppSpacing.sidebarWidth : 0,
             right: 0,
-            child: AppTitleBar(key: ValueKey(language)),
+            child: AppTitleBar(),
           ),
         ],
       ),
@@ -102,10 +102,8 @@ class _AmarPharmacyAppState extends ConsumerState<AmarPharmacyApp> {
       return const Scaffold(key: ValueKey('loading'), body: SizedBox.shrink());
     }
     if (user.value == null) {
-      return SignInScreen(
-        key: ValueKey('sign-in-${ref.read(languageProvider).code}'),
-      );
+      return SignInScreen();
     }
-    return HomeScreen(key: ValueKey('home-${ref.read(languageProvider).code}'));
+    return HomeScreen();
   }
 }
