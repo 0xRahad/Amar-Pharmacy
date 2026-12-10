@@ -54,6 +54,7 @@ class _CloseGuard with WindowListener {
     if (_closing) return;
     _closing = true;
     await _container.read(databaseCloseProvider)();
-    await windowManager.destroy();
+    await windowManager.setPreventClose(false);
+    await windowManager.close();
   }
 }
