@@ -7,7 +7,6 @@ import 'package:window_manager/window_manager.dart';
 import 'app/app.dart';
 import 'core/constants/app_constants.dart';
 import 'core/theme/app_colors.dart';
-import 'data/providers.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -31,8 +30,6 @@ Future<void> main() async {
         await windowManager.focus();
       },
     );
-    windowManager.addListener(_CloseGuard(container));
-    await windowManager.setPreventClose(true);
   }
 
   runApp(
@@ -41,20 +38,4 @@ Future<void> main() async {
       child: const AmarPharmacyApp(),
     ),
   );
-}
-
-class _CloseGuard with WindowListener {
-  _CloseGuard(this._container);
-
-  final ProviderContainer _container;
-  bool _closing = false;
-
-  @override
-  Future<void> onWindowClose() async {
-    if (_closing) return;
-    _closing = true;
-    await _container.read(databaseCloseProvider)();
-    await windowManager.setPreventClose(false);
-    await windowManager.close();
-  }
 }

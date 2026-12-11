@@ -22,15 +22,6 @@ final databaseProvider = Provider<AppDatabase>((ref) {
   return database;
 });
 
-final databaseCloseProvider = Provider<Future<void> Function()>((ref) {
-  var closed = false;
-  return () async {
-    if (closed) return;
-    closed = true;
-    await ref.read(databaseProvider).close();
-  };
-});
-
 final medicineRepositoryProvider = Provider<MedicineRepository>(
   (ref) => MedicineRepository(ref.watch(databaseProvider)),
 );
